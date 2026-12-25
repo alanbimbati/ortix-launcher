@@ -17,6 +17,12 @@
     <uses-permission
         android:name="android.permission.USE_FINGERPRINT"
         tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.USE_BIOMETRIC"
+        tools:node="remove" />
+    <uses-permission
+        android:name="org.fossify.android.permission.WRITE_GLOBAL_SETTINGS"
+        tools:node="remove" />
 
     <uses-feature
         android:name="android.hardware.telephony"
@@ -34,8 +40,16 @@
 
         <activity
             android:name=".activities.SplashActivity"
-            android:exported="false"
-            android:theme="@style/LauncherTheme" />
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/LauncherTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".activities.MainActivity"
@@ -72,10 +86,58 @@
         </activity>
 
         <activity
-            android:name="org.fossify.commons.activities.AboutActivity"
+            android:name="it.ortix.launcher.ui.InformazioniActivity"
             android:exported="false"
-            android:label="@string/about"
             android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.BenvenutoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.AppOrtixActivity"
+            android:exported="false"
+            android:label="@string/app_ortix" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.FiltroActivity"
+            android:exported="false"
+            android:label="@string/filtro_titolo" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.GestiActivity"
+            android:exported="false"
+            android:label="@string/gesti" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.RiassuntoActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/riassunto" />
+
+        <!-- Un'icona nell'elenco delle app, da trascinare sulla schermata iniziale. -->
+        <activity-alias
+            android:name="it.ortix.launcher.ui.Riassunto"
+            android:exported="true"
+            android:icon="@mipmap/ic_riassunto"
+            android:label="@string/riassunto"
+            android:targetActivity="it.ortix.launcher.ui.RiassuntoActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name="it.ortix.launcher.notifiche.ServizioNotifiche"
+            android:exported="true"
+            android:label="@string/app_launcher_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name="org.fossify.commons.activities.CustomizationActivity"
@@ -88,348 +150,6 @@
             android:exported="false"
             android:label="@string/hidden_icons"
             android:parentActivityName=".activities.SettingsActivity" />
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Red"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_red"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_red"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Pink"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pink"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_pink"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Purple"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_purple"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_purple"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Deep_purple"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_deep_purple"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_deep_purple"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Indigo"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_indigo"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_indigo"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Blue"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_blue"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_blue"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Light_blue"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_light_blue"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_light_blue"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Cyan"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_cyan"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_cyan"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Teal"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_teal"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_teal"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Green"
-            android:clearTaskOnLaunch="true"
-            android:enabled="true"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Light_green"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_light_green"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_light_green"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Lime"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_lime"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_lime"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Yellow"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_yellow"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_yellow"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Amber"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_amber"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Orange"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_orange"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_orange"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Deep_orange"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_deep_orange"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_deep_orange"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Brown"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_brown"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_brown"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Blue_grey"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_blue_grey"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_blue_grey"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Grey_black"
-            android:clearTaskOnLaunch="true"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_grey_black"
-            android:launchMode="singleTask"
-            android:roundIcon="@mipmap/ic_launcher_grey_black"
-            android:targetActivity=".activities.SplashActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
 
         <receiver
             android:name=".receivers.LockDeviceAdminReceiver"

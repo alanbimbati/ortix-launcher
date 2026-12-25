@@ -53,6 +53,15 @@ interface HomeScreenGridItemsDao {
     @Query("UPDATE home_screen_grid_items SET `page` = `page` + :shiftBy WHERE `page` > :shiftFrom")
     fun shiftPage(shiftFrom: Int, shiftBy: Int)
 
+    @Query("DELETE FROM home_screen_grid_items")
+    fun deleteAll()
+
+    @Transaction
+    fun sostituisci(items: List<HomeScreenGridItem>) {
+        deleteAll()
+        insertAll(items)
+    }
+
     @Transaction
     fun deleteByPackageName(packageName: String) {
         deleteItemByPackageName(packageName)

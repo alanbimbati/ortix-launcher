@@ -11,7 +11,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { setUrl("https://www.jitpack.io") }
-        mavenLocal()
     }
 }
-include(":app")
+rootProject.name = "OrtixLauncher"
+include(":app", ":commons")

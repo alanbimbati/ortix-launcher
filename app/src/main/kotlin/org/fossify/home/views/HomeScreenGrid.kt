@@ -109,6 +109,16 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
     private var draggedItem: HomeScreenGridItem? = null
     private var resizedWidget: HomeScreenGridItem? = null
     private var isFirstDraw = true
+    private val puntinoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.puntino) }
+
+    /** Le app con una notifica. */
+    var puntini: Set<String> = emptySet()
+        set(value) {
+            if (field != value) {
+                field = value
+                redrawGrid()
+            }
+        }
     private var iconSize = 0
 
     private val pager = AnimatedGridPager(
@@ -239,7 +249,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
             gridItems = context.homeScreenGridItemsDB.getAllItems() as ArrayList<HomeScreenGridItem>
             gridItems.toImmutableList().forEach { item ->
                 if (item.type == ITEM_TYPE_ICON) {
-                    item.drawable = context.getDrawableForPackageName(item.packageName)
+                    item.drawable = context.getDrawableForPackageName(item.packageName, item.activityName)
                 } else if (item.type == ITEM_TYPE_FOLDER) {
                     item.drawable = item.toFolder().generateDrawable()
                 } else if (item.type == ITEM_TYPE_SHORTCUT) {
@@ -362,7 +372,9 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
                 draggedItem!!.drawable = draggedGridItem.toFolder().generateDrawable()
             } else {
                 draggedItem!!.drawable =
-                    context.getDrawableForPackageName(draggedGridItem.packageName)
+                    context.getDrawableForPackageName(
+                        draggedGridItem.packageName, draggedGridItem.activityName
+                    )
             }
         }
 
@@ -1917,7 +1929,19 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
             }
 
             drawable?.draw(this)
+            if (drawable != null && item.conPuntino()) {
+                val raggio = iconSize * RAGGIO_PUNTINO
+                val b = drawable.bounds
+                drawCircle(b.right - raggio, b.top + raggio, raggio, puntinoPaint)
+            }
         }
+    }
+
+    /** Un'icona ha il puntino se la sua app ha una notifica; una cartella se ce l'ha un'app al suo interno. */
+    private fun HomeScreenGridItem.conPuntino(): Boolean = when (type) {
+        ITEM_TYPE_ICON -> packageName in puntini
+        ITEM_TYPE_FOLDER -> gridItems.any { it.parentId == id && it.type == ITEM_TYPE_ICON && it.packageName in puntini }
+        else -> false
     }
 
     private fun Rect.withOffset(offsetX: Int, offsetY: Int, block: Rect.() -> Unit) {
@@ -2172,6 +2196,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
     }
 
     companion object {
+        private const val RAGGIO_PUNTINO = 0.11f
         private const val FOLDER_OPEN_HOLD_THRESHOLD = 500L
         private const val FOLDER_CLOSE_HOLD_THRESHOLD = 300L
         private const val FOLDER_ANIMATION_DURATION = 200L

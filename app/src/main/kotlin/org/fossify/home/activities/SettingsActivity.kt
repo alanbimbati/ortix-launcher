@@ -1,21 +1,29 @@
 package org.fossify.home.activities
 
+import androidx.activity.result.contract.ActivityResultContracts
+import it.ortix.launcher.copia.Copia
+import it.ortix.launcher.copia.Trasferimento
+import it.ortix.launcher.icone.PacchettoIcone
+import it.ortix.launcher.impostazioni
+import it.ortix.launcher.ui.AppOrtixActivity
+import it.ortix.launcher.ui.FiltroActivity
+import it.ortix.launcher.ui.GestiActivity
+import it.ortix.launcher.ui.InformazioniActivity
+import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.extensions.toast
+import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.home.helpers.IconCache
 import android.annotation.SuppressLint
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.launchMoreAppsFromUsIntent
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.isTiramisuPlus
-import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.RadioItem
-import org.fossify.home.BuildConfig
 import org.fossify.home.R
 import org.fossify.home.databinding.ActivitySettingsBinding
 import org.fossify.home.extensions.config
@@ -23,7 +31,6 @@ import org.fossify.home.helpers.MAX_COLUMN_COUNT
 import org.fossify.home.helpers.MAX_ROW_COUNT
 import org.fossify.home.helpers.MIN_COLUMN_COUNT
 import org.fossify.home.helpers.MIN_ROW_COUNT
-import org.fossify.home.receivers.LockDeviceAdminReceiver
 import java.util.Locale
 import kotlin.system.exitProcess
 
@@ -42,11 +49,10 @@ class SettingsActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.settingsAppbar, NavigationIcon.Arrow)
-        refreshMenuItems()
 
         setupCustomizeColors()
         setupUseEnglish()
-        setupDoubleTapToLock()
+        setupOrtix()
         setupCloseAppDrawerOnOtherAppOpen()
         setupOpenKeyboardOnAppDrawer()
         setupDrawerColumnCount()
@@ -60,6 +66,7 @@ class SettingsActivity : SimpleActivity() {
         updateTextColors(binding.settingsHolder)
 
         arrayOf(
+            binding.ortixSezione,
             binding.settingsColorCustomizationSectionLabel,
             binding.settingsGeneralSettingsLabel,
             binding.settingsDrawerSettingsLabel,
@@ -73,17 +80,9 @@ class SettingsActivity : SimpleActivity() {
         binding.settingsToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.about -> launchAbout()
-                R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
-        }
-    }
-
-    private fun refreshMenuItems() {
-        binding.settingsToolbar.menu.apply {
-            findItem(R.id.more_apps_from_us).isVisible =
-                !resources.getBoolean(org.fossify.commons.R.bool.hide_google_relations)
         }
     }
 
@@ -107,31 +106,65 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
-    private fun setupDoubleTapToLock() {
-        val devicePolicyManager = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        binding.settingsDoubleTapToLock.isChecked = devicePolicyManager.isAdminActive(
-            ComponentName(this, LockDeviceAdminReceiver::class.java)
-        )
+    private fun setupOrtix() {
+        binding.ortixNotifiche.setOnClickListener { startActivity(Intent(this, FiltroActivity::class.java)) }
+        binding.ortixApp.setOnClickListener { startActivity(Intent(this, AppOrtixActivity::class.java)) }
+        binding.ortixGesti.setOnClickListener { startActivity(Intent(this, GestiActivity::class.java)) }
+        binding.ortixSalva.setOnClickListener { salvaCopia.launch("ortix-launcher.json") }
+        binding.ortixRipristina.setOnClickListener { apriCopia.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
 
-        binding.settingsDoubleTapToLockHolder.setOnClickListener {
-            val isLockDeviceAdminActive = devicePolicyManager.isAdminActive(
-                ComponentName(this, LockDeviceAdminReceiver::class.java)
-            )
-            if (isLockDeviceAdminActive) {
-                devicePolicyManager.removeActiveAdmin(
-                    ComponentName(this, LockDeviceAdminReceiver::class.java)
-                )
-            } else {
-                val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                intent.putExtra(
-                    DevicePolicyManager.EXTRA_DEVICE_ADMIN,
-                    ComponentName(this, LockDeviceAdminReceiver::class.java)
-                )
-                intent.putExtra(
-                    DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    getString(R.string.lock_device_admin_hint)
-                )
-                startActivity(intent)
+        val scelto = impostazioni.pacchettoIcone
+        val pacchetti = PacchettoIcone.disponibili(this)
+        binding.ortixIconeValore.text =
+            pacchetti.firstOrNull { it.first == scelto }?.second ?: getString(R.string.icone_sistema)
+        binding.ortixIcone.setOnClickListener {
+            if (pacchetti.isEmpty()) {
+                toast(R.string.nessun_pacchetto)
+                return@setOnClickListener
+            }
+            val scelte = listOf("" to getString(R.string.icone_sistema)) + pacchetti
+            val voci = ArrayList(scelte.mapIndexed { i, p -> RadioItem(i, p.second) })
+            RadioGroupDialog(this, voci, scelte.indexOfFirst { it.first == scelto }) {
+                impostazioni.pacchettoIcone = scelte[it as Int].first
+                IconCache.clear()
+                MainActivity.daRifare = true
+                setupOrtix()
+            }
+        }
+    }
+
+    private val salvaCopia = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { dove ->
+        if (dove != null) ensureBackgroundThread {
+            val riuscita = try {
+                val testo = Trasferimento.testo(this)
+                contentResolver.openOutputStream(dove, "wt")!!.use { it.write(testo.toByteArray()) }
+                contentResolver.openInputStream(dove)!!.use { it.readBytes().decodeToString() } == testo
+            } catch (_: Exception) {
+                false
+            }
+            toast(if (riuscita) R.string.copia_salvata else R.string.copia_non_salvata)
+        }
+    }
+
+    private val apriCopia = registerForActivityResult(ActivityResultContracts.OpenDocument()) { da ->
+        if (da != null) ensureBackgroundThread {
+            try {
+                val copia = Copia.leggi(contentResolver.openInputStream(da)!!.use { it.readBytes().decodeToString() })
+                val r = Trasferimento.prepara(this, copia)
+                runOnUiThread {
+                    val domanda = getString(
+                        R.string.ripristina_conferma, r.elementi.size, r.widgetSaltati, r.appMancanti, r.collegamentiSaltati
+                    )
+                    ConfirmationDialog(this, domanda, positive = R.string.ripristina) {
+                        ensureBackgroundThread {
+                            Trasferimento.ripristina(this, copia, r)
+                            MainActivity.daRifare = true
+                            runOnUiThread { recreate() }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                toast(R.string.copia_non_valida)
             }
         }
     }
@@ -272,31 +305,5 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
-    private fun launchAbout() {
-        val licenses = 0L
-        val faqItems = ArrayList<FAQItem>()
-
-        if (!resources.getBoolean(org.fossify.commons.R.bool.hide_google_relations)) {
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_2_title_commons,
-                    text = org.fossify.commons.R.string.faq_2_text_commons
-                )
-            )
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_6_title_commons,
-                    text = org.fossify.commons.R.string.faq_6_text_commons
-                )
-            )
-        }
-
-        startAboutActivity(
-            appNameId = R.string.app_name,
-            licenseMask = licenses,
-            versionName = BuildConfig.VERSION_NAME,
-            faqItems = faqItems,
-            showFAQBeforeMail = true
-        )
-    }
+    private fun launchAbout() = startActivity(Intent(this, InformazioniActivity::class.java))
 }

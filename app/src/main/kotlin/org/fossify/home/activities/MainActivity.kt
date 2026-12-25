@@ -1,5 +1,14 @@
 package org.fossify.home.activities
 
+import it.ortix.launcher.gesti.Azione
+import it.ortix.launcher.gesti.Gesto
+import it.ortix.launcher.impostazioni
+import it.ortix.launcher.notifiche.Archivio
+import it.ortix.launcher.notifiche.Puntini
+import it.ortix.launcher.notifiche.ServizioNotifiche
+import it.ortix.launcher.ui.AppOrtixActivity
+import it.ortix.launcher.ui.BenvenutoActivity
+import it.ortix.launcher.ui.RiassuntoActivity
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -127,7 +136,17 @@ class MainActivity : SimpleActivity(), FlingListener {
     private lateinit var mDetector: GestureDetectorCompat
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
+    private val aggiornaPuntini: () -> Unit = {
+        runOnUiThread {
+            val accesi = impostazioni.puntini && ServizioNotifiche.concesso(this)
+            val proprio = if (accesi && Archivio.nonLette(this) > 0) setOf(packageName) else emptySet()
+            binding.homeScreenGrid.root.puntini = if (accesi) Puntini.app + proprio else emptySet()
+        }
+    }
+
     companion object {
+        /** Le icone o la disposizione sono cambiate: al ritorno la schermata si ricostruisce. */
+        var daRifare = false
         private var mLastUpEvent = 0L
         private const val ANIMATION_DURATION = 150L
         private const val APP_DRAWER_CLOSE_DELAY = 300L
@@ -177,7 +196,9 @@ class MainActivity : SimpleActivity(), FlingListener {
             )
         }
 
-        if (!isDefaultLauncher()) {
+        if (!impostazioni.benvenutoVisto) {
+            startActivity(Intent(this, BenvenutoActivity::class.java))
+        } else if (!isDefaultLauncher()) {
             requestHomeRole()
         }
 
@@ -236,7 +257,9 @@ class MainActivity : SimpleActivity(), FlingListener {
         // scroll to first page when home button is pressed
         val alreadyOnHome = intent.flags and FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0
         if (alreadyOnHome && !wasAnyFragmentOpen) {
-            binding.homeScreenGrid.root.skipToPage(0)
+            if (!binding.homeScreenGrid.root.skipToPage(0) && !wasJustPaused) {
+                esegui(Gesto.HOME)
+            }
         }
 
         handleIntentAction(intent)
@@ -245,10 +268,19 @@ class MainActivity : SimpleActivity(), FlingListener {
     override fun onStart() {
         super.onStart()
         binding.homeScreenGrid.root.appWidgetHost.startListening()
+        Puntini.ascoltatori.add(aggiornaPuntini)
+        Archivio.ascoltatori.add(aggiornaPuntini)
+        aggiornaPuntini()
     }
 
     override fun onResume() {
         super.onResume()
+        if (daRifare) {
+            // icone o disposizione cambiate dalle impostazioni
+            daRifare = false
+            recreate()
+            return
+        }
         wasJustPaused = false
         refreshWallpaperSupportsDarkText()
         Handler(Looper.getMainLooper()).postDelayed({
@@ -298,6 +330,8 @@ class MainActivity : SimpleActivity(), FlingListener {
 
     override fun onStop() {
         super.onStop()
+        Puntini.ascoltatori.remove(aggiornaPuntini)
+        Archivio.ascoltatori.remove(aggiornaPuntini)
         try {
             binding.homeScreenGrid.root.appWidgetHost.stopListening()
         } catch (_: Exception) {
@@ -438,7 +472,10 @@ class MainActivity : SimpleActivity(), FlingListener {
                             binding.widgetsFragment.root.y = min(
                                 a = max(0f, newY), b = mScreenHeight.toFloat()
                             )
-                        } else if (mLongPressedIcon == null) {
+                        } else if (
+                            mLongPressedIcon == null
+                            && (isAllAppsFragmentExpanded() || impostazioni.azione(Gesto.SU).apreCassetto)
+                        ) {
                             val newY = mAllAppsFragmentY - diffY
                             binding.allAppsFragment.root.y = min(
                                 a = max(0f, newY), b = mScreenHeight.toFloat()
@@ -723,13 +760,50 @@ class MainActivity : SimpleActivity(), FlingListener {
             return
         }
 
-        val devicePolicyManager =
-            getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        val isLockDeviceAdminActive = devicePolicyManager.isAdminActive(
-            ComponentName(this, LockDeviceAdminReceiver::class.java)
-        )
-        if (isLockDeviceAdminActive) {
-            devicePolicyManager.lockNow()
+        esegui(Gesto.DOPPIO)
+    }
+
+    private fun esegui(gesto: Gesto) {
+        when (impostazioni.azione(gesto)) {
+            Azione.NESSUNA -> Unit
+            Azione.CASSETTO -> showFragment(binding.allAppsFragment)
+            Azione.CERCA -> {
+                showFragment(binding.allAppsFragment)
+                binding.allAppsFragment.root.postDelayed({
+                    showKeyboard(binding.allAppsFragment.searchBar.binding.topToolbarSearch)
+                }, ANIMATION_DURATION)
+            }
+
+            Azione.NOTIFICHE -> apriTendina("expandNotificationsPanel")
+            Azione.RAPIDE -> apriTendina("expandSettingsPanel")
+            Azione.RIASSUNTO -> startActivity(Intent(this, RiassuntoActivity::class.java))
+            Azione.BLOCCA -> blocca()
+            Azione.IMPOSTAZIONI -> launchSettings()
+            Azione.APP -> impostazioni.appDelGesto(gesto).takeIf { it.isNotEmpty() }?.let { launchApp(it, "") }
+        }
+    }
+
+    @SuppressLint("WrongConstant")
+    private fun apriTendina(metodo: String) {
+        try {
+            Class.forName("android.app.StatusBarManager").getMethod(metodo).invoke(getSystemService("statusbar"))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun blocca() {
+        val componente = ComponentName(this, LockDeviceAdminReceiver::class.java)
+        val amministratore = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        if (amministratore.isAdminActive(componente)) {
+            amministratore.lockNow()
+        } else {
+            startActivity(
+                Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                    .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, componente)
+                    .putExtra(
+                        DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.lock_device_admin_hint)
+                    )
+            )
         }
     }
 
@@ -783,7 +857,12 @@ class MainActivity : SimpleActivity(), FlingListener {
                 val shortcutBounds = binding.homeScreenGrid.root.getClickableRect(clickedGridItem)
                 val launcherApps =
                     applicationContext.getSystemService(LAUNCHER_APPS_SERVICE) as LauncherApps
-                launcherApps.startShortcut(packageName, id, shortcutBounds, null, userHandle)
+                try {
+                    launcherApps.startShortcut(packageName, id, shortcutBounds, null, userHandle)
+                } catch (e: Exception) {
+                    // il collegamento può essere stato tolto dall'app che lo aveva creato
+                    showErrorToast(e)
+                }
             }
         }
     }
@@ -852,6 +931,9 @@ class MainActivity : SimpleActivity(), FlingListener {
             menu.findItem(R.id.set_as_default).isVisible = !isDefaultLauncher()
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
+                    R.id.tutte_le_app -> showFragment(binding.allAppsFragment)
+                    R.id.app_ortix -> startActivity(Intent(this@MainActivity, AppOrtixActivity::class.java))
+                    R.id.riassunto -> startActivity(Intent(this@MainActivity, RiassuntoActivity::class.java))
                     R.id.widgets -> showWidgetsFragment()
                     R.id.wallpapers -> launchWallpapersIntent()
                     R.id.launcher_settings -> launchSettings()
@@ -1035,11 +1117,11 @@ class MainActivity : SimpleActivity(), FlingListener {
 
         if (!isWidgetsFragmentExpanded()) {
             mIgnoreUpEvent = true
-            showFragment(binding.allAppsFragment)
+            // il dito può aver già spostato l'elenco: conta dov'era quando si è appoggiato
+            if (mAllAppsFragmentY < mScreenHeight) showFragment(binding.allAppsFragment) else esegui(Gesto.SU)
         }
     }
 
-    @SuppressLint("WrongConstant")
     override fun onFlingDown() {
         if (mIgnoreYMoveEvents) {
             return
@@ -1051,12 +1133,7 @@ class MainActivity : SimpleActivity(), FlingListener {
         } else if (isWidgetsFragmentExpanded()) {
             hideFragment(binding.widgetsFragment)
         } else {
-            try {
-                Class.forName("android.app.StatusBarManager")
-                    .getMethod("expandNotificationsPanel")
-                    .invoke(getSystemService("statusbar"))
-            } catch (_: Exception) {
-            }
+            esegui(Gesto.GIU)
         }
     }
 
@@ -1094,11 +1171,13 @@ class MainActivity : SimpleActivity(), FlingListener {
         for (info in list) {
             val componentInfo = info.activityInfo.applicationInfo
             val packageName = componentInfo.packageName
-            if (packageName == simpleLauncher || packageName == microG) {
+            val activityName = info.activityInfo.name
+            // di questo launcher si mostra solo l'icona delle notifiche raccolte
+            val proprio = packageName == simpleLauncher && activityName != RiassuntoActivity.icona(this).className
+            if (proprio || packageName == microG) {
                 continue
             }
 
-            val activityName = info.activityInfo.name
             if (hiddenIcons.contains("$packageName/$activityName")) {
                 continue
             }

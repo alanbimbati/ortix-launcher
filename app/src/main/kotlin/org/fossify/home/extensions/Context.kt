@@ -1,5 +1,6 @@
 package org.fossify.home.extensions
 
+import it.ortix.launcher.icone.PacchettoIcone
 import android.app.role.RoleManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
@@ -39,13 +40,14 @@ val Context.hiddenIconsDB: HiddenIconsDao
 val Context.roleManager: RoleManager
     get() = getSystemService(RoleManager::class.java)
 
-fun Context.getDrawableForPackageName(packageName: String): Drawable? {
+fun Context.getDrawableForPackageName(packageName: String, activityName: String = ""): Drawable? {
     var drawable: Drawable? = null
     try {
         // try getting the properly colored launcher icons
         val launcher = getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val activityList = launcher.getActivityList(packageName, Process.myUserHandle())[0]
-        drawable = activityList.getBadgedIcon(0)
+        val activities = launcher.getActivityList(packageName, Process.myUserHandle())
+        val activity = activities.firstOrNull { it.name == activityName } ?: activities[0]
+        drawable = activity.getBadgedIcon(0)
     } catch (e: Exception) {
     } catch (e: Error) {
     }
@@ -58,7 +60,7 @@ fun Context.getDrawableForPackageName(packageName: String): Drawable? {
         }
     }
 
-    return drawable
+    return PacchettoIcone.applica(this, ComponentName(packageName, activityName), drawable)
 }
 
 fun Context.getInitialCellSize(

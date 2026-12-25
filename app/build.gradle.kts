@@ -1,30 +1,19 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.jetbrains.kotlin.konan.properties.Properties
-import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.detekt)
 }
 
-val keystorePropertiesFile: File = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
-fun hasSigningVars(): Boolean {
-    return providers.environmentVariable("SIGNING_KEY_ALIAS").orNull != null
-            && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
-}
+// La chiave di firma sta fuori dal repository: vedi strumenti/compila.sh.
+val firma = listOf("FIRMA_FILE", "FIRMA_PASSWORD", "FIRMA_ALIAS")
+    .associateWith { providers.environmentVariable(it).orNull }
+val conFirma = firma.values.all { !it.isNullOrEmpty() }
 
 base {
     val versionCode = project.property("VERSION_CODE").toString().toInt()
-    archivesName = "launcher-$versionCode"
+    archivesName = "OrtixLauncher-$versionCode"
 }
 
 android {
@@ -42,22 +31,13 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (conFirma) {
             register("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+                storeFile = file(firma.getValue("FIRMA_FILE")!!)
+                storePassword = firma.getValue("FIRMA_PASSWORD")
+                keyAlias = firma.getValue("FIRMA_ALIAS")
+                keyPassword = firma.getValue("FIRMA_PASSWORD")
             }
-        } else if (hasSigningVars()) {
-            register("release") {
-                keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").get()
-                keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").get()
-                storeFile = file(providers.environmentVariable("SIGNING_STORE_FILE").get())
-                storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").get()
-            }
-        } else {
-            logger.warn("Warning: No signing config found. Build will be unsigned.")
         }
     }
 
@@ -77,17 +57,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
+            if (conFirma) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
-    }
-
-    flavorDimensions.add("variants")
-    productFlavors {
-        register("core")
-        register("foss")
-        register("gplay")
     }
 
     sourceSets {
@@ -115,13 +88,13 @@ android {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    // il codice di partenza resta nel suo pacchetto: solo l'applicationId è nostro
+    namespace = "org.fossify.home"
 
     lint {
         checkReleaseBuilds = false
         abortOnError = true
         warningsAsErrors = false
-        baseline = file("lint-baseline.xml")
         lintConfig = rootProject.file("lint.xml")
     }
 
@@ -132,17 +105,13 @@ android {
     }
 }
 
-detekt {
-    baseline = file("detekt-baseline.xml")
-    config.setFrom("$rootDir/detekt.yml")
-    buildUponDefaultConfig = true
-    allRules = false
-}
-
 dependencies {
-    implementation(libs.fossify.commons)
+    implementation(project(":commons"))
 
     implementation(libs.bundles.room)
     ksp(libs.androidx.room.compiler)
-    detektPlugins(libs.compose.detekt)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.json)
+    testImplementation(libs.xmlpull)
 }
