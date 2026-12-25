@@ -136,6 +136,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
     )
 
     private var currentlyOpenFolder: HomeScreenFolder? = null
+    val cartellaAperta get() = currentlyOpenFolder != null
     private var draggingLeftFolderAt: Long? = null
     private var draggingEnteredNewFolderAt: Long? = null
 

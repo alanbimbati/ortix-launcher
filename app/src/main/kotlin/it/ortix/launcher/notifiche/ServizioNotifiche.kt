@@ -4,8 +4,12 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Resources
+import android.os.Handler
+import android.os.Looper
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.telecom.TelecomManager
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import it.ortix.launcher.impostazioni
@@ -26,6 +30,8 @@ object Puntini {
 }
 
 class ServizioNotifiche : NotificationListenerService() {
+    private val principale = Handler(Looper.getMainLooper())
+    private val esaminaSommari = Runnable(::sommari)
 
     override fun onListenerConnected() {
         attivo = this
@@ -34,21 +40,42 @@ class ServizioNotifiche : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         attivo = null
+        principale.removeCallbacks(esaminaSommari)
         Puntini.imposta(emptySet())
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        esamina(sbn)
+        if (sbn.sommario) rimandaSommari() else esamina(sbn)
         aggiornaPuntini()
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) = aggiornaPuntini()
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        rimandaSommari()
+        aggiornaPuntini()
+    }
 
     /** Applica le regole a quello che c'è già nella tendina, per esempio appena acceso il filtro. */
     private fun riesamina() {
-        presenti().forEach(::esamina)
+        presenti().filterNot { it.sommario }.forEach(::esamina)
+        rimandaSommari()
         aggiornaPuntini()
     }
+
+    // Le notifiche di un gruppo arrivano una dopo l'altra: il sommario si guarda quando sono ferme.
+    private fun rimandaSommari() {
+        principale.removeCallbacks(esaminaSommari)
+        principale.postDelayed(esaminaSommari, ATTESA_SOMMARI)
+    }
+
+    private fun sommari() {
+        val (sommari, altre) = presenti().partition { it.sommario }
+        val gruppi = altre.map { it.groupKey }.toSet()
+        sommari.filter {
+            Regole.sommarioLibero(it.groupKey, it.notification.flags and CREATO_DA_ANDROID != 0, gruppi)
+        }.forEach(::esamina)
+    }
+
+    private val StatusBarNotification.sommario get() = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
 
     private fun presenti(): List<StatusBarNotification> = try {
         activeNotifications?.toList().orEmpty()
@@ -58,6 +85,11 @@ class ServizioNotifiche : NotificationListenerService() {
 
     private fun aggiornaPuntini() = Puntini.imposta(
         presenti().filter { it.isClearable && it.packageName != packageName }.map { it.packageName }.toSet()
+    )
+
+    private fun telefonoOSms() = listOfNotNull(
+        runCatching { getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull(),
+        runCatching { Telephony.Sms.getDefaultSmsPackage(this) }.getOrNull(),
     )
 
     private fun esamina(sbn: StatusBarNotification) {
@@ -74,6 +106,7 @@ class ServizioNotifiche : NotificationListenerService() {
             conversazione = extra.containsKey(Notification.EXTRA_MESSAGES),
             aSchermoIntero = n.fullScreenIntent != null,
             testoNascostoDaAndroid = testo.isNotEmpty() && testo == testoNascosto,
+            telefonoOSms = sbn.packageName in telefonoOSms(),
         )
         val impostazioni = impostazioni
         val esito = Regole.decidi(
@@ -85,7 +118,7 @@ class ServizioNotifiche : NotificationListenerService() {
             chiave = sbn.key,
             app = sbn.packageName,
             gruppo = n.group.orEmpty(),
-            sommarioDiGruppo = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+            sommarioDiGruppo = sbn.sommario,
             titolo = titolo,
             testo = testo,
             quando = sbn.postTime,
@@ -100,6 +133,10 @@ class ServizioNotifiche : NotificationListenerService() {
     }
 
     companion object {
+        private const val ATTESA_SOMMARI = 1500L
+
+        // Notification.FLAG_AUTOGROUP_SUMMARY, che Android non rende pubblico
+        private const val CREATO_DA_ANDROID = 0x400
         private var attivo: ServizioNotifiche? = null
 
         fun riesamina() {

@@ -30,6 +30,12 @@ class RegoleTest {
     }
 
     @Test
+    fun `le app di telefono e SMS passano anche senza categoria, salvo scelta`() {
+        assertEquals(Esito.PASSA, decidi(Avviso("telefono", telefonoOSms = true)))
+        assertEquals(Esito.RACCOGLI, decidi(Avviso("telefono", telefonoOSms = true), Scelta.RACCOGLI))
+    }
+
+    @Test
     fun `il resto si raccoglie`() {
         assertEquals(Esito.RACCOGLI, decidi(Avviso("gioco")))
         listOf("promo", "social", "recommendation", "email", "status").forEach {
@@ -55,6 +61,13 @@ class RegoleTest {
     @Test
     fun `un codice nascosto da Android resta nella tendina`() {
         assertEquals(Esito.PASSA, decidi(Avviso("banca", testoNascostoDaAndroid = true), Scelta.RACCOGLI))
+    }
+
+    @Test
+    fun `il sommario non si toglie se sotto resta un messaggio`() {
+        assertEquals(false, Regole.sommarioLibero("g", creatoDaAndroid = false, listOf("g", "h")))
+        assertEquals(true, Regole.sommarioLibero("g", creatoDaAndroid = false, listOf("h")))
+        assertEquals(false, Regole.sommarioLibero("g", creatoDaAndroid = true, emptyList()))
     }
 }
 

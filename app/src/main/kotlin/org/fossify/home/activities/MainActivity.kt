@@ -2,6 +2,7 @@ package org.fossify.home.activities
 
 import it.ortix.launcher.gesti.Azione
 import it.ortix.launcher.gesti.Gesto
+import it.ortix.launcher.icone.PacchettoIcone
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.notifiche.Archivio
 import it.ortix.launcher.notifiche.Puntini
@@ -239,7 +240,9 @@ class MainActivity : SimpleActivity(), FlingListener {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val wasAnyFragmentOpen = isAllAppsFragmentExpanded() || isWidgetsFragmentExpanded()
+        val cartellaAperta = binding.homeScreenGrid.root.cartellaAperta
+        if (cartellaAperta) binding.homeScreenGrid.root.closeFolder(redraw = true)
+        val wasAnyFragmentOpen = isAllAppsFragmentExpanded() || isWidgetsFragmentExpanded() || cartellaAperta
         if (wasJustPaused) {
             if (isAllAppsFragmentExpanded()) {
                 hideFragment(binding.allAppsFragment)
@@ -278,7 +281,11 @@ class MainActivity : SimpleActivity(), FlingListener {
         if (daRifare) {
             // icone o disposizione cambiate dalle impostazioni
             daRifare = false
-            recreate()
+            // non recreate(): riusa la finestra e la schermata nuova sbaglia i margini delle barre
+            startActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
             return
         }
         wasJustPaused = false
@@ -370,6 +377,9 @@ class MainActivity : SimpleActivity(), FlingListener {
             true
         } else if (binding.homeScreenGrid.resizeFrame.isVisible) {
             binding.homeScreenGrid.root.hideResizeLines()
+            true
+        } else if (binding.homeScreenGrid.root.cartellaAperta) {
+            binding.homeScreenGrid.root.closeFolder(redraw = true)
             true
         } else {
             // this is a home launcher app, prevent back press from doing anything
@@ -1183,7 +1193,9 @@ class MainActivity : SimpleActivity(), FlingListener {
             }
 
             val label = info.loadLabel(packageManager).toString()
-            val drawable = info.loadIcon(packageManager)
+            val drawable = PacchettoIcone.applica(
+                this, ComponentName(packageName, activityName), info.loadIcon(packageManager)
+            )
                 ?: getDrawableForPackageName(packageName)
                 ?: continue
 
