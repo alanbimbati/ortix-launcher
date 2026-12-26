@@ -12,14 +12,15 @@ enum class Azione(@StringRes val nome: Int) {
     RIASSUNTO(R.string.azione_riassunto),
     BLOCCA(R.string.azione_blocca),
     IMPOSTAZIONI(R.string.azione_impostazioni),
+    ORTIX(R.string.app_ortix_apri),
     APP(R.string.azione_app);
 
     val apreCassetto get() = this == CASSETTO || this == CERCA
 }
 
 enum class Gesto(@StringRes val nome: Int, val predefinita: Azione) {
-    SU(R.string.gesto_su, Azione.CASSETTO),
+    SU(R.string.gesto_su, Azione.CERCA),
     GIU(R.string.gesto_giu, Azione.NOTIFICHE),
-    DOPPIO(R.string.gesto_doppio, Azione.NESSUNA),
+    DOPPIO(R.string.gesto_doppio, Azione.ORTIX),
     HOME(R.string.gesto_home, Azione.NESSUNA),
 }

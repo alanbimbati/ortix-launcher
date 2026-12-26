@@ -1,15 +1,21 @@
 package org.fossify.home.activities
 
+import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import it.ortix.launcher.Impostazioni
 import it.ortix.launcher.copia.Copia
 import it.ortix.launcher.copia.Trasferimento
 import it.ortix.launcher.home.AppInstallate
+import it.ortix.launcher.home.Carattere
+import it.ortix.launcher.home.Eventi
 import it.ortix.launcher.home.Icone
 import it.ortix.launcher.home.PreferitiActivity
 import it.ortix.launcher.home.WidgetActivity
 import it.ortix.launcher.home.apri
+import it.ortix.launcher.home.durata
 import it.ortix.launcher.icone.PacchettoIcone
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.ui.AppOrtixActivity
@@ -46,6 +52,15 @@ class SettingsActivity : PaginaActivity() {
             })
         )
 
+        fun scelta(nome: Int, voci: List<String>, attuale: Int, su: (Int) -> Unit) = add(
+            Riga(getString(nome), voci.getOrElse(attuale) { "" }, tocco = {
+                RadioGroupDialog(this@SettingsActivity, ArrayList(voci.mapIndexed { n, v -> RadioItem(n, v) }), attuale) {
+                    su(it as Int)
+                    aggiorna()
+                }
+            })
+        )
+
         if (!isDefaultLauncher()) add(
             Riga(
                 getString(R.string.usa_come_home), getString(R.string.usa_come_home_testo),
@@ -54,9 +69,26 @@ class SettingsActivity : PaginaActivity() {
         )
         titolo(R.string.home_screen_settings)
         pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
-        acceso(R.string.alfabeto_sinistra, R.string.alfabeto_sinistra_testo, i.alfabetoASinistra) { i.alfabetoASinistra = it }
+        acceso(R.string.nomi_home, R.string.nomi_home_testo, i.nomiNellaHome) { i.nomiNellaHome = it }
+        acceso(R.string.nomi_elenco, R.string.nomi_elenco_testo, i.nomiNellElenco) { i.nomiNellElenco = it }
+        scelta(R.string.alfabeto, LATI.map(::getString), if (!i.alfabeto) 2 else if (i.alfabetoASinistra) 1 else 0) {
+            i.alfabeto = it != 2
+            if (it != 2) i.alfabetoASinistra = it == 1
+        }
+        if (i.alfabeto) acceso(R.string.vibrazione, R.string.vibrazione_testo, i.vibrazione) { i.vibrazione = it }
+        scelta(R.string.orologio_altezza, OROLOGIO.map { getString(it.second) }, OROLOGIO.indexOfFirst { it.first == i.altezzaOrologio }) {
+            i.altezzaOrologio = OROLOGIO[it].first
+        }
         pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
         acceso(R.string.musica, R.string.musica_testo, i.musica) { i.musica = it }
+        val eventi = i.eventi && Eventi.concesso(this@SettingsActivity)
+        acceso(R.string.eventi, R.string.eventi_testo, eventi) {
+            i.eventi = it
+            if (it && !Eventi.concesso(this@SettingsActivity)) chiediCalendario.launch(Manifest.permission.READ_CALENDAR)
+        }
+        if (eventi) scelta(R.string.eventi_anticipo, ANTICIPI.map { durata(this@SettingsActivity, it) }, ANTICIPI.indexOf(i.anticipoEventi)) {
+            i.anticipoEventi = ANTICIPI[it]
+        }
         pagina(R.string.gesti, 0, GestiActivity::class.java)
 
         titolo(R.string.notifiche)
@@ -66,6 +98,18 @@ class SettingsActivity : PaginaActivity() {
         pagina(R.string.app_ortix, R.string.app_ortix_testo, AppOrtixActivity::class.java)
 
         titolo(R.string.aspetto)
+        scelta(R.string.icone_misura, MISURE.map(::getString), Impostazioni.ICONE.indexOf(i.icona)) {
+            i.icona = Impostazioni.ICONE[it]
+            rifaiIcone()
+        }
+        if (i.pacchettoIcone.isEmpty()) acceso(R.string.icone_tonde, R.string.icone_tonde_testo, i.iconeTonde) {
+            i.iconeTonde = it
+            rifaiIcone()
+        }
+        acceso(R.string.sfondo_coperto, R.string.sfondo_coperto_testo, i.sfondoCoperto) { i.sfondoCoperto = it }
+        val suo = if (i.carattere == Carattere.FILE) R.string.carattere_tuo else null
+        val nome = suo ?: Carattere.FAMIGLIE.firstOrNull { it.first == i.carattere }?.second ?: R.string.carattere_sistema
+        add(Riga(getString(R.string.carattere), getString(nome), tocco = ::scegliCarattere))
         add(Riga(getString(C.string.customize_colors), tocco = ::startCustomizationActivity))
         val pacchetti = PacchettoIcone.disponibili(this@SettingsActivity)
         val scelto = pacchetti.firstOrNull { it.first == i.pacchettoIcone }?.second ?: getString(R.string.icone_sistema)
@@ -83,14 +127,46 @@ class SettingsActivity : PaginaActivity() {
         pagina(C.string.about, 0, InformazioniActivity::class.java)
     }
 
+    private fun rifaiIcone() {
+        Icone.svuota()
+        AppInstallate.ricarica(this, comunque = true)
+    }
+
+    private fun scegliCarattere() {
+        val voci = Carattere.FAMIGLIE.map { getString(it.second) } + getString(R.string.carattere_file)
+        val attuale = Carattere.FAMIGLIE.indexOfFirst { it.first == impostazioni.carattere }.takeIf { it >= 0 } ?: voci.lastIndex
+        RadioGroupDialog(this, ArrayList(voci.mapIndexed { n, v -> RadioItem(n, v) }), attuale) {
+            val f = Carattere.FAMIGLIE.getOrNull(it as Int)
+            if (f == null) apriCarattere.launch(arrayOf("*/*")) else {
+                impostazioni.carattere = f.first
+                aggiorna()
+            }
+        }
+    }
+
+    private val apriCarattere = registerForActivityResult(ActivityResultContracts.OpenDocument()) { da ->
+        if (da != null) ensureBackgroundThread {
+            if (!Carattere.importa(this, da)) toast(R.string.carattere_non_valido)
+            aggiorna()
+        }
+    }
+
+    private val chiediCalendario = registerForActivityResult(ActivityResultContracts.RequestPermission()) { concesso ->
+        impostazioni.chiestoCalendario = true
+        // dopo due rifiuti Android non lo chiede più: resta la sua pagina
+        if (!concesso && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
+            apri(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
+        aggiorna()
+    }
+
     private fun scegliIcone(pacchetti: List<Pair<String, String>>) {
         if (pacchetti.isEmpty()) return toast(R.string.nessun_pacchetto)
         val scelte = listOf("" to getString(R.string.icone_sistema)) + pacchetti
         val voci = ArrayList(scelte.mapIndexed { i, p -> RadioItem(i, p.second) })
         RadioGroupDialog(this, voci, scelte.indexOfFirst { it.first == impostazioni.pacchettoIcone }) {
             impostazioni.pacchettoIcone = scelte[it as Int].first
-            Icone.svuota()
-            AppInstallate.ricarica(this, comunque = true)
+            rifaiIcone()
             aggiorna()
         }
     }
@@ -120,6 +196,7 @@ class SettingsActivity : PaginaActivity() {
                     ConfirmationDialog(this, domanda, positive = R.string.ripristina) {
                         ensureBackgroundThread {
                             Trasferimento.ripristina(this, copia, r)
+                            rifaiIcone()
                             aggiorna()
                         }
                     }
@@ -128,5 +205,12 @@ class SettingsActivity : PaginaActivity() {
                 toast(R.string.copia_non_valida)
             }
         }
+    }
+
+    private companion object {
+        val LATI = listOf(R.string.alfabeto_destra, R.string.alfabeto_a_sinistra, R.string.alfabeto_nascosto)
+        val OROLOGIO = listOf(6 to R.string.orologio_1, 15 to R.string.orologio_2, 32 to R.string.orologio_3)
+        val ANTICIPI = listOf(15, 30, 60, 120, 240, 720)
+        val MISURE = listOf(R.string.icone_1, R.string.icone_2, R.string.icone_3, R.string.icone_4, R.string.icone_5, R.string.icone_6)
     }
 }

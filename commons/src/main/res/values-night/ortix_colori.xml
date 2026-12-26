@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colori comuni delle app Ortix (stile-ortix/colori.json). I nomi you_ sono quelli della base: non vengono più dallo sfondo. -->
+<resources>
+    <color name="ortix_primary">#8FD86E</color>
+    <color name="ortix_on_primary">#0B2A06</color>
+    <color name="ortix_primary_container">#1C5216</color>
+    <color name="ortix_on_primary_container">#C9EDB2</color>
+    <color name="ortix_secondary">#B4CCA8</color>
+    <color name="ortix_on_secondary">#20351A</color>
+    <color name="ortix_secondary_container">#364B2F</color>
+    <color name="ortix_on_secondary_container">#DDEBD5</color>
+    <color name="ortix_background">#111113</color>
+    <color name="ortix_on_background">#ECEFEA</color>
+    <color name="ortix_surface">#18181B</color>
+    <color name="ortix_on_surface">#ECEFEA</color>
+    <color name="ortix_surface_variant">#2A2C2B</color>
+    <color name="ortix_on_surface_variant">#C3C9BD</color>
+    <color name="ortix_outline">#8C9388</color>
+    <color name="ortix_error">#FFB4AB</color>
+    <color name="ortix_on_error">#690005</color>
+    <color name="you_status_bar_color">#111113</color>
+    <color name="you_contextual_status_bar_color">#1C5216</color>
+    <color name="you_background_color">#111113</color>
+    <color name="you_bottom_bar_color">#18181B</color>
+    <color name="you_neutral_text_color">#ECEFEA</color>
+    <color name="you_primary_color">#8FD86E</color>
+    <color name="you_primary_dark_color">#1C5216</color>
+    <color name="you_dialog_background_color">#18181B</color>
+    <color name="you_surface_color">#2A2C2B</color>
+    <color name="you_selected_item_background_color">#364B2F</color>
+    <color name="you_ripple_color">#2A2C2B</color>
+</resources>

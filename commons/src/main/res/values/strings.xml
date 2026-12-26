@@ -404,6 +404,7 @@
     <string name="black_white">Black &amp; White</string>
     <string name="custom">Custom</string>
     <string name="shared">Shared</string>
+    <string name="tema_ortix">Ortix colours, light or dark like the phone</string>
     <string name="system_default">System default</string>
 
     <!-- What's new -->

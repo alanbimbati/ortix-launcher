@@ -25,12 +25,47 @@ class Impostazioni(context: Context) {
     var anteprime by Acceso("anteprime", true)
     var musica by Acceso("musica", true)
     var alfabetoASinistra by Acceso("alfabeto_a_sinistra", false)
+    var alfabeto by Acceso("alfabeto", true)
+    var nomiNellaHome by Acceso("nomi_home", true)
+    var nomiNellElenco by Acceso("nomi_elenco", true)
+
+    /** Vale solo se Android lascia leggere il calendario. */
+    var eventi by Acceso("eventi", true)
+
+    /** Alle due domande della Home si risponde una volta sola. */
+    var chiestoCalendario by Acceso("chiesto_calendario", false)
+    var chiestaMusica by Acceso("chiesta_musica", false)
     var suggerimenti by Acceso("suggerimenti_ortix", true)
 
     /** In dp. */
     var altezzaWidget: Int
         get() = prefs.getString("altezza_widget", null)?.toIntOrNull() ?: 0
         set(v) = prefs.edit().putString("altezza_widget", v.toString()).apply()
+
+    /** Il testo si legge su qualunque foto, ma la foto quasi sparisce. */
+    var sfondoCoperto by Acceso("sfondo_coperto", false)
+    var iconeTonde by Acceso("icone_tonde", true)
+    var vibrazione by Acceso("vibrazione_alfabeto", true)
+
+    /** Dove comincia l'orologio, in centesimi dell'altezza. */
+    var altezzaOrologio: Int
+        get() = prefs.getString("altezza_orologio", null)?.toIntOrNull()?.coerceIn(0, 60) ?: 15
+        set(v) = prefs.edit().putString("altezza_orologio", v.toString()).apply()
+
+    /** Lato delle icone, in dp. */
+    var icona: Int
+        get() = prefs.getString("icona", null)?.toIntOrNull()?.coerceIn(ICONE.first(), ICONE.last()) ?: ICONA
+        set(v) = prefs.edit().putString("icona", v.toString()).apply()
+
+    /** Una famiglia di Android, [Carattere.FILE] oppure niente. */
+    var carattere: String
+        get() = prefs.getString("carattere", "").orEmpty()
+        set(v) = prefs.edit().putString("carattere", v).apply()
+
+    /** Quanti minuti prima compare un evento. */
+    var anticipoEventi: Int
+        get() = prefs.getString("anticipo_eventi", null)?.toIntOrNull() ?: 120
+        set(v) = prefs.edit().putString("anticipo_eventi", v.toString()).apply()
 
     /** Le app Ortix che l'utente non vuole più vedersi suggerire. */
     val suggerimentiChiusi: Set<String>
@@ -82,9 +117,11 @@ class Impostazioni(context: Context) {
         operator fun setValue(a: Any?, p: KProperty<*>, v: Boolean) = prefs.edit().putBoolean(nome, v).apply()
     }
 
-    private companion object {
-        const val CHIUSO = "ortix_chiuso_"
-        val NON_COPIATE = setOf("benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
+    companion object {
+        const val ICONA = 40
+        val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
+        private const val CHIUSO = "ortix_chiuso_"
+        private val NON_COPIATE = setOf("chiesto_calendario", "chiesta_musica", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
     }
 }
 

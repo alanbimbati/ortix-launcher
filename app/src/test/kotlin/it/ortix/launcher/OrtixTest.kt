@@ -85,4 +85,24 @@ class OrtixTest {
         )
         assertEquals(app, Riga.componi(app, emptyMap(), emptyList()).filterIsInstance<Riga.DiApp>().map { it.app })
     }
+
+    @Test
+    fun `scarica tutte chiede solo file veri di app che mancano`() {
+        // chi ha il pulsante «Scarica» ha anche il file, e viceversa
+        vero.forEach { assertEquals(it.nome, it.indirizzo == null, it.apk == null) }
+        val file = CatalogoOrtix.daScaricare(vero) { false }
+        assertEquals(vero.count { it.indirizzo != null }, file.size)
+        file.forEach {
+            val u = URI(it.apk!!)
+            assertTrue(it.nome, u.scheme == "https" && u.host.contains('.') && u.path.endsWith(".apk") && it.mb > 0)
+        }
+        assertEquals(file.size, file.map { it.apk }.toSet().size)
+        assertEquals(file.drop(1), CatalogoOrtix.daScaricare(vero) { it == file.first().pacchetto })
+    }
+
+    @Test
+    fun `senza alfabeto restano tutte le app e nessuna lettera`() {
+        val app = listOf(App("m", "", "Musica"), App("z", "", "Zaino"))
+        assertEquals(app.size, Riga.componi(app, emptyMap(), emptyList(), lettere = false).size)
+    }
 }

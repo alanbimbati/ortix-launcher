@@ -1,7 +1,6 @@
 <resources>
-    <dimen name="icona_app">50dp</dimen>
     <!-- la striscia sul bordo che riceve il dito, e lo spazio lasciato libero dai testi -->
-    <dimen name="alfabeto_fascia">44dp</dimen>
-    <dimen name="alfabeto_larghezza">120dp</dimen>
+    <dimen name="alfabeto_fascia">52dp</dimen>
+    <dimen name="alfabeto_larghezza">240dp</dimen>
     <dimen name="menu_icon_size">24dp</dimen>
 </resources>

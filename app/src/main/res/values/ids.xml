@@ -2,4 +2,5 @@
 <resources>
     <item name="sposta_su" type="id" />
     <item name="sposta_giu" type="id" />
+    <item name="carta" type="id" />
 </resources>

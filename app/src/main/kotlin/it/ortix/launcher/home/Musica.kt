@@ -2,6 +2,7 @@ package it.ortix.launcher.home
 
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -16,6 +17,7 @@ class Musica(private val c: Context, private val su: (Brano?) -> Unit) {
     data class Brano(
         val app: String, val titolo: String, val artista: String, val suona: Boolean,
         val comandi: MediaController.TransportControls, val apre: PendingIntent?,
+        val copertina: Bitmap?,
     )
 
     private val gestore = c.getSystemService(MediaSessionManager::class.java)
@@ -70,7 +72,8 @@ class Musica(private val c: Context, private val su: (Brano?) -> Unit) {
         val titolo = m.metadata?.description?.title?.toString().orEmpty()
         if ((!suona && !inPausa) || titolo.isEmpty()) return null
         return Brano(
-            m.packageName, titolo, m.metadata?.description?.subtitle?.toString().orEmpty(), suona, m.transportControls, m.sessionActivity
+            m.packageName, titolo, m.metadata?.description?.subtitle?.toString().orEmpty(), suona, m.transportControls, m.sessionActivity,
+            m.metadata?.run { getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: getBitmap(MediaMetadata.METADATA_KEY_ART) ?: description.iconBitmap }
         )
     }
 

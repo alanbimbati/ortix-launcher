@@ -188,11 +188,7 @@ class CustomizationActivity : BaseSimpleActivity() {
         predefinedThemes.apply {
             put(
                 THEME_SYSTEM,
-                if (isSPlus()) {
-                    getSystemThemeColors()
-                } else {
-                    getAutoThemeColors()
-                }
+                getSystemThemeColors()
             )
             put(
                 THEME_LIGHT,
@@ -355,32 +351,11 @@ class CustomizationActivity : BaseSimpleActivity() {
         handleAccentColorLayout()
     }
 
-    private fun getAutoThemeColors(): MyTheme {
-        val isDarkTheme = isSystemInDarkMode()
-        val textColor = if (isDarkTheme) {
-            R.color.theme_dark_text_color
-        } else {
-            R.color.theme_light_text_color
-        }
-        val backgroundColor = if (isDarkTheme) {
-            R.color.theme_dark_background_color
-        } else {
-            R.color.theme_light_background_color
-        }
-        return MyTheme(
-            labelId = R.string.auto_light_dark_theme,
-            textColorId = textColor,
-            backgroundColorId = backgroundColor,
-            primaryColorId = R.color.color_primary,
-            appIconColorId = R.color.color_primary
-        )
-    }
-
     // doesn't really matter what colors we use here, everything will be taken from the system.
     // Use the default dark theme values here.
     private fun getSystemThemeColors(): MyTheme {
         return MyTheme(
-            labelId = R.string.system_default,
+            labelId = R.string.tema_ortix,
             textColorId = R.color.theme_dark_text_color,
             backgroundColorId = R.color.theme_dark_background_color,
             primaryColorId = R.color.color_primary,
@@ -895,7 +870,7 @@ class CustomizationActivity : BaseSimpleActivity() {
         else -> getCurrentPrimaryColor()
     }
 
-    private fun getMaterialYouString() = getString(R.string.system_default)
+    private fun getMaterialYouString() = getString(R.string.tema_ortix)
 
     private fun showOrHideThankYouFeatures() {
         val showThankYouFeatures = canAccessGlobalConfig()

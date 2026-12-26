@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
+import android.graphics.drawable.Drawable
 import android.os.Process
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -97,20 +98,25 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
         if (a.siPuoDisinstallare(app)) voce(R.string.uninstall) { a.disinstalla(app) }
     }
 
+    fun icona(s: ShortcutInfo): Drawable? = apps.getShortcutIconDrawable(s, a.resources.displayMetrics.densityDpi)
+
+    fun avvia(s: ShortcutInfo) {
+        runCatching { apps.startShortcut(s.`package`, s.id, null, null, Process.myUserHandle()) }
+    }
+
     private fun Menu.scorciatoie(app: String) {
         val lato = a.resources.getDimensionPixelSize(R.dimen.menu_icon_size)
-        diApp(app).forEach { s ->
-            val icona = apps.getShortcutIconDrawable(s, a.resources.displayMetrics.densityDpi)
-            add(SCORCIATOIE, Menu.NONE, Menu.NONE, s.getLabel()).setIcon(icona?.toBitmap(lato, lato)?.toDrawable(a.resources))
+        scorciatoieDi(app).forEach { s ->
+            add(SCORCIATOIE, Menu.NONE, Menu.NONE, s.getLabel()).setIcon(icona(s)?.toBitmap(lato, lato)?.toDrawable(a.resources))
                 .setOnMenuItemClickListener {
-                    runCatching { apps.startShortcut(s.`package`, s.id, null, null, Process.myUserHandle()) }
+                    avvia(s)
                     true
                 }
         }
     }
 
     /** Vuoto se non siamo l'app Home: Android le mostra solo a quella. */
-    private fun diApp(app: String): List<ShortcutInfo> = try {
+    fun scorciatoieDi(app: String): List<ShortcutInfo> = try {
         val q = LauncherApps.ShortcutQuery().setPackage(app).setQueryFlags(
             LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
         )

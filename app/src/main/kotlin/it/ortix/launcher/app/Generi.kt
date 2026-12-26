@@ -21,7 +21,6 @@ object Generi {
         "musica" to listOf("com.spotify.music", "com.google.android.apps.youtube.music"),
         "libri" to listOf("com.amazon.kindle", "com.google.android.apps.books", "org.koreader.launcher", "org.readera"),
         "soldi" to listOf("com.google.android.apps.walletnfcrel", "com.paypal.android.p2pmobile", "com.revolut.revolut"),
-        "casa" to listOf("io.homeassistant.companion.android", "com.google.android.apps.chromecast.app"),
     )
 
     fun presenti(c: Context, installate: Set<String>): Map<String, List<String>> {

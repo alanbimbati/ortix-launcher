@@ -13,8 +13,8 @@ import androidx.core.graphics.drawable.toBitmap
 import it.ortix.launcher.app.CatalogoOrtix
 import it.ortix.launcher.app.Generi
 import it.ortix.launcher.app.AppOrtix
+import it.ortix.launcher.impostazioni
 import it.ortix.launcher.ui.RiassuntoActivity
-import org.fossify.home.R
 import org.fossify.home.extensions.getDrawableForPackageName
 import org.fossify.home.extensions.hiddenIconsDB
 import java.util.concurrent.CopyOnWriteArraySet
@@ -100,12 +100,14 @@ object AppInstallate {
 object Icone {
     private val fila = Executors.newSingleThreadExecutor { r -> Thread(r, "icone").apply { priority = Thread.MIN_PRIORITY } }
     private val principale = Handler(Looper.getMainLooper())
-    private val pronte = object : LruCache<String, Bitmap>(24 * 1024) {
+    private val pronte = object : LruCache<String, Bitmap>(40 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount / 1024
     }
 
     @Volatile
     private var giro = 0
+
+    fun lato(c: Context) = (c.impostazioni.icona * c.resources.displayMetrics.density).toInt()
 
     private fun chiave(app: String, attivita: String) = "$app/$attivita"
 
@@ -113,8 +115,11 @@ object Icone {
         val k = chiave(app, attivita)
         pronte.get(k)?.let { return it }
         val iniziato = giro
-        val lato = c.resources.getDimensionPixelSize(R.dimen.icona_app)
-        val b = c.getDrawableForPackageName(app, attivita)?.toBitmap(lato, lato) ?: return null
+        val lato = lato(c)
+        val d = c.getDrawableForPackageName(app, attivita) ?: return null
+        // chi sceglie un pacchetto di icone vuole le sue forme
+        val tonda = c.impostazioni.iconeTonde && c.impostazioni.pacchettoIcone.isEmpty()
+        val b = if (tonda) Tondo.icona(d, lato) else d.toBitmap(lato, lato)
         if (iniziato == giro) pronte.put(k, b)
         return b
     }

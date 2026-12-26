@@ -1,6 +1,7 @@
 package it.ortix.launcher.ui
 
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import android.os.Build
 import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.core.net.toUri
+import it.ortix.launcher.app.AppOrtix
 import it.ortix.launcher.app.CatalogoOrtix
 import it.ortix.launcher.app.Passo
 import it.ortix.launcher.gesti.Azione
@@ -72,7 +74,17 @@ class AppOrtixActivity : PaginaActivity() {
             }
         )
         inizio += Riga("", getString(R.string.app_ortix_spiega))
-        return inizio + CatalogoOrtix.ordinate(CatalogoOrtix.tutte(this)) { isPackageInstalled(it) }.map { (app, passo) ->
+        val catalogo = CatalogoOrtix.tutte(this)
+        val mancano = CatalogoOrtix.daScaricare(catalogo) { isPackageInstalled(it) }
+        if (mancano.isNotEmpty()) inizio += Riga(
+            getString(R.string.scarica_tutte), resources.getQuantityString(R.plurals.scarica_tutte_testo, mancano.size, mancano.size, mancano.sumOf { it.mb }),
+            pulsante = getString(R.string.scarica), suPulsante = { scaricaTutte(mancano) }
+        )
+        if (richieste) inizio += Riga(
+            getString(R.string.download_aperti), getString(R.string.download_aperti_testo),
+            pulsante = getString(R.string.vedi), suPulsante = { apri(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }
+        )
+        return inizio + CatalogoOrtix.ordinate(catalogo) { isPackageInstalled(it) }.map { (app, passo) ->
             when (passo) {
                 Passo.Apri -> Riga(
                     app.nome, app.frase, appNota(app.pacchetto).icona, pulsante = getString(R.string.apri_app),
@@ -82,6 +94,26 @@ class AppOrtixActivity : PaginaActivity() {
                 Passo.InArrivo -> Riga(app.nome, app.frase + "\n" + getString(R.string.in_arrivo))
             }
         }
+    }
+
+    /** «Scarica tutte» è già partito: si mostra dove trovare i file. */
+    private var richieste = false
+
+    /** Il launcher non ha la rete: affida al browser un file dopo l'altro. */
+    private fun scaricaTutte(app: List<AppOrtix>) {
+        val nomi = app.joinToString("\n") { "• ${it.nome} (${it.mb} MB)" }
+        ConfirmationDialog(this, getString(R.string.scarica_tutte_conferma, nomi), positive = R.string.scarica) {
+            richieste = true
+            aggiorna()
+            app.forEachIndexed { i, a ->
+                // tutti insieme, alcuni browser ne perderebbero qualcuno
+                vista.root.postDelayed({ apri(Intent(Intent.ACTION_VIEW, a.apk!!.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, i * PAUSA)
+            }
+        }
+    }
+
+    private companion object {
+        const val PAUSA = 900L
     }
 }
 
@@ -105,6 +137,23 @@ private fun Context.nomeScelta(s: Scelta?) = getString(
     }
 )
 
+/** Porta alla pagina di Android dove si dà l'accesso alle notifiche. */
+fun Context.chiediAccessoNotifiche() {
+    val dettaglio = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+            Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+            ServizioNotifiche.componente(this).flattenToString()
+        )
+    } else {
+        null
+    }
+    if (dettaglio?.resolveActivity(packageManager) != null) {
+        apri(dettaglio)
+    } else {
+        apri(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+}
+
 class FiltroActivity : PaginaActivity() {
     override val titoloPagina = R.string.filtro_titolo
 
@@ -117,7 +166,7 @@ class FiltroActivity : PaginaActivity() {
         if (!concesso) {
             inizio += Riga(
                 getString(R.string.accesso_manca), getString(R.string.accesso_spiega),
-                pulsante = getString(R.string.consenti), suPulsante = ::chiediAccesso
+                pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 inizio += Riga(
@@ -131,14 +180,14 @@ class FiltroActivity : PaginaActivity() {
         inizio += Riga(
             getString(R.string.puntini), getString(R.string.puntini_testo),
             acceso = impostazioni.puntini && concesso, tocco = {
-                if (concesso) impostazioni.puntini = !impostazioni.puntini else chiediAccesso()
+                if (concesso) impostazioni.puntini = !impostazioni.puntini else chiediAccessoNotifiche()
                 aggiorna()
             }
         )
         inizio += Riga(
             getString(R.string.anteprime), getString(R.string.anteprime_testo),
             acceso = impostazioni.anteprime && concesso, tocco = {
-                if (concesso) impostazioni.anteprime = !impostazioni.anteprime else chiediAccesso()
+                if (concesso) impostazioni.anteprime = !impostazioni.anteprime else chiediAccessoNotifiche()
                 aggiorna()
             }
         )
@@ -159,25 +208,9 @@ class FiltroActivity : PaginaActivity() {
         val concesso = ServizioNotifiche.concesso(this)
         impostazioni.filtroAcceso = !(impostazioni.filtroAcceso && concesso)
         if (impostazioni.filtroAcceso) {
-            if (concesso) ServizioNotifiche.riesamina() else chiediAccesso()
+            if (concesso) ServizioNotifiche.riesamina() else chiediAccessoNotifiche()
         }
         aggiorna()
-    }
-
-    private fun chiediAccesso() {
-        val dettaglio = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
-                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                ServizioNotifiche.componente(this).flattenToString()
-            )
-        } else {
-            null
-        }
-        if (dettaglio?.resolveActivity(packageManager) != null) {
-            apri(dettaglio)
-        } else {
-            apri(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
     }
 }
 

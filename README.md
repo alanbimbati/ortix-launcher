@@ -1,11 +1,12 @@
 # Ortix Launcher
 
-Schermata iniziale per Android fatta di un elenco: pochi preferiti grandi, l'ora in alto e l'alfabeto sul bordo per arrivare a tutte
-le altre app con un pollice. Sotto il nome di un preferito si legge la sua ultima notifica; quelle che distraggono restano raccolte in
-un riassunto. Non ha il permesso di usare la rete.
+Schermata iniziale per Android quasi vuota: l'ora, pochi preferiti e, sul bordo, l'alfabeto per arrivare a tutte le altre app con un
+pollice. Le notifiche si leggono accanto alle app; quelle che distraggono restano raccolte in un riassunto. Musica e prossimo evento
+compaiono da soli quando servono. Non ha il permesso di usare la rete.
 
 - [Intento, criteri e decisioni](docs/progetto.md)
 - [Prove e limiti](docs/prove.md)
+- [Manutenzione](docs/MANUTENZIONE.md)
 
 ## Origine e licenza
 Versione modificata e indipendente di [Fossify Launcher](https://github.com/FossifyOrg/Launcher) 1.10.0, con
@@ -15,7 +16,7 @@ corrispondente. Per i difetti di Ortix Launcher non rivolgersi a loro. Le modifi
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Le app Ortix
-L'elenco sta in un solo file, [app-ortix.json](app/src/main/assets/app-ortix.json). Per pubblicarne una basta riempire `indirizzo`:
+L'elenco sta in un solo file, [app-ortix.json](app/src/main/assets/app-ortix.json). Per pubblicarne una basta riempire `indirizzo`, `apk` e `mb`:
 finché è vuoto l'app compare come «In arrivo», senza pulsante. Un test controlla che nessun pulsante porti a un indirizzo vuoto.
 
 ## Compilare

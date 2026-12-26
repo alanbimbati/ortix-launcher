@@ -1,5 +1,26 @@
 # Modifiche
 
+## Ortix Launcher 0.3.0 — dicembre 2026
+Home più vuota, alfabeto rifatto e aspetto da regolare. Si aggiorna sopra la 0.2.0: preferiti, cartelle e scelte restano.
+
+### Aggiunto
+- Dimensione e forma delle icone, carattere (anche da un file), nomi delle app da togliere nella Home o nell'elenco, alfabeto da nascondere, altezza dell'orologio, sfondo più coperto.
+- La musica che suona, con la copertina, e il prossimo evento del calendario compaiono da soli sotto l'orologio. Per gli eventi serve il permesso di leggere il calendario, chiesto una volta.
+- «Scarica tutte» nella pagina App Ortix: apre nel browser i download che mancano, uno dopo l'altro.
+- Il doppio tocco sulla Home apre le app Ortix. Si cambia tra i gesti.
+- Scorrendo un'app di lato, una carta con la notifica intera e le scorciatoie.
+- Tornando entro tre secondi da un'app si ritrova l'elenco dov'era.
+
+### Cambiato
+- Niente più barra in basso: il menu si apre tenendo premuto lo sfondo o l'orologio, la ricerca scorrendo in su.
+- Icone tutte tonde e più piccole, sfondo più visibile, testo chiaro o scuro secondo la foto.
+- L'alfabeto si muove con un'onda che segue il pollice; le app di ogni lettera compaiono sempre alla stessa altezza.
+- Le cartelle si aprono in una carta sopra la Home.
+- Colori Ortix al posto di quelli presi dallo sfondo. Chi aveva scelto un tema lo tiene.
+
+### Tolto
+- Ortix Casa dall'elenco delle app.
+
 ## Ortix Launcher 0.2.0 — dicembre 2026
 La Home è rifatta: un elenco al posto della griglia. Si aggiorna sopra la 0.1.0 senza perdere le scelte sulle notifiche.
 

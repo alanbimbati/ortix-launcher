@@ -1,0 +1,4 @@
+[
+  {"nome": "Fossify Launcher (base del fork)", "versione": "1.10.0", "github": "FossifyOrg/Launcher", "licenza": "GPL-3.0"},
+  {"nome": "Fossify Commons (codice in commons/)", "versione": "6.1.5", "github": "FossifyOrg/commons", "licenza": "GPL-3.0"}
+]

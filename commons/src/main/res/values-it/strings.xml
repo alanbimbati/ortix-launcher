@@ -1097,6 +1097,7 @@
     <string name="genre">Genere</string>
     <string name="exif">EXIF</string>
     <string name="auto_theme">Automatico</string>
+    <string name="tema_ortix">Colori Ortix, chiari o scuri come il telefono</string>
     <string name="system_default">Predefinito di sistema</string>
     <string name="contact_details">Dettagli del contatto</string>
     <string name="add_contact">Aggiungi contatto</string>

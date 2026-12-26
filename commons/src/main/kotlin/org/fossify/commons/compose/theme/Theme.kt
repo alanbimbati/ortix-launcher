@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Typeface
+import androidx.compose.ui.res.colorResource
+import org.fossify.commons.R
 import org.fossify.commons.compose.extensions.config
 import org.fossify.commons.compose.theme.model.Theme
 import org.fossify.commons.compose.theme.model.Theme.Companion.systemDefaultMaterialYou
@@ -17,7 +19,6 @@ import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.helpers.FONT_TYPE_CUSTOM
 import org.fossify.commons.helpers.FONT_TYPE_MONOSPACE
 import org.fossify.commons.helpers.FontHelper
-import org.fossify.commons.helpers.isSPlus
 
 @Composable
 internal fun Theme(
@@ -32,11 +33,16 @@ internal fun Theme(
 
     val colorScheme = if (!view.isInEditMode) {
         when {
-            theme is Theme.SystemDefaultMaterialYou && isSPlus() -> {
+            theme is Theme.SystemDefaultMaterialYou -> {
+                val primary = colorResource(R.color.ortix_primary)
+                val onPrimary = colorResource(R.color.ortix_on_primary)
+                val surface = colorResource(R.color.ortix_surface)
+                val onSurface = colorResource(R.color.ortix_on_surface)
+                val surfaceVariant = colorResource(R.color.ortix_surface_variant)
                 if (isSystemInDarkTheme) {
-                    dynamicDarkColorScheme(context)
+                    darkColorScheme(primary, onPrimary, surface = surface, onSurface = onSurface, surfaceVariant = surfaceVariant)
                 } else {
-                    dynamicLightColorScheme(context)
+                    lightColorScheme(primary, onPrimary, surface = surface, onSurface = onSurface, surfaceVariant = surfaceVariant)
                 }
             }
 

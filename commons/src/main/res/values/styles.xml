@@ -35,18 +35,31 @@
     </style>
 
     <style name="AppTheme.Base.System" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorOnPrimary">@color/ortix_on_primary</item>
+        <item name="colorSecondary">@color/ortix_secondary</item>
+        <item name="colorOnSecondary">@color/ortix_on_secondary</item>
+        <item name="android:colorBackground">@color/ortix_background</item>
+        <item name="colorOnBackground">@color/ortix_on_background</item>
+        <item name="colorOnSurface">@color/ortix_on_surface</item>
+        <item name="colorSurfaceContainer">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ortix_surface_variant</item>
+        <item name="colorOutline">@color/ortix_outline</item>
+        <item name="colorError">@color/ortix_error</item>
+        <item name="colorOnError">@color/ortix_on_error</item>
         <item name="colorPrimary">@color/you_primary_color</item>
         <item name="colorPrimaryDark">@color/you_primary_dark_color</item>
         <item name="colorAccent">@color/you_primary_color</item>
-        <item name="colorPrimaryContainer">@color/you_primary_color</item>
-        <item name="colorOnPrimaryContainer">@color/you_neutral_text_color</item>
-        <item name="colorSecondaryContainer">@color/you_primary_color</item>
-        <item name="colorOnSecondaryContainer">@color/you_neutral_text_color</item>
-        <item name="colorTertiaryContainer">@color/you_primary_color</item>
-        <item name="colorOnTertiaryContainer">@color/you_neutral_text_color</item>
+        <item name="colorPrimaryContainer">@color/ortix_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ortix_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/ortix_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ortix_on_secondary_container</item>
+        <item name="colorTertiaryContainer">@color/ortix_secondary_container</item>
+        <item name="colorOnTertiaryContainer">@color/ortix_on_secondary_container</item>
         <item name="colorSurfaceVariant">@color/you_surface_color</item>
         <item name="colorSurface">@color/you_dialog_background_color</item>
-        <item name="colorOnSurfaceVariant">@color/you_neutral_text_color</item>
+        <item name="colorOnSurfaceVariant">@color/ortix_on_surface_variant</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="actionOverflowMenuStyle">@style/TopPopupMenuYou</item>
         <item name="actionBarPopupTheme">@style/TopPopupMenuTextYou</item>
@@ -63,18 +76,31 @@
     </style>
 
     <style name="AppTheme.Base.System.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorOnPrimary">@color/ortix_on_primary</item>
+        <item name="colorSecondary">@color/ortix_secondary</item>
+        <item name="colorOnSecondary">@color/ortix_on_secondary</item>
+        <item name="android:colorBackground">@color/ortix_background</item>
+        <item name="colorOnBackground">@color/ortix_on_background</item>
+        <item name="colorOnSurface">@color/ortix_on_surface</item>
+        <item name="colorSurfaceContainer">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ortix_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ortix_surface_variant</item>
+        <item name="colorOutline">@color/ortix_outline</item>
+        <item name="colorError">@color/ortix_error</item>
+        <item name="colorOnError">@color/ortix_on_error</item>
         <item name="colorPrimary">@color/you_primary_color</item>
         <item name="colorPrimaryDark">@color/you_primary_dark_color</item>
         <item name="colorAccent">@color/you_primary_color</item>
-        <item name="colorPrimaryContainer">@color/you_primary_color</item>
-        <item name="colorOnPrimaryContainer">@color/you_neutral_text_color</item>
-        <item name="colorSecondaryContainer">@color/you_primary_color</item>
-        <item name="colorOnSecondaryContainer">@color/you_neutral_text_color</item>
-        <item name="colorTertiaryContainer">@color/you_primary_color</item>
-        <item name="colorOnTertiaryContainer">@color/you_neutral_text_color</item>
+        <item name="colorPrimaryContainer">@color/ortix_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ortix_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/ortix_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ortix_on_secondary_container</item>
+        <item name="colorTertiaryContainer">@color/ortix_secondary_container</item>
+        <item name="colorOnTertiaryContainer">@color/ortix_on_secondary_container</item>
         <item name="colorSurfaceVariant">@color/you_surface_color</item>
         <item name="colorSurface">@color/you_dialog_background_color</item>
-        <item name="colorOnSurfaceVariant">@color/you_neutral_text_color</item>
+        <item name="colorOnSurfaceVariant">@color/ortix_on_surface_variant</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="actionOverflowMenuStyle">@style/TopPopupMenuYou</item>
         <item name="actionBarPopupTheme">@style/TopPopupMenuTextYou</item>

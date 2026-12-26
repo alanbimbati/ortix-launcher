@@ -11,6 +11,9 @@ data class AppOrtix(
     val frase: String,
     val accanto: String = "",
     val indirizzo: String? = null,
+    /** Il file da scaricare, per «Scarica tutte». */
+    val apk: String? = null,
+    val mb: Int = 0,
 )
 
 /** Che cosa si può fare con un'app Ortix. L'interfaccia mostra un pulsante solo per i primi due. */
@@ -35,6 +38,8 @@ object CatalogoOrtix {
                 frase = if (lingua == "it") italiana else o.optString("frase_en").ifEmpty { italiana },
                 accanto = o.optString("accanto"),
                 indirizzo = o.optString("indirizzo").trim().takeIf(::valido),
+                apk = o.optString("apk").trim().takeIf(::valido),
+                mb = o.optInt("mb"),
             )
         }
     }
@@ -50,6 +55,9 @@ object CatalogoOrtix {
         app.indirizzo != null -> Passo.Scarica(app.indirizzo)
         else -> Passo.InArrivo
     }
+
+    /** Quelle che mancano e hanno un file pronto. */
+    fun daScaricare(app: List<AppOrtix>, installata: (String) -> Boolean) = app.filter { it.apk != null && !installata(it.pacchetto) }
 
     /** Prima quello che si può scaricare, poi quello che c'è, in fondo quello che deve arrivare. */
     fun ordinate(app: List<AppOrtix>, installata: (String) -> Boolean): List<Pair<AppOrtix, Passo>> =

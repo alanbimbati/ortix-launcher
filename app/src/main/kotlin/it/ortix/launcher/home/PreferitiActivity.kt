@@ -43,7 +43,7 @@ class PreferitiActivity : SimpleActivity() {
         v.preferitiRighe.itemAnimator = null
         trascina.attachToRecyclerView(v.preferitiRighe)
         v.preferitiFatto.setOnClickListener { finish() }
-        v.preferitiAlfabeto.suLettera = { l, _ ->
+        v.preferitiAlfabeto.suLettera = { l ->
             val posto = adattatore.righe.indexOfFirst { it is Scelta.DaElenco && Alfabeto.lettera(it.app.nome) == l }
             if (posto >= 0) (v.preferitiRighe.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(posto, 0)
         }
@@ -56,6 +56,8 @@ class PreferitiActivity : SimpleActivity() {
         val fascia = resources.getDimensionPixelSize(R.dimen.alfabeto_fascia)
         v.preferitiAlfabeto.aSinistra = sinistra
         v.preferitiAlfabeto.colore = getProperTextColor()
+        v.preferitiAlfabeto.accento = getProperPrimaryColor().let { it to it.getContrastColor() }
+        v.preferitiAlfabeto.vibra = impostazioni.vibrazione
         v.preferitiAlfabeto.updateLayoutParams<FrameLayout.LayoutParams> { gravity = if (sinistra) Gravity.LEFT else Gravity.RIGHT }
         v.preferitiRighe.updatePadding(left = if (sinistra) fascia else 0, right = if (sinistra) 0 else fascia)
         Preferiti.ascoltatori.add(cambiato)

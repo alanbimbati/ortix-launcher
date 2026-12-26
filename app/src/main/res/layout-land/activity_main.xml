@@ -9,7 +9,6 @@
         android:id="@+id/affiancati"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="56dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
@@ -37,50 +36,15 @@
                 android:id="@+id/colonna"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
+                android:gravity="center_vertical"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <it.ortix.launcher.home.FilaView
                     android:id="@+id/preferiti"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/barra"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:gravity="center_vertical"
-        android:minHeight="56dp"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
-
-        <ImageButton
-            android:id="@+id/barra_menu"
-            style="@style/Bottone"
-            android:contentDescription="@string/menu_home"
-            app:srcCompat="@drawable/ic_three_dots_vector" />
-
-        <TextView
-            android:id="@+id/barra_raccolte"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:minHeight="48dp"
-            android:paddingHorizontal="8dp"
-            android:textSize="14sp" />
-
-        <ImageButton
-            android:id="@+id/barra_cerca"
-            style="@style/Bottone"
-            android:contentDescription="@string/cerca_app"
-            app:srcCompat="@drawable/ic_search_vector" />
     </LinearLayout>
 
     <FrameLayout
@@ -95,7 +59,6 @@
             android:id="@+id/elenco_app"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="64dp"
             android:clipToPadding="false"
             android:contentDescription="@string/tutte_le_app"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
@@ -104,8 +67,7 @@
             android:id="@+id/elenco_vuoto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_marginBottom="80dp"
+            android:layout_marginTop="96dp"
             android:gravity="center"
             android:padding="16dp"
             android:text="@string/nessuna_app"
@@ -116,12 +78,12 @@
             android:id="@+id/elenco_ricerca"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:minHeight="52dp"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <EditText
                 android:id="@+id/elenco_testo"
@@ -129,16 +91,15 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@null"
-                android:drawablePadding="12dp"
                 android:hint="@string/cerca_app"
                 android:imeOptions="actionGo|flagNoFullscreen|flagNoExtractUi"
                 android:importantForAutofill="no"
                 android:inputType="textNoSuggestions"
                 android:maxLines="1"
                 android:minHeight="48dp"
-                android:paddingStart="20dp"
+                android:paddingStart="24dp"
                 android:paddingEnd="8dp"
-                android:textSize="18sp" />
+                android:textSize="17sp" />
 
             <ImageButton
                 android:id="@+id/elenco_chiudi"
@@ -146,6 +107,14 @@
                 android:contentDescription="@string/torna_ai_preferiti"
                 app:srcCompat="@drawable/ic_cross_vector" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/elenco_cerca"
+            style="@style/Bottone"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="10dp"
+            android:contentDescription="@string/cerca_app"
+            app:srcCompat="@drawable/ic_search_vector" />
     </FrameLayout>
 
     <it.ortix.launcher.home.AlfabetoView

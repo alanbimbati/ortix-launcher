@@ -1,73 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- icona, nome e, quando c'è, la notifica: le misure le dà Aspetto -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="40dp"
+    android:paddingVertical="4dp">
+
+    <FrameLayout
+        android:id="@+id/app_quadro"
+        android:layout_width="40dp"
+        android:layout_height="40dp">
+
+        <ImageView
+            android:id="@+id/app_icona"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <View
+            android:id="@+id/app_puntino"
+            android:layout_width="11dp"
+            android:layout_height="11dp"
+            android:layout_gravity="top|end"
+            android:background="@drawable/puntino"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
-        android:id="@+id/app_riga"
-        android:layout_width="match_parent"
+        android:id="@+id/app_testi"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:minHeight="64dp"
-        android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="6dp">
-
-        <FrameLayout
-            android:layout_width="@dimen/icona_app"
-            android:layout_height="@dimen/icona_app">
-
-            <ImageView
-                android:id="@+id/app_icona"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no" />
-
-            <View
-                android:id="@+id/app_puntino"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_gravity="top|end"
-                android:background="@drawable/puntino"
-                android:visibility="gone" />
-        </FrameLayout>
+        android:layout_marginStart="22dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/app_nome"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="18dp"
-            android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textSize="22sp" />
+            android:textSize="17sp" />
 
-        <ImageView
-            android:id="@+id/app_freccia"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:alpha="0.7"
-            android:importantForAccessibility="no"
-            android:visibility="gone"
-            app:srcCompat="@drawable/ic_freccia_giu" />
+        <TextView
+            android:id="@+id/app_avviso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.85"
+            android:background="?attr/selectableItemBackground"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="32dp"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/app_avviso"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="-10dp"
-        android:alpha="0.85"
-        android:background="?attr/selectableItemBackground"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:minHeight="48dp"
-        android:paddingStart="92dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="6dp"
-        android:textSize="15sp"
-        android:visibility="gone" />
 </LinearLayout>

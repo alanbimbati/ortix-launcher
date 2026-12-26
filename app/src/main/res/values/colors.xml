@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="color_primary">#1967D2</color>
-    <color name="color_accent">#1967D2</color>
-    <color name="puntino">#F9AB00</color>
+    <!-- la scelta «chiaro» o «scuro» fatta a mano nella base usa sempre questo -->
+    <color name="color_primary">#2E7D23</color>
+    <color name="color_accent">#2E7D23</color>
+
+    <!-- sopra lo sfondo del telefono conta se è chiaro o scuro lui, non il tema -->
+    <color name="verde_su_chiaro">#2E7D23</color>
+    <color name="verde_su_scuro">#8FD86E</color>
+    <color name="testo_su_verde_chiaro">#0B2A06</color>
+    <color name="puntino">#8FD86E</color>
 </resources>
