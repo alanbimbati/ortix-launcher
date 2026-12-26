@@ -179,6 +179,11 @@ class ElencoAdapter(private val su: Su) : RecyclerView.Adapter<RecyclerView.View
         }
     }
 
+    /** Una riga tenuta da parte torna sullo schermo senza passare da onBindViewHolder. */
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+        righe.getOrNull(holder.bindingAdapterPosition)?.let { holder.itemView.alpha = luce(it) }
+    }
+
     private fun luce(r: Riga) = if (inLuce == null || inLuce == r.lettera) 1f else 0.25f
 
     override fun getItemCount() = righe.size

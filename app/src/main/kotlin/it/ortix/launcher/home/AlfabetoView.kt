@@ -88,7 +88,10 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val dentro = if (aSinistra) e.x <= fascia else e.x >= width - fascia
+                val margine = 12 * densita
+                // sopra e sotto le lettere il bordo resta degli altri, per primo il pulsante di ricerca
+                val dentro = (if (aSinistra) e.x <= fascia else e.x >= width - fascia) &&
+                    e.y >= paddingTop - margine && e.y <= height - paddingBottom + margine
                 if (!dentro || lettere.isEmpty()) return false
                 parent.requestDisallowInterceptTouchEvent(true)
                 scelta = -1

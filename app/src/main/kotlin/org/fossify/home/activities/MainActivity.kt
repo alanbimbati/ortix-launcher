@@ -34,7 +34,10 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.AutoTransition
+import androidx.transition.Transition
+import androidx.transition.TransitionListenerAdapter
 import androidx.transition.TransitionManager
+import androidx.transition.TransitionSet
 import it.ortix.launcher.app.AppOrtix
 import it.ortix.launcher.app.Passo
 import it.ortix.launcher.app.Suggerimenti
@@ -412,8 +415,24 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     private fun cartella(id: Long?) {
         cartellaAperta = id
-        TransitionManager.beginDelayedTransition(v.colonna, AutoTransition().setDuration(140))
+        val passaggio = AutoTransition().setOrdering(TransitionSet.ORDERING_TOGETHER).setDuration(140)
+        // le misure sono quelle vere solo ad animazione finita
+        passaggio.addListener(object : TransitionListenerAdapter() {
+            override fun onTransitionEnd(transition: Transition) {
+                if (id != null) v.scorri.post { mostraDentro(id) }
+            }
+        })
+        TransitionManager.beginDelayedTransition(v.colonna, passaggio)
         mostraPreferiti()
+    }
+
+    /** Una cartella vicina al fondo si aprirebbe fuori dallo schermo: si scorre quanto basta per vederne le app. */
+    private fun mostraDentro(id: Long) {
+        val sue = righe.filter { (e, _) -> e.id == id || e.parentId == id }.map { it.second.root }
+        if (sue.size < 2 || cartellaAperta != id) return
+        val cima = v.preferiti.top + sue.first().top
+        val fondo = v.preferiti.top + sue.last().bottom - v.scorri.height
+        if (fondo > v.scorri.scrollY) v.scorri.smoothScrollTo(0, minOf(fondo, cima))
     }
 
     /** Sotto ogni preferito la sua notifica più recente; una cartella mostra la più recente delle sue app. */

@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -77,7 +76,6 @@ abstract class PaginaActivity : SimpleActivity() {
         override fun onBindViewHolder(holder: Posto, position: Int) = with(holder.v) {
             val r = righe[position]
             val colore = getProperTextColor()
-            val principale = getProperPrimaryColor()
             rigaTitolo.text = r.titolo
             rigaTitolo.isVisible = r.titolo.isNotEmpty()
             rigaTitolo.setTextColor(colore)
@@ -93,7 +91,7 @@ abstract class PaginaActivity : SimpleActivity() {
             rigaInterruttore.isChecked = r.acceso == true
             rigaPulsante.isVisible = r.pulsante.isNotEmpty()
             rigaPulsante.text = r.pulsante
-            rigaPulsante.setTextColor(principale)
+            rigaPulsante.setTextColor(colore)
             rigaPulsante.setOnClickListener { r.suPulsante?.invoke() }
             root.setOnClickListener { r.tocco?.invoke() }
             root.isClickable = r.tocco != null
