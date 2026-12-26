@@ -1,5 +1,25 @@
 # Modifiche
 
+## Ortix Launcher 0.2.0 — dicembre 2026
+La Home è rifatta: un elenco al posto della griglia. Si aggiorna sopra la 0.1.0 senza perdere le scelte sulle notifiche.
+
+### Aggiunto
+- Preferiti in verticale, con icona e nome grandi, sotto l'ora e la data.
+- Alfabeto sul bordo destro o sinistro: si scorre col pollice, con una vibrazione leggera a ogni lettera.
+- L'ultima notifica in breve sotto il nome del preferito: un tocco la apre.
+- Menu di ogni app, tenendo premuto o scorrendo di lato: scorciatoie, preferiti, cartelle, informazioni, disinstalla.
+- Comandi della musica che sta suonando, con il permesso già dato per le notifiche.
+- Suggerimenti delle app Ortix mancanti, in fondo all'elenco e accanto a un'app dello stesso genere. Si chiudono una per una o tutti insieme.
+- Scelta dei preferiti al primo avvio.
+
+### Cambiato
+- Dalla 0.1.0 le app del dock diventano i primi preferiti, poi vengono quelle delle pagine. Le cartelle restano; dei widget resta il primo.
+- Si legge ancora la copia della disposizione fatta con la 0.1.0.
+- Nuova icona, anche nella versione a tema di Android 13.
+
+### Tolto
+- Griglia, pagine, dock e le loro impostazioni.
+
 ## Ortix Launcher 0.1.0 — dicembre 2026
 Partendo da Fossify Launcher 1.10.0 (le sue modifiche sono in [CHANGELOG-Fossify.md](CHANGELOG-Fossify.md)).
 

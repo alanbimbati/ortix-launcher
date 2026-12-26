@@ -1,27 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main_holder"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/radice"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <include
-        android:id="@+id/home_screen_grid"
-        layout="@layout/home_screen_grid" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scorri"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="56dp"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
-    <include
-        android:id="@+id/all_apps_fragment"
-        layout="@layout/all_apps_fragment"
-        android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/colonna"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <include
-        android:id="@+id/widgets_fragment"
-        layout="@layout/widgets_fragment"
-        android:visibility="gone" />
+            <include
+                android:id="@+id/testata"
+                layout="@layout/ortix_testata" />
 
-    <View
-        android:id="@+id/home_screen_popup_menu_anchor"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone" />
+            <!-- i preferiti stanno in basso, dove arriva il pollice -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-</RelativeLayout>
+            <LinearLayout
+                android:id="@+id/preferiti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/barra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <ImageButton
+            android:id="@+id/barra_menu"
+            style="@style/Bottone"
+            android:contentDescription="@string/menu_home"
+            app:srcCompat="@drawable/ic_three_dots_vector" />
+
+        <TextView
+            android:id="@+id/barra_raccolte"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:paddingHorizontal="8dp"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/barra_cerca"
+            style="@style/Bottone"
+            android:contentDescription="@string/cerca_app"
+            app:srcCompat="@drawable/ic_search_vector" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/elenco"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="false"
+        android:visibility="gone">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/elenco_app"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="64dp"
+            android:clipToPadding="false"
+            android:contentDescription="@string/tutte_le_app"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            android:id="@+id/elenco_vuoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="80dp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="@string/nessuna_app"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/elenco_ricerca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="52dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/elenco_testo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:drawablePadding="12dp"
+                android:hint="@string/cerca_app"
+                android:imeOptions="actionGo|flagNoFullscreen|flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                android:textSize="18sp" />
+
+            <ImageButton
+                android:id="@+id/elenco_chiudi"
+                style="@style/Bottone"
+                android:contentDescription="@string/torna_ai_preferiti"
+                app:srcCompat="@drawable/ic_cross_vector" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <it.ortix.launcher.home.AlfabetoView
+        android:id="@+id/alfabeto"
+        android:layout_width="@dimen/alfabeto_larghezza"
+        android:layout_height="match_parent"
+        android:layout_gravity="end" />
+</FrameLayout>

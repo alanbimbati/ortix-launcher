@@ -1,6 +1,7 @@
 package it.ortix.launcher.ui
 
 import android.graphics.drawable.Drawable
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -79,7 +80,8 @@ abstract class PaginaActivity : SimpleActivity() {
             val principale = getProperPrimaryColor()
             rigaTitolo.text = r.titolo
             rigaTitolo.isVisible = r.titolo.isNotEmpty()
-            rigaTitolo.setTextColor(if (r.sezione) principale else colore)
+            rigaTitolo.setTextColor(colore)
+            rigaTitolo.typeface = if (r.sezione) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             rigaTitolo.textSize = if (r.sezione) 14f else 16f
             rigaTesto.text = r.testo
             rigaTesto.isVisible = r.testo.isNotEmpty()

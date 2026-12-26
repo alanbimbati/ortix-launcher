@@ -34,7 +34,7 @@
         android:appCategory="productivity"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_launcher_name"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
@@ -54,12 +54,12 @@
         <activity
             android:name=".activities.MainActivity"
             android:clearTaskOnLaunch="true"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:configChanges="keyboardHidden"
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
-            android:theme="@style/LauncherTheme">
+            android:theme="@style/LauncherTheme"
+            android:windowSoftInputMode="adjustResize|stateHidden">
 
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
@@ -74,7 +74,6 @@
 
         <activity
             android:name=".activities.SettingsActivity"
-            android:configChanges="orientation"
             android:exported="true"
             android:label="@string/settings"
             android:parentActivityName=".activities.MainActivity">
@@ -91,8 +90,14 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
-            android:name="it.ortix.launcher.ui.BenvenutoActivity"
-            android:exported="false" />
+            android:name="it.ortix.launcher.home.PreferitiActivity"
+            android:exported="false"
+            android:label="@string/scegli_preferiti" />
+
+        <activity
+            android:name="it.ortix.launcher.home.WidgetActivity"
+            android:exported="false"
+            android:label="@string/widget_in_alto" />
 
         <activity
             android:name="it.ortix.launcher.ui.AppOrtixActivity"
@@ -115,7 +120,7 @@
             android:exported="false"
             android:label="@string/riassunto" />
 
-        <!-- Un'icona nell'elenco delle app, da trascinare sulla schermata iniziale. -->
+        <!-- Un'icona nell'elenco delle app: si può tenere tra i preferiti. -->
         <activity-alias
             android:name="it.ortix.launcher.ui.Riassunto"
             android:exported="true"
@@ -146,7 +151,7 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
-            android:name=".activities.HiddenIconsActivity"
+            android:name="it.ortix.launcher.ui.NascosteActivity"
             android:exported="false"
             android:label="@string/hidden_icons"
             android:parentActivityName=".activities.SettingsActivity" />

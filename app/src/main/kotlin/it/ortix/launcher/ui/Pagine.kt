@@ -1,6 +1,6 @@
 package it.ortix.launcher.ui
 
-import android.app.ActivityOptions
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -8,14 +8,17 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.core.net.toUri
 import it.ortix.launcher.app.CatalogoOrtix
-import it.ortix.launcher.app.Stato
+import it.ortix.launcher.app.Passo
 import it.ortix.launcher.gesti.Azione
 import it.ortix.launcher.gesti.Gesto
+import it.ortix.launcher.home.AppInstallate
+import it.ortix.launcher.home.apri
+import it.ortix.launcher.home.apriAvviso
+import it.ortix.launcher.home.scarica
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.notifiche.Archivio
 import it.ortix.launcher.notifiche.Elenco
@@ -26,9 +29,11 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.isPackageInstalled
 import org.fossify.commons.extensions.toast
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.home.BuildConfig
 import org.fossify.home.R
+import org.fossify.home.extensions.hiddenIconsDB
 
 private data class AppNota(val id: String, val nome: String, val icona: Drawable?)
 
@@ -47,60 +52,58 @@ private fun Context.appNota(id: String): AppNota = try {
     AppNota(id, id, null)
 }
 
-private fun Context.apri(intent: Intent) = try {
-    startActivity(intent)
-} catch (_: Exception) {
-    toast(org.fossify.commons.R.string.no_app_found)
-}
-
-class BenvenutoActivity : PaginaActivity() {
-    override val titoloPagina = R.string.app_launcher_name
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        impostazioni.benvenutoVisto = true
-    }
-
-    override fun righe() = listOf(
-        Riga(getString(R.string.benvenuto_gesti), getString(R.string.benvenuto_gesti_testo)),
-        Riga(
-            getString(R.string.benvenuto_predefinito), getString(R.string.benvenuto_predefinito_testo),
-            pulsante = getString(R.string.scegli), suPulsante = { apri(Intent(Settings.ACTION_HOME_SETTINGS)) }
-        ),
-        Riga(
-            getString(R.string.filtro_titolo), getString(R.string.benvenuto_filtro_testo),
-            pulsante = getString(R.string.vedi),
-            suPulsante = { startActivity(Intent(this, FiltroActivity::class.java)) }
-        ),
-        Riga(
-            getString(R.string.app_ortix), getString(R.string.benvenuto_app_testo),
-            pulsante = getString(R.string.vedi),
-            suPulsante = { startActivity(Intent(this, AppOrtixActivity::class.java)) }
-        ),
-        Riga(getString(R.string.benvenuto_dopo), pulsante = getString(R.string.inizia), suPulsante = ::finish),
-    )
-}
-
+/** Quali app Ortix ci sono, quali si possono scaricare, quali devono arrivare. */
 class AppOrtixActivity : PaginaActivity() {
     override val titoloPagina = R.string.app_ortix
 
-    override fun righe() = listOf(Riga("", getString(R.string.app_ortix_spiega))) +
-        CatalogoOrtix.ordinate { isPackageInstalled(it) }.map { (app, stato) ->
-            val icona = if (stato == Stato.INSTALLATA) appNota(app.id).icona else null
-            val descrizione = getString(app.descrizione)
-            when (stato) {
-                Stato.INSTALLATA -> Riga(
-                    app.nome, descrizione, icona, pulsante = getString(R.string.apri_app),
-                    suPulsante = { packageManager.getLaunchIntentForPackage(app.id)?.let { apri(it) } }
+    override fun righe(): List<Riga> {
+        val chiusi = impostazioni.suggerimentiChiusi.size
+        val inizio = mutableListOf(
+            Riga(getString(R.string.suggerimenti), getString(R.string.suggerimenti_testo), acceso = impostazioni.suggerimenti, tocco = {
+                impostazioni.suggerimenti = !impostazioni.suggerimenti
+                aggiorna()
+            })
+        )
+        if (chiusi > 0) inizio += Riga(
+            resources.getQuantityString(R.plurals.suggerimenti_chiusi, chiusi, chiusi),
+            pulsante = getString(R.string.mostra_di_nuovo), suPulsante = {
+                impostazioni.riapriSuggerimenti()
+                aggiorna()
+            }
+        )
+        inizio += Riga("", getString(R.string.app_ortix_spiega))
+        return inizio + CatalogoOrtix.ordinate(CatalogoOrtix.tutte(this)) { isPackageInstalled(it) }.map { (app, passo) ->
+            when (passo) {
+                Passo.Apri -> Riga(
+                    app.nome, app.frase, appNota(app.pacchetto).icona, pulsante = getString(R.string.apri_app),
+                    suPulsante = { packageManager.getLaunchIntentForPackage(app.pacchetto)?.let { apri(it) } }
                 )
-                Stato.SCARICABILE -> Riga(
-                    app.nome, descrizione, icona, pulsante = getString(R.string.scarica),
-                    suPulsante = { apri(Intent(Intent.ACTION_VIEW, app.indirizzo!!.toUri())) }
-                )
-                Stato.NON_PUBBLICATA -> Riga(app.nome, descrizione + "\n" + getString(R.string.non_pubblicata), icona)
+                is Passo.Scarica -> Riga(app.nome, app.frase, pulsante = getString(R.string.scarica), suPulsante = { scarica(passo) })
+                Passo.InArrivo -> Riga(app.nome, app.frase + "\n" + getString(R.string.in_arrivo))
             }
         }
+    }
 }
+
+/** Che cosa fare delle notifiche di un'app: dalla pagina del filtro e dal menu nella Home. */
+fun Activity.scegliFiltro(app: String, nome: String, dopo: () -> Unit) {
+    val scelte = listOf(null, Scelta.PASSA, Scelta.RACCOGLI)
+    val voci = ArrayList(scelte.mapIndexed { i, s -> RadioItem(i, nomeScelta(s)) })
+    if (!impostazioni.filtroAcceso) toast(getString(R.string.filtro_spento_per, nome))
+    RadioGroupDialog(this, voci, scelte.indexOf(impostazioni.scelta(app)), R.string.notifiche_app) {
+        impostazioni.impostaScelta(app, scelte[it as Int])
+        ServizioNotifiche.riesamina()
+        dopo()
+    }
+}
+
+private fun Context.nomeScelta(s: Scelta?) = getString(
+    when (s) {
+        null -> R.string.scelta_regole
+        Scelta.PASSA -> R.string.scelta_passa
+        Scelta.RACCOGLI -> R.string.scelta_raccogli
+    }
+)
 
 class FiltroActivity : PaginaActivity() {
     override val titoloPagina = R.string.filtro_titolo
@@ -133,6 +136,13 @@ class FiltroActivity : PaginaActivity() {
             }
         )
         inizio += Riga(
+            getString(R.string.anteprime), getString(R.string.anteprime_testo),
+            acceso = impostazioni.anteprime && concesso, tocco = {
+                if (concesso) impostazioni.anteprime = !impostazioni.anteprime else chiediAccesso()
+                aggiorna()
+            }
+        )
+        inizio += Riga(
             getString(R.string.riassunto),
             resources.getQuantityString(R.plurals.raccolte, Archivio.tutte(this).size, Archivio.tutte(this).size),
             pulsante = getString(R.string.vedi),
@@ -141,25 +151,7 @@ class FiltroActivity : PaginaActivity() {
         inizio += Riga(getString(R.string.filtro_app), getString(R.string.filtro_app_spiega), sezione = true)
         return inizio + appAvviabili().map { a ->
             val scelta = impostazioni.scelta(a.id)
-            Riga(a.nome, nome(scelta), a.icona, tocco = { scegli(a, scelta) })
-        }
-    }
-
-    private fun nome(s: Scelta?) = getString(
-        when (s) {
-            null -> R.string.scelta_regole
-            Scelta.PASSA -> R.string.scelta_passa
-            Scelta.RACCOGLI -> R.string.scelta_raccogli
-        }
-    )
-
-    private fun scegli(a: AppNota, attuale: Scelta?) {
-        val scelte = listOf(null, Scelta.PASSA, Scelta.RACCOGLI)
-        val voci = ArrayList(scelte.mapIndexed { i, s -> RadioItem(i, nome(s)) })
-        RadioGroupDialog(this, voci, scelte.indexOf(attuale)) {
-            impostazioni.impostaScelta(a.id, scelte[it as Int])
-            ServizioNotifiche.riesamina()
-            aggiorna()
+            Riga(a.nome, nomeScelta(scelta), a.icona, tocco = { scegliFiltro(a.id, a.nome, ::aggiorna) })
         }
     }
 
@@ -242,18 +234,7 @@ class RiassuntoActivity : PaginaActivity() {
         apri(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, app))
 
     private fun apriRaccolta(r: Raccolta) {
-        val opzioni = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
-                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-            ).toBundle()
-        } else {
-            null
-        }
-        val aperta = try {
-            Archivio.aperture[r.chiave]?.let { it.send(this, 0, null, null, null, null, opzioni) } != null
-        } catch (_: android.app.PendingIntent.CanceledException) {
-            false
-        }
+        val aperta = apriAvviso(Archivio.aperture[r.chiave])
         // Dopo un riavvio il collegamento preciso non c'è più: si apre l'app.
         if (!aperta) packageManager.getLaunchIntentForPackage(r.app)?.let { apri(it) }
         Archivio.togli(this, r)
@@ -298,6 +279,24 @@ class GestiActivity : PaginaActivity() {
         RadioGroupDialog(this, voci, app.indexOfFirst { it.id == impostazioni.appDelGesto(g) }) {
             impostazioni.impostaGesto(g, Azione.APP, app[it as Int].id)
             aggiorna()
+        }
+    }
+}
+
+class NascosteActivity : PaginaActivity() {
+    override val titoloPagina = R.string.hidden_icons
+
+    override fun righe(): List<Riga> {
+        val nascoste = hiddenIconsDB.getHiddenIcons().distinctBy { it.getIconIdentifier() }.filter { isPackageInstalled(it.packageName) }
+        if (nascoste.isEmpty()) return listOf(Riga("", getString(R.string.nascoste_vuoto)))
+        return nascoste.sortedBy { it.title.lowercase() }.map { n ->
+            Riga(n.title, icona = appNota(n.packageName).icona, pulsante = getString(R.string.mostra_di_nuovo), suPulsante = {
+                ensureBackgroundThread {
+                    hiddenIconsDB.removeHiddenIcons(hiddenIconsDB.getHiddenIcons().filter { it.getIconIdentifier() == n.getIconIdentifier() })
+                    AppInstallate.ricarica(this)
+                    aggiorna()
+                }
+            })
         }
     }
 }

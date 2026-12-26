@@ -1,10 +1,9 @@
 package it.ortix.launcher
 
-import it.ortix.launcher.app.CatalogoOrtix
-import it.ortix.launcher.app.Stato
 import it.ortix.launcher.copia.Contenuto
 import it.ortix.launcher.copia.Copia
 import it.ortix.launcher.copia.CopiaNonValida
+import it.ortix.launcher.home.Disposizione
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
 import org.fossify.home.helpers.ITEM_TYPE_SHORTCUT
@@ -14,7 +13,6 @@ import org.fossify.home.models.HomeScreenGridItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CopiaTest {
@@ -23,8 +21,7 @@ class CopiaTest {
     )
 
     private fun contenuto(vararg e: HomeScreenGridItem) = Contenuto(
-        e.toList(), listOf(HiddenIcon(null, "nascosta", "att", "N")), mapOf("righe" to 6), mapOf("ricerca" to true),
-        mapOf("puntini" to false, "scelta_x" to "PASSA")
+        e.toList(), listOf(HiddenIcon(null, "nascosta", "att", "N")), mapOf("puntini" to false, "scelta_x" to "PASSA")
     )
 
     @Test
@@ -33,8 +30,6 @@ class CopiaTest {
         val d = Copia.leggi(Copia.scrivi(c))
         assertEquals(c.elementi.map { it.copy(widgetId = -1) }, d.elementi)
         assertEquals("nascosta", d.nascoste.single().packageName)
-        assertEquals(c.numeri, d.numeri)
-        assertEquals(c.opzioni, d.opzioni)
         assertEquals(c.ortix, d.ortix)
         assertNull(d.elementi[0].parentId)
     }
@@ -61,16 +56,15 @@ class CopiaTest {
         assertEquals(2, r.appMancanti)
         assertEquals(1, r.collegamentiSaltati)
     }
-}
 
-class CatalogoTest {
     @Test
-    fun `scarica solo dove c'e un indirizzo`() {
-        CatalogoOrtix.APP.forEach {
-            assertEquals(if (it.indirizzo == null) Stato.NON_PUBBLICATA else Stato.SCARICABILE, CatalogoOrtix.stato(it, false))
-            assertEquals(Stato.INSTALLATA, CatalogoOrtix.stato(it, true))
-            it.indirizzo?.let { u -> assertTrue(u, u.startsWith("https://github.com/alanbimbati/")) }
-        }
-        assertEquals(CatalogoOrtix.APP.size, CatalogoOrtix.APP.map { it.id }.toSet().size)
+    fun `si legge ancora la copia della griglia`() {
+        val vecchia = """{"tipo":"ortix-launcher","versione":1,"numeri":{"righe":6},"opzioni":{"ricerca":true},"nascoste":[],
+            "ortix":{"filtro":true,"scelta_x":"PASSA"},"elementi":[
+            {"id":1,"left":2,"top":0,"right":2,"bottom":0,"page":0,"app":"a","activity":"x","title":"A","type":0,"class":"","shortcut":"","docked":false,"parent":null},
+            {"id":2,"left":0,"top":5,"right":0,"bottom":5,"page":0,"app":"b","activity":"x","title":"B","type":0,"class":"","shortcut":"","docked":true,"parent":null}]}"""
+        val c = Copia.leggi(vecchia)
+        assertEquals("PASSA", c.ortix["scelta_x"])
+        assertEquals(listOf("b", "a"), Disposizione.voci(Disposizione.ordina(c.elementi)).map { it.elemento.packageName })
     }
 }

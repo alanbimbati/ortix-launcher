@@ -4,24 +4,41 @@ import android.content.Context
 import it.ortix.launcher.gesti.Azione
 import it.ortix.launcher.gesti.Gesto
 import it.ortix.launcher.notifiche.Scelta
+import kotlin.reflect.KProperty
 
 /** Le preferenze aggiunte da Ortix, separate da quelle di Fossify. */
 class Impostazioni(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("ortix", Context.MODE_PRIVATE)
 
-    var benvenutoVisto: Boolean
-        get() = prefs.getBoolean("benvenuto_visto", false)
-        set(v) = prefs.edit().putBoolean("benvenuto_visto", v).apply()
+    /** I preferiti della 0.1.0 sono già diventati un elenco. */
+    var elencoPronto by Acceso("elenco_pronto", false)
+
+    /** L'utente ha visto la pagina dei preferiti, l'unica del primo avvio. */
+    var preferitiScelti by Acceso("preferiti_scelti", false)
 
     /** Spento finché l'utente non lo accende: nessuna notifica viene toccata prima. */
-    var filtroAcceso: Boolean
-        get() = prefs.getBoolean("filtro_acceso", false)
-        set(v) = prefs.edit().putBoolean("filtro_acceso", v).apply()
+    var filtroAcceso by Acceso("filtro_acceso", false)
+    var puntini by Acceso("puntini", true)
 
-    var puntini: Boolean
-        get() = prefs.getBoolean("puntini", true)
-        set(v) = prefs.edit().putBoolean("puntini", v).apply()
+    /** Il testo delle notifiche sotto i preferiti. */
+    var anteprime by Acceso("anteprime", true)
+    var musica by Acceso("musica", true)
+    var alfabetoASinistra by Acceso("alfabeto_a_sinistra", false)
+    var suggerimenti by Acceso("suggerimenti_ortix", true)
+
+    /** In dp. */
+    var altezzaWidget: Int
+        get() = prefs.getString("altezza_widget", null)?.toIntOrNull() ?: 0
+        set(v) = prefs.edit().putString("altezza_widget", v.toString()).apply()
+
+    /** Le app Ortix che l'utente non vuole più vedersi suggerire. */
+    val suggerimentiChiusi: Set<String>
+        get() = prefs.all.filter { it.key.startsWith(CHIUSO) && it.value == true }.keys.map { it.removePrefix(CHIUSO) }.toSet()
+
+    fun chiudiSuggerimento(app: String) = prefs.edit().putBoolean(CHIUSO + app, true).apply()
+
+    fun riapriSuggerimenti() = prefs.edit().apply { suggerimentiChiusi.forEach { remove(CHIUSO + it) } }.apply()
 
     var pacchettoIcone: String
         get() = prefs.getString("pacchetto_icone", "").orEmpty()
@@ -45,7 +62,7 @@ class Impostazioni(context: Context) {
         if (scelta == null) remove("scelta_$app") else putString("scelta_$app", scelta.name)
     }.apply()
 
-    /** Per la copia: tutto tranne il benvenuto e il filtro, che si riaccende a mano. */
+    /** Per la copia: tutto tranne il primo avvio e il filtro, che si riaccende a mano. */
     fun esporta(): Map<String, Any?> = prefs.all.filterKeys { it !in NON_COPIATE }
 
     fun importa(valori: Map<String, Any?>) {
@@ -60,8 +77,14 @@ class Impostazioni(context: Context) {
         }.apply()
     }
 
+    private inner class Acceso(private val nome: String, private val allInizio: Boolean) {
+        operator fun getValue(a: Any?, p: KProperty<*>) = prefs.getBoolean(nome, allInizio)
+        operator fun setValue(a: Any?, p: KProperty<*>, v: Boolean) = prefs.edit().putBoolean(nome, v).apply()
+    }
+
     private companion object {
-        val NON_COPIATE = setOf("benvenuto_visto", "filtro_acceso")
+        const val CHIUSO = "ortix_chiuso_"
+        val NON_COPIATE = setOf("benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
     }
 }
 

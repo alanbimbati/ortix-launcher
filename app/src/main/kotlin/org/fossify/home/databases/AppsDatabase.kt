@@ -6,7 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import org.fossify.home.helpers.Converters
-import org.fossify.home.interfaces.AppLaunchersDao
 import org.fossify.home.interfaces.HiddenIconsDao
 import org.fossify.home.interfaces.HomeScreenGridItemsDao
 import org.fossify.home.models.AppLauncher
@@ -19,8 +18,6 @@ import org.fossify.home.models.HomeScreenGridItem
 )
 @TypeConverters(Converters::class)
 abstract class AppsDatabase : RoomDatabase() {
-
-    abstract fun AppLaunchersDao(): AppLaunchersDao
 
     abstract fun HomeScreenGridItemsDao(): HomeScreenGridItemsDao
 

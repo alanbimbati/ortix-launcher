@@ -3,16 +3,14 @@ package it.ortix.launcher.copia
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.Process
+import it.ortix.launcher.home.AppInstallate
+import it.ortix.launcher.home.Disposizione
+import it.ortix.launcher.home.Icone
+import it.ortix.launcher.home.Preferiti
 import it.ortix.launcher.impostazioni
 import org.fossify.commons.extensions.isPackageInstalled
-import org.fossify.home.extensions.config
 import org.fossify.home.extensions.hiddenIconsDB
 import org.fossify.home.extensions.homeScreenGridItemsDB
-import org.fossify.home.helpers.IconCache
-import org.fossify.home.helpers.MAX_COLUMN_COUNT
-import org.fossify.home.helpers.MAX_ROW_COUNT
-import org.fossify.home.helpers.MIN_COLUMN_COUNT
-import org.fossify.home.helpers.MIN_ROW_COUNT
 
 /** Porta la disposizione dal telefono al file e dal file al telefono. */
 object Trasferimento {
@@ -20,15 +18,6 @@ object Trasferimento {
         Contenuto(
             elementi = c.homeScreenGridItemsDB.getAllItems(),
             nascoste = c.hiddenIconsDB.getHiddenIcons(),
-            numeri = mapOf(
-                "righe" to c.config.homeRowCount, "colonne" to c.config.homeColumnCount,
-                "colonne_elenco" to c.config.drawerColumnCount,
-            ),
-            opzioni = mapOf(
-                "ricerca" to c.config.showSearchBar, "chiudi_elenco" to c.config.closeAppDrawer,
-                "tastiera" to c.config.autoShowKeyboardInAppDrawer,
-                "nomi_elenco" to c.config.showDrawerAppLabels, "nomi_home" to c.config.showHomeAppLabels,
-            ),
             ortix = c.impostazioni.esporta(),
         )
     )
@@ -52,22 +41,15 @@ object Trasferimento {
         return pronto
     }
 
+    /** Il widget che c'è adesso resta al suo posto: la copia non potrebbe rimetterlo. */
     fun ripristina(c: Context, copia: Contenuto, pronto: Ripristino) {
-        c.homeScreenGridItemsDB.sostituisci(pronto.elementi)
+        Preferiti.cambiaSubito(c) { attuali ->
+            Disposizione.mettiWidget(Disposizione.ordina(pronto.elementi), Disposizione.widget(attuali))
+        }
         c.hiddenIconsDB.removeHiddenIcons(c.hiddenIconsDB.getHiddenIcons())
         copia.nascoste.forEach { c.hiddenIconsDB.insert(it) }
-        with(c.config) {
-            copia.numeri["righe"]?.let { homeRowCount = it.coerceIn(MIN_ROW_COUNT, MAX_ROW_COUNT) }
-            copia.numeri["colonne"]?.let { homeColumnCount = it.coerceIn(MIN_COLUMN_COUNT, MAX_COLUMN_COUNT) }
-            copia.numeri["colonne_elenco"]?.let { drawerColumnCount = it.coerceIn(1, MAX_COLUMN_COUNT) }
-            copia.opzioni["ricerca"]?.let { showSearchBar = it }
-            copia.opzioni["chiudi_elenco"]?.let { closeAppDrawer = it }
-            copia.opzioni["tastiera"]?.let { autoShowKeyboardInAppDrawer = it }
-            copia.opzioni["nomi_elenco"]?.let { showDrawerAppLabels = it }
-            copia.opzioni["nomi_home"]?.let { showHomeAppLabels = it }
-            wasHomeScreenInit = true
-        }
         c.impostazioni.importa(copia.ortix)
-        IconCache.clear()
+        Icone.svuota()
+        AppInstallate.ricarica(c, comunque = true)
     }
 }

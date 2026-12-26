@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Resources
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
@@ -13,25 +14,11 @@ import android.telecom.TelecomManager
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import it.ortix.launcher.impostazioni
-import java.util.concurrent.CopyOnWriteArraySet
-
-/** Le app che hanno una notifica nella tendina, per i puntini sulle icone. */
-object Puntini {
-    @Volatile
-    var app: Set<String> = emptySet()
-        private set
-    val ascoltatori = CopyOnWriteArraySet<() -> Unit>()
-
-    fun imposta(nuove: Set<String>) {
-        if (nuove == app) return
-        app = nuove
-        ascoltatori.forEach { it() }
-    }
-}
 
 class ServizioNotifiche : NotificationListenerService() {
     private val principale = Handler(Looper.getMainLooper())
     private val esaminaSommari = Runnable(::sommari)
+    private val leggiVive = Runnable(::vive)
 
     override fun onListenerConnected() {
         attivo = this
@@ -41,24 +28,25 @@ class ServizioNotifiche : NotificationListenerService() {
     override fun onListenerDisconnected() {
         attivo = null
         principale.removeCallbacks(esaminaSommari)
-        Puntini.imposta(emptySet())
+        principale.removeCallbacks(leggiVive)
+        Vive.imposta(emptyMap(), emptyMap())
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.sommario) rimandaSommari() else esamina(sbn)
-        aggiornaPuntini()
+        rimandaVive()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         rimandaSommari()
-        aggiornaPuntini()
+        rimandaVive()
     }
 
     /** Applica le regole a quello che c'è già nella tendina, per esempio appena acceso il filtro. */
     private fun riesamina() {
         presenti().filterNot { it.sommario }.forEach(::esamina)
         rimandaSommari()
-        aggiornaPuntini()
+        rimandaVive()
     }
 
     // Le notifiche di un gruppo arrivano una dopo l'altra: il sommario si guarda quando sono ferme.
@@ -83,44 +71,68 @@ class ServizioNotifiche : NotificationListenerService() {
         emptyList() // il collegamento con Android si è appena chiuso
     }
 
-    private fun aggiornaPuntini() = Puntini.imposta(
-        presenti().filter { it.isClearable && it.packageName != packageName }.map { it.packageName }.toSet()
-    )
+    // a raffica la Home si aggiorna una volta sola
+    private fun rimandaVive() {
+        principale.removeCallbacks(leggiVive)
+        principale.postDelayed(leggiVive, ATTESA_VIVE)
+    }
+
+    /** Quello che resta nella tendina, per la Home. Una notifica che sta per essere raccolta non conta. */
+    private fun vive() {
+        val dialerESms = telefonoOSms()
+        val buone = presenti().filter { it.isClearable && it.packageName != packageName && esito(it, dialerESms) == Esito.PASSA }
+        Vive.imposta(
+            Vive.perApp(
+                buone.map {
+                    val extra = it.notification.extras
+                    Viva(
+                        chiave = it.key, app = it.packageName, gruppo = it.groupKey, sommario = it.sommario,
+                        titolo = extra.testo(Notification.EXTRA_TITLE), testo = extra.testo(Notification.EXTRA_TEXT),
+                        quando = it.postTime,
+                    )
+                }
+            ),
+            buone.mapNotNull { n -> n.notification.contentIntent?.let { n.key to it } }.toMap(),
+        )
+    }
+
+    private fun Bundle.testo(nome: String) = getCharSequence(nome)?.toString().orEmpty().trim()
 
     private fun telefonoOSms() = listOfNotNull(
         runCatching { getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull(),
         runCatching { Telephony.Sms.getDefaultSmsPackage(this) }.getOrNull(),
     )
 
-    private fun esamina(sbn: StatusBarNotification) {
+    private fun testo(sbn: StatusBarNotification) = with(sbn.notification.extras) {
+        testo(Notification.EXTRA_BIG_TEXT).ifEmpty { testo(Notification.EXTRA_TEXT) }
+    }
+
+    private fun esito(sbn: StatusBarNotification, dialerESms: List<String>): Esito {
         val n = sbn.notification
-        val extra = n.extras
-        val titolo = extra.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-        val testo = (extra.getCharSequence(Notification.EXTRA_BIG_TEXT)
-            ?: extra.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+        val testo = testo(sbn)
         val avviso = Avviso(
             app = sbn.packageName,
             categoria = n.category,
             inCorso = sbn.isOngoing,
             cancellabile = sbn.isClearable,
-            conversazione = extra.containsKey(Notification.EXTRA_MESSAGES),
+            conversazione = n.extras.containsKey(Notification.EXTRA_MESSAGES),
             aSchermoIntero = n.fullScreenIntent != null,
             testoNascostoDaAndroid = testo.isNotEmpty() && testo == testoNascosto,
-            telefonoOSms = sbn.packageName in telefonoOSms(),
+            telefonoOSms = sbn.packageName in dialerESms,
         )
-        val impostazioni = impostazioni
-        val esito = Regole.decidi(
-            avviso, impostazioni.filtroAcceso, impostazioni.scelta(sbn.packageName), packageName
-        )
-        if (esito == Esito.PASSA) return
+        return Regole.decidi(avviso, impostazioni.filtroAcceso, impostazioni.scelta(sbn.packageName), packageName)
+    }
 
+    private fun esamina(sbn: StatusBarNotification) {
+        if (esito(sbn, telefonoOSms()) == Esito.PASSA) return
+        val n = sbn.notification
         val raccolta = Raccolta(
             chiave = sbn.key,
             app = sbn.packageName,
             gruppo = n.group.orEmpty(),
             sommarioDiGruppo = sbn.sommario,
-            titolo = titolo,
-            testo = testo,
+            titolo = n.extras.testo(Notification.EXTRA_TITLE),
+            testo = testo(sbn),
             quando = sbn.postTime,
         )
         // Prima si scrive nel riassunto, poi si toglie: se la scrittura fallisce resta nella tendina.
@@ -134,6 +146,7 @@ class ServizioNotifiche : NotificationListenerService() {
 
     companion object {
         private const val ATTESA_SOMMARI = 1500L
+        private const val ATTESA_VIVE = 120L
 
         // Notification.FLAG_AUTOGROUP_SUMMARY, che Android non rende pubblico
         private const val CREATO_DA_ANDROID = 0x400
@@ -141,6 +154,14 @@ class ServizioNotifiche : NotificationListenerService() {
 
         fun riesamina() {
             attivo?.riesamina()
+        }
+
+        /** Dopo averla aperta dalla Home: Android la toglierebbe da solo solo se aperta dalla tendina. */
+        fun letta(chiave: String) {
+            val servizio = attivo ?: return
+            servizio.presenti().firstOrNull { it.key == chiave }
+                ?.takeIf { it.notification.flags and Notification.FLAG_AUTO_CANCEL != 0 }
+                ?.let { servizio.cancelNotification(chiave) }
         }
 
         fun concesso(c: Context) =

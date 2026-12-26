@@ -1,135 +1,97 @@
 package org.fossify.home.activities
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import it.ortix.launcher.copia.Copia
 import it.ortix.launcher.copia.Trasferimento
+import it.ortix.launcher.home.AppInstallate
+import it.ortix.launcher.home.Icone
+import it.ortix.launcher.home.PreferitiActivity
+import it.ortix.launcher.home.WidgetActivity
+import it.ortix.launcher.home.apri
 import it.ortix.launcher.icone.PacchettoIcone
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.ui.AppOrtixActivity
 import it.ortix.launcher.ui.FiltroActivity
 import it.ortix.launcher.ui.GestiActivity
 import it.ortix.launcher.ui.InformazioniActivity
+import it.ortix.launcher.ui.NascosteActivity
+import it.ortix.launcher.ui.PaginaActivity
+import it.ortix.launcher.ui.Riga
+import org.fossify.commons.R as C
 import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.home.helpers.IconCache
-import android.annotation.SuppressLint
-import android.content.Intent
-import android.os.Bundle
-import org.fossify.commons.dialogs.RadioGroupDialog
-import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.updateTextColors
-import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.home.R
-import org.fossify.home.databinding.ActivitySettingsBinding
-import org.fossify.home.extensions.config
-import org.fossify.home.helpers.MAX_COLUMN_COUNT
-import org.fossify.home.helpers.MAX_ROW_COUNT
-import org.fossify.home.helpers.MIN_COLUMN_COUNT
-import org.fossify.home.helpers.MIN_ROW_COUNT
+import org.fossify.home.extensions.isDefaultLauncher
 import java.util.Locale
-import kotlin.system.exitProcess
 
-class SettingsActivity : SimpleActivity() {
+/** Resta con il nome della base: Android la apre da «Informazioni app». */
+class SettingsActivity : PaginaActivity() {
+    override val titoloPagina = R.string.launcher_settings
 
-    private val binding by viewBinding(ActivitySettingsBinding::inflate)
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-
-        setupEdgeToEdge(padBottomSystem = listOf(binding.settingsNestedScrollview))
-        setupMaterialScrollListener(binding.settingsNestedScrollview, binding.settingsAppbar)
-        setupOptionsMenu()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        setupTopAppBar(binding.settingsAppbar, NavigationIcon.Arrow)
-
-        setupCustomizeColors()
-        setupUseEnglish()
-        setupOrtix()
-        setupCloseAppDrawerOnOtherAppOpen()
-        setupOpenKeyboardOnAppDrawer()
-        setupDrawerColumnCount()
-        setupDrawerSearchBar()
-        setupShowDrawerAppLabels()
-        setupHomeRowCount()
-        setupHomeColumnCount()
-        setupShowHomeAppLabels()
-        setupLanguage()
-        setupManageHiddenIcons()
-        updateTextColors(binding.settingsHolder)
-
-        arrayOf(
-            binding.ortixSezione,
-            binding.settingsColorCustomizationSectionLabel,
-            binding.settingsGeneralSettingsLabel,
-            binding.settingsDrawerSettingsLabel,
-            binding.settingsHomeScreenLabel
-        ).forEach {
-            it.setTextColor(getProperPrimaryColor())
-        }
-    }
-
-    private fun setupOptionsMenu() {
-        binding.settingsToolbar.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.about -> launchAbout()
-                else -> return@setOnMenuItemClickListener false
-            }
-            return@setOnMenuItemClickListener true
-        }
-    }
-
-    private fun setupCustomizeColors() {
-        binding.settingsColorCustomizationHolder.setOnClickListener {
-            startCustomizationActivity()
-        }
-    }
-
-    private fun setupUseEnglish() {
-        binding.settingsUseEnglishHolder.beVisibleIf(
-            beVisible = (config.wasUseEnglishToggled || Locale.getDefault().language != "en")
-                    && !isTiramisuPlus()
+    override fun righe(): List<Riga> = buildList {
+        val i = impostazioni
+        fun titolo(nome: Int) = add(Riga(getString(nome), sezione = true))
+        fun pagina(nome: Int, spiega: Int, dove: Class<*>) =
+            add(Riga(getString(nome), if (spiega == 0) "" else getString(spiega), tocco = { startActivity(Intent(this@SettingsActivity, dove)) }))
+        fun acceso(nome: Int, spiega: Int, valore: Boolean, cambia: (Boolean) -> Unit) = add(
+            Riga(getString(nome), if (spiega == 0) "" else getString(spiega), acceso = valore, tocco = {
+                cambia(!valore)
+                aggiorna()
+            })
         )
 
-        binding.settingsUseEnglish.isChecked = config.useEnglish
-        binding.settingsUseEnglishHolder.setOnClickListener {
-            binding.settingsUseEnglish.toggle()
-            config.useEnglish = binding.settingsUseEnglish.isChecked
-            exitProcess(0)
+        if (!isDefaultLauncher()) add(
+            Riga(
+                getString(R.string.usa_come_home), getString(R.string.usa_come_home_testo),
+                pulsante = getString(R.string.scegli), suPulsante = { apri(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            )
+        )
+        titolo(R.string.home_screen_settings)
+        pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
+        acceso(R.string.alfabeto_sinistra, R.string.alfabeto_sinistra_testo, i.alfabetoASinistra) { i.alfabetoASinistra = it }
+        pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
+        acceso(R.string.musica, R.string.musica_testo, i.musica) { i.musica = it }
+        pagina(R.string.gesti, 0, GestiActivity::class.java)
+
+        titolo(R.string.notifiche)
+        pagina(R.string.filtro_titolo, 0, FiltroActivity::class.java)
+
+        titolo(R.string.app_ortix)
+        pagina(R.string.app_ortix, R.string.app_ortix_testo, AppOrtixActivity::class.java)
+
+        titolo(R.string.aspetto)
+        add(Riga(getString(C.string.customize_colors), tocco = ::startCustomizationActivity))
+        val pacchetti = PacchettoIcone.disponibili(this@SettingsActivity)
+        val scelto = pacchetti.firstOrNull { it.first == i.pacchettoIcone }?.second ?: getString(R.string.icone_sistema)
+        add(Riga(getString(R.string.pacchetto_icone), scelto, tocco = { scegliIcone(pacchetti) }))
+        if (isTiramisuPlus()) {
+            add(Riga(getString(C.string.language), Locale.getDefault().displayLanguage, tocco = { launchChangeAppLanguageIntent() }))
         }
+        pagina(R.string.hidden_icons, 0, NascosteActivity::class.java)
+
+        titolo(R.string.copia)
+        add(Riga(getString(R.string.copia_salva), tocco = { salvaCopia.launch("ortix-launcher.json") }))
+        add(Riga(getString(R.string.copia_ripristina), tocco = {
+            apriCopia.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+        }))
+        pagina(C.string.about, 0, InformazioniActivity::class.java)
     }
 
-    private fun setupOrtix() {
-        binding.ortixNotifiche.setOnClickListener { startActivity(Intent(this, FiltroActivity::class.java)) }
-        binding.ortixApp.setOnClickListener { startActivity(Intent(this, AppOrtixActivity::class.java)) }
-        binding.ortixGesti.setOnClickListener { startActivity(Intent(this, GestiActivity::class.java)) }
-        binding.ortixSalva.setOnClickListener { salvaCopia.launch("ortix-launcher.json") }
-        binding.ortixRipristina.setOnClickListener { apriCopia.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
-
-        val scelto = impostazioni.pacchettoIcone
-        val pacchetti = PacchettoIcone.disponibili(this)
-        binding.ortixIconeValore.text =
-            pacchetti.firstOrNull { it.first == scelto }?.second ?: getString(R.string.icone_sistema)
-        binding.ortixIcone.setOnClickListener {
-            if (pacchetti.isEmpty()) {
-                toast(R.string.nessun_pacchetto)
-                return@setOnClickListener
-            }
-            val scelte = listOf("" to getString(R.string.icone_sistema)) + pacchetti
-            val voci = ArrayList(scelte.mapIndexed { i, p -> RadioItem(i, p.second) })
-            RadioGroupDialog(this, voci, scelte.indexOfFirst { it.first == scelto }) {
-                impostazioni.pacchettoIcone = scelte[it as Int].first
-                IconCache.clear()
-                MainActivity.daRifare = true
-                setupOrtix()
-            }
+    private fun scegliIcone(pacchetti: List<Pair<String, String>>) {
+        if (pacchetti.isEmpty()) return toast(R.string.nessun_pacchetto)
+        val scelte = listOf("" to getString(R.string.icone_sistema)) + pacchetti
+        val voci = ArrayList(scelte.mapIndexed { i, p -> RadioItem(i, p.second) })
+        RadioGroupDialog(this, voci, scelte.indexOfFirst { it.first == impostazioni.pacchettoIcone }) {
+            impostazioni.pacchettoIcone = scelte[it as Int].first
+            Icone.svuota()
+            AppInstallate.ricarica(this, comunque = true)
+            aggiorna()
         }
     }
 
@@ -158,8 +120,7 @@ class SettingsActivity : SimpleActivity() {
                     ConfirmationDialog(this, domanda, positive = R.string.ripristina) {
                         ensureBackgroundThread {
                             Trasferimento.ripristina(this, copia, r)
-                            MainActivity.daRifare = true
-                            runOnUiThread { recreate() }
+                            aggiorna()
                         }
                     }
                 }
@@ -168,142 +129,4 @@ class SettingsActivity : SimpleActivity() {
             }
         }
     }
-
-    private fun setupOpenKeyboardOnAppDrawer() {
-        binding.settingsOpenKeyboardOnAppDrawerHolder.beVisibleIf(config.showSearchBar)
-        binding.settingsOpenKeyboardOnAppDrawer.isChecked = config.autoShowKeyboardInAppDrawer
-        binding.settingsOpenKeyboardOnAppDrawerHolder.setOnClickListener {
-            binding.settingsOpenKeyboardOnAppDrawer.toggle()
-            config.autoShowKeyboardInAppDrawer = binding.settingsOpenKeyboardOnAppDrawer.isChecked
-        }
-    }
-
-    private fun setupCloseAppDrawerOnOtherAppOpen() {
-        binding.settingsCloseAppDrawerOnOtherApp.isChecked = config.closeAppDrawer
-        binding.settingsCloseAppDrawerOnOtherAppHolder.setOnClickListener {
-            binding.settingsCloseAppDrawerOnOtherApp.toggle()
-            config.closeAppDrawer = binding.settingsCloseAppDrawerOnOtherApp.isChecked
-        }
-    }
-
-    private fun setupDrawerColumnCount() {
-        val currentColumnCount = config.drawerColumnCount
-        binding.settingsDrawerColumnCount.text = currentColumnCount.toString()
-        binding.settingsDrawerColumnCountHolder.setOnClickListener {
-            val items = ArrayList<RadioItem>()
-            for (i in 1..MAX_COLUMN_COUNT) {
-                items.add(
-                    RadioItem(
-                        id = i,
-                        title = resources.getQuantityString(
-                            org.fossify.commons.R.plurals.column_counts, i, i
-                        )
-                    )
-                )
-            }
-
-            RadioGroupDialog(this, items, currentColumnCount) {
-                val newColumnCount = it as Int
-                if (currentColumnCount != newColumnCount) {
-                    config.drawerColumnCount = newColumnCount
-                    setupDrawerColumnCount()
-                }
-            }
-        }
-    }
-
-    private fun setupDrawerSearchBar() {
-        val showSearchBar = config.showSearchBar
-        binding.settingsShowSearchBar.isChecked = showSearchBar
-        binding.settingsDrawerSearchHolder.setOnClickListener {
-            binding.settingsShowSearchBar.toggle()
-            config.showSearchBar = binding.settingsShowSearchBar.isChecked
-            binding.settingsOpenKeyboardOnAppDrawerHolder.beVisibleIf(config.showSearchBar)
-        }
-    }
-
-    private fun setupShowDrawerAppLabels() {
-        binding.settingsShowDrawerAppLabels.isChecked = config.showDrawerAppLabels
-        binding.settingsShowDrawerAppLabelsHolder.setOnClickListener {
-            binding.settingsShowDrawerAppLabels.toggle()
-            config.showDrawerAppLabels = binding.settingsShowDrawerAppLabels.isChecked
-        }
-    }
-
-    private fun setupHomeRowCount() {
-        val currentRowCount = config.homeRowCount
-        binding.settingsHomeScreenRowCount.text = currentRowCount.toString()
-        binding.settingsHomeScreenRowCountHolder.setOnClickListener {
-            val items = ArrayList<RadioItem>()
-            for (i in MIN_ROW_COUNT..MAX_ROW_COUNT) {
-                items.add(
-                    RadioItem(
-                        id = i,
-                        title = resources.getQuantityString(
-                            org.fossify.commons.R.plurals.row_counts, i, i
-                        )
-                    )
-                )
-            }
-
-            RadioGroupDialog(this, items, currentRowCount) {
-                val newRowCount = it as Int
-                if (currentRowCount != newRowCount) {
-                    config.homeRowCount = newRowCount
-                    setupHomeRowCount()
-                }
-            }
-        }
-    }
-
-    private fun setupHomeColumnCount() {
-        val currentColumnCount = config.homeColumnCount
-        binding.settingsHomeScreenColumnCount.text = currentColumnCount.toString()
-        binding.settingsHomeScreenColumnCountHolder.setOnClickListener {
-            val items = ArrayList<RadioItem>()
-            for (i in MIN_COLUMN_COUNT..MAX_COLUMN_COUNT) {
-                items.add(
-                    RadioItem(
-                        id = i,
-                        title = resources.getQuantityString(
-                            org.fossify.commons.R.plurals.column_counts, i, i
-                        )
-                    )
-                )
-            }
-
-            RadioGroupDialog(this, items, currentColumnCount) {
-                val newColumnCount = it as Int
-                if (currentColumnCount != newColumnCount) {
-                    config.homeColumnCount = newColumnCount
-                    setupHomeColumnCount()
-                }
-            }
-        }
-    }
-
-    private fun setupShowHomeAppLabels() {
-        binding.settingsShowHomeAppLabels.isChecked = config.showHomeAppLabels
-        binding.settingsShowHomeAppLabelsHolder.setOnClickListener {
-            binding.settingsShowHomeAppLabels.toggle()
-            config.showHomeAppLabels = binding.settingsShowHomeAppLabels.isChecked
-        }
-    }
-
-    @SuppressLint("NewApi")
-    private fun setupLanguage() {
-        binding.settingsLanguage.text = Locale.getDefault().displayLanguage
-        binding.settingsLanguageHolder.beVisibleIf(isTiramisuPlus())
-        binding.settingsLanguageHolder.setOnClickListener {
-            launchChangeAppLanguageIntent()
-        }
-    }
-
-    private fun setupManageHiddenIcons() {
-        binding.settingsManageHiddenIconsHolder.setOnClickListener {
-            startActivity(Intent(this, HiddenIconsActivity::class.java))
-        }
-    }
-
-    private fun launchAbout() = startActivity(Intent(this, InformazioniActivity::class.java))
 }

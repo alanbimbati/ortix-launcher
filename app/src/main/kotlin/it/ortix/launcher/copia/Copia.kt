@@ -12,8 +12,6 @@ import org.json.JSONObject
 data class Contenuto(
     val elementi: List<HomeScreenGridItem>,
     val nascoste: List<HiddenIcon>,
-    val numeri: Map<String, Int>,
-    val opzioni: Map<String, Boolean>,
     val ortix: Map<String, Any?>,
 )
 
@@ -24,7 +22,9 @@ class CopiaNonValida(motivo: String) : Exception(motivo)
 /** La disposizione in un file leggibile. Le immagini dei collegamenti restano sul telefono. */
 object Copia {
     private const val TIPO = "ortix-launcher"
-    private const val VERSIONE = 1
+
+    // 1 = griglia della 0.1.0, 2 = elenco. Si leggono tutte e due: a metterle in ordine pensa Disposizione
+    private const val VERSIONE = 2
 
     fun scrivi(c: Contenuto): String = JSONObject()
         .put("tipo", TIPO).put("versione", VERSIONE)
@@ -38,7 +38,6 @@ object Copia {
         .put("nascoste", JSONArray(c.nascoste.map {
             JSONObject().put("app", it.packageName).put("activity", it.activityName).put("title", it.title)
         }))
-        .put("numeri", JSONObject(c.numeri)).put("opzioni", JSONObject(c.opzioni))
         .put("ortix", JSONObject(c.ortix))
         .toString(2)
 
@@ -60,8 +59,6 @@ object Copia {
             nascoste = o.getJSONArray("nascoste").oggetti().map {
                 HiddenIcon(null, it.getString("app"), it.getString("activity"), it.getString("title"))
             },
-            numeri = o.getJSONObject("numeri").let { n -> n.keys().asSequence().associateWith { n.getInt(it) } },
-            opzioni = o.getJSONObject("opzioni").let { n -> n.keys().asSequence().associateWith { n.getBoolean(it) } },
             ortix = o.getJSONObject("ortix").let { n -> n.keys().asSequence().associateWith { n.get(it) } },
         )
     } catch (e: org.json.JSONException) {

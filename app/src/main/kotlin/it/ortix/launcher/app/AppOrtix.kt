@@ -1,43 +1,84 @@
 package it.ortix.launcher.app
 
-import androidx.annotation.StringRes
-import org.fossify.home.R
+import android.content.Context
+import org.json.JSONObject
+import java.util.Locale
 
 /** [indirizzo] è null finché non esiste una pubblicazione vera: mai un collegamento inventato. */
-data class AppOrtix(val id: String, val nome: String, @StringRes val descrizione: Int, val indirizzo: String? = null)
+data class AppOrtix(
+    val pacchetto: String,
+    val nome: String,
+    val frase: String,
+    val accanto: String = "",
+    val indirizzo: String? = null,
+)
 
-enum class Stato { INSTALLATA, SCARICABILE, NON_PUBBLICATA }
+/** Che cosa si può fare con un'app Ortix. L'interfaccia mostra un pulsante solo per i primi due. */
+sealed interface Passo {
+    data object Apri : Passo
+    data class Scarica(val indirizzo: String) : Passo
+    data object InArrivo : Passo
+}
 
+/** L'elenco sta tutto in assets/app-ortix.json. */
 object CatalogoOrtix {
-    val APP = listOf(
-        AppOrtix("it.ortix.foto", "Ortix Foto", R.string.ortix_foto),
-        AppOrtix("it.ortix.file", "Ortix File", R.string.ortix_file),
-        AppOrtix("it.ortix.note", "Ortix Note", R.string.ortix_note),
-        AppOrtix("it.ortix.calendario", "Ortix Calendario", R.string.ortix_calendario),
-        AppOrtix("it.ortix.telefono", "Ortix Telefono", R.string.ortix_telefono),
-        AppOrtix(
-            "dev.ortix.scrobbler", "Ortix Scrobbler", R.string.ortix_scrobbler,
-            "https://github.com/alanbimbati/ortix-scrobbler/releases/latest"
-        ),
-        AppOrtix(
-            "dev.ortix.libreria", "Libreria Ortix", R.string.ortix_libreria,
-            "https://github.com/alanbimbati/libreria-ortix/releases/latest"
-        ),
-    )
+    const val FILE = "app-ortix.json"
 
-    fun stato(app: AppOrtix, installata: Boolean) = when {
-        installata -> Stato.INSTALLATA
-        app.indirizzo != null -> Stato.SCARICABILE
-        else -> Stato.NON_PUBBLICATA
+    fun leggi(testo: String, lingua: String): List<AppOrtix> {
+        val app = JSONObject(testo).getJSONArray("app")
+        return (0 until app.length()).map { i ->
+            val o = app.getJSONObject(i)
+            val italiana = o.getString("frase")
+            AppOrtix(
+                pacchetto = o.getString("pacchetto"),
+                nome = o.getString("nome"),
+                frase = if (lingua == "it") italiana else o.optString("frase_en").ifEmpty { italiana },
+                accanto = o.optString("accanto"),
+                indirizzo = o.optString("indirizzo").trim().takeIf(::valido),
+            )
+        }
     }
 
-    /** Prima quello che si può scaricare, poi quello che c'è, in fondo quello che manca. */
-    fun ordinate(installata: (String) -> Boolean): List<Pair<AppOrtix, Stato>> =
-        APP.map { it to stato(it, installata(it.id)) }.sortedBy {
+    /** Un indirizzo vuoto o scritto a metà vale come mancante. */
+    private fun valido(indirizzo: String) = Regex("""https://[^\s/]+\.[^\s/]+(/\S*)?""").matches(indirizzo)
+
+    fun tutte(c: Context): List<AppOrtix> =
+        leggi(c.assets.open(FILE).use { it.readBytes().decodeToString() }, Locale.getDefault().language)
+
+    fun passo(app: AppOrtix, installata: Boolean): Passo = when {
+        installata -> Passo.Apri
+        app.indirizzo != null -> Passo.Scarica(app.indirizzo)
+        else -> Passo.InArrivo
+    }
+
+    /** Prima quello che si può scaricare, poi quello che c'è, in fondo quello che deve arrivare. */
+    fun ordinate(app: List<AppOrtix>, installata: (String) -> Boolean): List<Pair<AppOrtix, Passo>> =
+        app.map { it to passo(it, installata(it.pacchetto)) }.sortedBy {
             when (it.second) {
-                Stato.SCARICABILE -> 0
-                Stato.INSTALLATA -> 1
-                Stato.NON_PUBBLICATA -> 2
+                is Passo.Scarica -> 0
+                Passo.Apri -> 1
+                Passo.InArrivo -> 2
             }
         }
+}
+
+/** Che cosa suggerire e dove. Chi è installata o è stata chiusa non compare più. */
+class Suggerimenti(catalogo: List<AppOrtix>, installate: Set<String>, chiuse: Set<String>, accesi: Boolean) {
+    private val candidate =
+        if (accesi) catalogo.filter { it.pacchetto !in installate && it.pacchetto !in chiuse } else emptyList()
+
+    /** In fondo all'elenco delle app. */
+    val inFondo: List<Pair<AppOrtix, Passo>> = CatalogoOrtix.ordinate(candidate) { false }
+
+    /**
+     * Accanto a un'app dello stesso genere, una sola per app e solo se si può scaricare davvero.
+     * [generi]: per ogni genere i pacchetti presenti, per primo quello che Android usa di solito.
+     */
+    fun accanto(generi: Map<String, List<String>>): Map<String, AppOrtix> {
+        val posti = LinkedHashMap<String, AppOrtix>()
+        candidate.filter { it.indirizzo != null }.forEach { app ->
+            generi[app.accanto]?.firstOrNull { it !in posti }?.let { posti[it] = app }
+        }
+        return posti
+    }
 }
