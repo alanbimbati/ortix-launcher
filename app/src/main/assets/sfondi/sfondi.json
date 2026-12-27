@@ -1,0 +1,22 @@
+{
+  "come_si_usa": "La raccolta di sfondi. Ogni 'id' ha due file accanto: .webp (la pianta) e .png (il fondo), fatti da strumenti/sfondi. Le miniature seguono quest'ordine: prima i rami Ortix. 'chiaro' = testi scuri. 'velo' (AARRGGBB) sta solo dietro l'alfabeto e lo calcola misura.py. 'fuoco' = parte visibile in orizzontale, 0 cima, 1 fondo.",
+  "sfondi": [
+    {"id": "ramo", "nome": "Ramo Ortix", "nome_en": "Ortix branch", "chiaro": false, "velo": "#1E112417", "fuoco": 0.3},
+    {"id": "colosso", "nome": "Primo germoglio", "nome_en": "First sprout", "chiaro": false, "velo": "#5F143F1C", "fuoco": 0.15},
+    {"id": "piste", "nome": "Piste", "nome_en": "Circuit traces", "chiaro": false, "velo": "#00141A17", "fuoco": 0.3},
+    {"id": "tratto", "nome": "Filo di luce", "nome_en": "Thread of light", "chiaro": false, "velo": "#000B1710", "fuoco": 0.3},
+    {"id": "intreccio", "nome": "Intreccio", "nome_en": "Braid", "chiaro": false, "velo": "#0014301C", "fuoco": 0.4},
+    {"id": "giorno", "nome": "Pieno giorno", "nome_en": "Broad daylight", "chiaro": true, "velo": "#00E4F5D8", "fuoco": 0.3},
+    {"id": "carta", "nome": "Filo su carta", "nome_en": "Thread on paper", "chiaro": true, "velo": "#00F0F7E9", "fuoco": 0.3},
+    {"id": "passiflora", "nome": "Passiflora", "nome_en": "Passion flower", "chiaro": false, "velo": "#32041A1A", "fuoco": 0.12},
+    {"id": "edera", "nome": "Edera", "nome_en": "Ivy", "chiaro": false, "velo": "#2804120C", "fuoco": 0.25},
+    {"id": "glicine", "nome": "Glicine", "nome_en": "Wisteria", "chiaro": true, "velo": "#73E6F2DC", "fuoco": 0.15},
+    {"id": "monstera", "nome": "Monstera", "nome_en": "Monstera", "chiaro": false, "velo": "#0003140C", "fuoco": 0.3},
+    {"id": "felce", "nome": "Felce", "nome_en": "Fern", "chiaro": false, "velo": "#230E1C08", "fuoco": 0.2},
+    {"id": "gelsomino", "nome": "Gelsomino", "nome_en": "Jasmine", "chiaro": true, "velo": "#1EE2F0DA", "fuoco": 0.3},
+    {"id": "vite", "nome": "Vite", "nome_en": "Grapevine", "chiaro": false, "velo": "#00141E0A", "fuoco": 0.3},
+    {"id": "circuito", "nome": "Circuito", "nome_en": "Circuit", "chiaro": false, "velo": "#0003120A", "fuoco": 0.3},
+    {"id": "ipomea", "nome": "Campanule", "nome_en": "Morning glory", "chiaro": true, "velo": "#5FDCEEDF", "fuoco": 0.25},
+    {"id": "gigante", "nome": "Fino al cielo", "nome_en": "Up to the sky", "chiaro": true, "velo": "#69E4F0C8", "fuoco": 0.35}
+  ]
+}

@@ -14,6 +14,9 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
 
+    <!-- Permesso normale, senza domande: serve agli sfondi Ortix, e si usa solo dopo «Usa». -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
     <!-- Facoltativo: gli eventi imminenti sotto l'orologio. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 

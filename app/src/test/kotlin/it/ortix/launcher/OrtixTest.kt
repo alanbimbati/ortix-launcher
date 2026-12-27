@@ -49,9 +49,24 @@ class OrtixTest {
             assertEquals(voce.getString("nome"), voce.getString("indirizzo").isBlank(), passo == Passo.InArrivo)
         }
         listOf("", "  ", "https://", "https:///x", "http://a.it/x", "da fare", "https://a.it/x y").forEach {
-            val finto = """{"app":[{"nome":"N","pacchetto":"p","frase":"f","indirizzo":"$it"}]}"""
+            val finto = """{"app":[{"nome":"Ortix N","pacchetto":"p","frase":"f","indirizzo":"$it"}]}"""
             assertEquals(it, Passo.InArrivo, CatalogoOrtix.passo(CatalogoOrtix.leggi(finto, "it").single(), false))
         }
+    }
+
+    /** Si guarda il file, non quello che ne resta dopo il filtro: una voce sbagliata non deve sparire in silenzio. */
+    @Test
+    fun `nell elenco ci sono solo app con Ortix nel nome`() {
+        val app = JSONObject(testo).getJSONArray("app")
+        val nomi = (0 until app.length()).map { app.getJSONObject(it).getString("nome") }
+        assertEquals(emptyList<String>(), nomi.filterNot { Regex("""(^| )Ortix( |$)""").containsMatchIn(it) })
+        assertEquals(nomi, vero.map { it.nome })
+        // e chi ci finisse per sbaglio non si vede comunque: né da scaricare né già installata
+        val finto = """{"app":[{"nome":"Nsync","pacchetto":"a","frase":"f"},{"nome":"Vortixal","pacchetto":"b","frase":"f"},{"nome":"Ortix Note","pacchetto":"c","frase":"f"}]}"""
+        val letto = CatalogoOrtix.leggi(finto, "it")
+        assertEquals(listOf("c"), letto.map { it.pacchetto })
+        val tutte = CatalogoOrtix.conInstallate(letto, listOf("c" to "Ortix Note", "d" to "Ortix Tastiera", "e" to "Nuova Cronologia"))
+        assertEquals(listOf("c", "d"), tutte.map { it.pacchetto })
     }
 
     @Test

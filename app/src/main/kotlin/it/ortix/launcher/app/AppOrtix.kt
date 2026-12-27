@@ -29,8 +29,7 @@ object CatalogoOrtix {
 
     fun leggi(testo: String, lingua: String): List<AppOrtix> {
         val app = JSONObject(testo).getJSONArray("app")
-        return (0 until app.length()).map { i ->
-            val o = app.getJSONObject(i)
+        return (0 until app.length()).map { app.getJSONObject(it) }.filter { eOrtix(it.getString("nome")) }.map { o ->
             val italiana = o.getString("frase")
             AppOrtix(
                 pacchetto = o.getString("pacchetto"),
@@ -42,6 +41,15 @@ object CatalogoOrtix {
                 mb = o.optInt("mb"),
             )
         }
+    }
+
+    /** La regola: è un'app Ortix solo se lo dice il suo nome. */
+    fun eOrtix(nome: String) = Regex("""\bOrtix\b""").containsMatchIn(nome)
+
+    /** Aggiunge le app Ortix già sul telefono che il catalogo non conosce ancora. */
+    fun conInstallate(catalogo: List<AppOrtix>, installate: List<Pair<String, String>>): List<AppOrtix> {
+        val note = catalogo.map { it.pacchetto }.toSet()
+        return catalogo + installate.filter { (p, nome) -> p !in note && eOrtix(nome) }.map { (p, nome) -> AppOrtix(p, nome, "") }
     }
 
     /** Un indirizzo vuoto o scritto a metà vale come mancante. */

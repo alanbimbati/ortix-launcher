@@ -1,4 +1,7 @@
 [
   {"nome": "Fossify Launcher (base del fork)", "versione": "1.10.0", "github": "FossifyOrg/Launcher", "licenza": "GPL-3.0"},
-  {"nome": "Fossify Commons (codice in commons/)", "versione": "6.1.5", "github": "FossifyOrg/commons", "licenza": "GPL-3.0"}
+  {"nome": "Fossify Commons (codice in commons/)", "versione": "6.1.5", "github": "FossifyOrg/commons", "licenza": "GPL-3.0"},
+  {"nome": "CairoSVG: serve solo a rifare i rami Ortix, non è nell'APK", "versione": "2.9.1", "pypi": "cairosvg", "licenza": "LGPL-3.0"},
+  {"nome": "Blender come modulo Python (bpy): serve solo a rifare gli sfondi, non è nell'APK", "versione": "5.3.1", "pypi": "bpy", "licenza": "GPL-3.0"},
+  {"nome": "Pillow: come sopra", "versione": "13.0.0", "pypi": "pillow", "licenza": "MIT-CMU"}
 ]

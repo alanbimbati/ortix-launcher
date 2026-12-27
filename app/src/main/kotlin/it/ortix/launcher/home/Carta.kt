@@ -98,6 +98,8 @@ class Carta(private val a: Activity, private val radice: FrameLayout) {
             override fun dispatchTouchEvent(e: MotionEvent) = sopra === this && super.dispatchTouchEvent(e)
         }.apply {
             setBackgroundColor(Color.argb(120, 0, 0, 0))
+            elevation = 16 * aspetto.densita // sopra il pannello degli sfondi, che ha la sua ombra
+            outlineProvider = null
             contentDescription = a.getString(R.string.chiudi)
             setOnClickListener { chiudi() }
         }

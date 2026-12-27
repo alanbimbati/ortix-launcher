@@ -2,11 +2,13 @@ package it.ortix.launcher.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -54,6 +56,15 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
             if (v == 0) penna.clearShadowLayer() else penna.setShadowLayer(3 * densita, 0f, densita, v)
             invalidate()
         }
+    /** Una sfumatura dietro le lettere, dal bordo verso l'interno. 0 = nessuna. */
+    var velo = 0
+        set(v) {
+            field = v
+            invalidate()
+        }
+    private val macchia by lazy { sfumatura() }
+    private val stesa = RectF()
+    private val pennaVelo = Paint(Paint.FILTER_BITMAP_FLAG)
     var vibra = true
     var carattere: Typeface?
         get() = penna.typeface
@@ -106,6 +117,7 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
         ancora = scarto.avanza(ms, 0.3f) or ancora
         ultimo = if (ancora) adesso else 0L
 
+        if (velo != 0) stendiVelo(canvas)
         val base = (passo * 0.74f).coerceIn(7 * densita, 13 * densita)
         // con troppe lettere se ne scrive una ogni tanto: scorrendo si raggiungono tutte
         val ogni = if (passo >= 9 * densita) 1 else (9 * densita / passo).toInt() + 1
@@ -114,7 +126,7 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
         val largo = maxOf(68 * densita, 3.4f * passo)
         penna.textSize = base
         penna.color = colore
-        penna.alpha = (190 + 65 * forza.ora).toInt()
+        penna.alpha = (if (velo != 0) 230 + 25 * forza.ora else 190 + 65 * forza.ora).toInt()
         val scende = (penna.ascent() + penna.descent()) / 2
         lettere.forEachIndexed { i, l ->
             val y = centro(i) + scarto.ora
@@ -135,6 +147,29 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
             else canvas.drawText(l, x, ditoY.ora - (penna.ascent() + penna.descent()) / 2, penna)
         }
         if (ancora) postInvalidateOnAnimation()
+    }
+
+    private fun stendiVelo(canvas: Canvas) {
+        val oltre = SFUMA * densita
+        stesa.set(width - LARGO_VELO * fascia, paddingTop - oltre, width.toFloat(), height - paddingBottom + oltre)
+        pennaVelo.color = velo
+        if (aSinistra) canvas.scale(-1f, 1f, width / 2f, 0f)
+        canvas.drawBitmap(macchia, null, stesa, pennaVelo)
+        if (aSinistra) canvas.scale(-1f, 1f, width / 2f, 0f)
+    }
+
+    /** Piena dietro le lettere, poi svanisce: un disegno piccolo, allargato quando serve. */
+    private fun sfumatura(): Bitmap {
+        val b = Bitmap.createBitmap(32, 64, Bitmap.Config.ALPHA_8)
+        val dentro = java.nio.ByteBuffer.allocate(b.rowBytes * b.height)
+        fun dolce(t: Float) = t.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        for (y in 0 until b.height) for (x in 0 until b.width) {
+            val lato = dolce(x / (b.width * (1 - 0.8f / LARGO_VELO)))
+            val alto = dolce(minOf(y, b.height - 1 - y) / 9f)
+            dentro.put(y * b.rowBytes + x, (255 * lato * alto).toInt().toByte())
+        }
+        b.copyPixelsFromBuffer(dentro)
+        return b
     }
 
     /** In cima, per tornare ai preferiti. */
@@ -265,5 +300,9 @@ class AlfabetoView(context: Context, attrs: AttributeSet?) : View(context, attrs
         private const val MINIMA = 60
         private const val MASSIMA = 112
         private const val OLTRE = 72
+
+        /** Il velo: quante volte la fascia, e in dp quanto sfuma sopra e sotto. */
+        private const val LARGO_VELO = 2.2f
+        private const val SFUMA = 56
     }
 }

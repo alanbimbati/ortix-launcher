@@ -1,5 +1,20 @@
 # Modifiche
 
+## Ortix Launcher 0.4.0 — dicembre 2026
+Diciassette sfondi: sette con il ramo dei loghi Ortix e dieci piante rampicanti. Home e alfabeto restano quelli della 0.3.0. Si aggiorna sopra la 0.3.0 senza perdere niente.
+
+### Aggiunto
+- «Sfondi Ortix», nel menu che si apre tenendo premuto lo sfondo: sette rami Ortix, con la foglia dei loghi, e dieci piante rampicanti, sempre lungo il lato destro; undici scuri e sei chiari. Si provano a schermo intero sotto l'orologio, i preferiti e l'alfabeto veri, poi si mettono nella Home, nella schermata di blocco o in tutte e due.
+- Una proposta al primo avvio, che si chiude con un tocco e non torna.
+- Con uno sfondo Ortix i nomi si fermano prima della pianta e dietro l'alfabeto, solo dove serve, c'è una sfumatura leggera.
+- Con i caratteri molto grandi e uno sfondo Ortix, un velo copre tutta la Home.
+
+### Cambiato
+- App Ortix, suggerimenti e «Scarica tutte» mostrano solo le app con «Ortix» nel nome.
+
+### Tolto
+- Dall'elenco delle app Ortix: Nuova Cronologia, Cronache del d20 e Nsync. Rientreranno se cambieranno nome.
+
 ## Ortix Launcher 0.3.0 — dicembre 2026
 Home più vuota, alfabeto rifatto e aspetto da regolare. Si aggiorna sopra la 0.2.0: preferiti, cartelle e scelte restano.
 

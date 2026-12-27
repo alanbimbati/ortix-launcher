@@ -2,6 +2,7 @@ package org.fossify.home.activities
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.WallpaperManager
 import android.app.admin.DevicePolicyManager
 import android.app.role.RoleManager
 import android.appwidget.AppWidgetManager
@@ -89,6 +90,9 @@ import it.ortix.launcher.notifiche.Archivio
 import it.ortix.launcher.notifiche.ServizioNotifiche
 import it.ortix.launcher.notifiche.Viva
 import it.ortix.launcher.notifiche.Vive
+import it.ortix.launcher.sfondi.Anteprima
+import it.ortix.launcher.sfondi.Sfondi
+import it.ortix.launcher.sfondi.SfondoOrtix
 import it.ortix.launcher.ui.AppOrtixActivity
 import it.ortix.launcher.ui.RiassuntoActivity
 import it.ortix.launcher.ui.chiediAccessoNotifiche
@@ -126,6 +130,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     private val menu by lazy { MenuApp(this) { mostraPreferiti() } }
     private val musica by lazy { Musica(this, ::mostraMusica) }
     private val eventi by lazy { Eventi(this, ::mostraEventi) }
+    private val anteprima by lazy { Anteprima(this, v.radice, v.elenco, ::rivesti, ::chiediSfondo) }
     private lateinit var aspetto: Aspetto
     private var brano: Musica.Brano? = null
     private val chiediCalendario = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -176,6 +181,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         preparaBordi()
         savedInstanceState?.let {
             if (it.getBoolean(APERTO)) apriElenco(subito = true)
+            if (it.getInt(SFONDO, -1) >= 0) v.root.post { apriSfondi(it.getInt(SFONDO)) }
         }
         if (savedInstanceState == null) {
             collegamentoDaFissare(intent)
@@ -191,6 +197,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         if (inPrimoPiano) when {
             carta.aperta -> carta.chiudi()
             elencoAperto -> chiudiElenco()
+            anteprima.aperta -> anteprima.chiudi()
             v.scorri.scrollY > 0 -> v.scorri.smoothScrollTo(0, 0)
             intent.hasCategory(Intent.CATEGORY_HOME) -> esegui(Gesto.HOME)
         }
@@ -244,6 +251,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         runCatching { widgetHost.stopListening() }
         if (!isChangingConfigurations) {
             carta.chiudi(subito = true)
+            anteprima.chiudi()
             if (cercando) chiudiElenco(subito = true) else elenco.illumina(null, v.elencoApp)
             uscita = SystemClock.elapsedRealtime()
             v.scorri.scrollTo(0, 0)
@@ -258,6 +266,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(APERTO, elencoAperto)
+        if (anteprima.aperta) outState.putInt(SFONDO, anteprima.numero)
     }
 
     override fun onBackPressedCompat(): Boolean {
@@ -265,6 +274,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             carta.aperta -> carta.chiudi()
             elencoAperto && v.elencoTesto.text.isNotEmpty() -> v.elencoTesto.text.clear()
             elencoAperto -> chiudiElenco()
+            anteprima.aperta -> anteprima.chiudi()
         }
         return true // dalla schermata iniziale non si esce
     }
@@ -272,12 +282,13 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     // ---- aspetto ----
 
     private fun applicaTinte() {
-        val nuove = Tinte.home(this)
+        val nuove = Tinte.home(this, anteprima.scelto ?: Sfondi.attuale(this))
         tinte = nuove
         v.root.setBackgroundColor(nuove.velo)
         v.elenco.setBackgroundColor(nuove.veloElenco)
         v.alfabeto.colore = nuove.testo
         v.alfabeto.ombra = nuove.ombra
+        v.alfabeto.velo = nuove.veloAlfabeto
         v.alfabeto.accento = nuove.accento
         with(v.testata) {
             listOf(ora, data, evento, musicaTitolo, musicaArtista, domanda.suggeritaNome, domanda.suggeritaFrase, domanda.suggeritaScarica)
@@ -291,12 +302,46 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         listOf(v.elencoCerca, v.elencoChiudi).forEach { it.imageTintList = nuove.tinta }
         v.elencoRicerca.background = scheda(nuove.testo, 26)
         elenco.tinte = nuove
+        // la scheda della domanda può stare sopra la pianta: le serve un fondo suo
+        if (nuove.ortix) v.testata.domanda.root.background = scheda(nuove.sfondo, 20, 170)
+        fermaTesti()
         barreDiSistema()
     }
 
-    private fun scheda(colore: Int, raggio: Int) = android.graphics.drawable.GradientDrawable().apply {
+    /** Con uno sfondo Ortix i testi della Home si fermano prima della pianta. Con i caratteri molto grandi conta di più leggerli interi. */
+    private fun fermaTesti() {
+        val largo = v.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val libero = if (Tinte.grandi(this)) 0.80f else 0.58f
+        val sinistra = impostazioni.alfabetoASinistra
+        val fascia = if (sinistra) 0 else fasciaAlfabeto()
+        val resta = if (tinte.ortix) (largo * (1 - libero)).toInt().coerceAtLeast(fascia) else fascia
+        val prima = if (sinistra) (fasciaAlfabeto() - if (tinte.ortix) aspetto.dp(20) else 0).coerceAtLeast(0) else 0
+        contenuto.updatePadding(
+            // fra l'alfabeto a sinistra e la pianta a destra lo spazio è poco: ci si accosta alle lettere
+            left = prima,
+            right = if (inPiedi) fascia else resta
+        )
+        val fine = if (inPiedi) resta - fascia else 0
+        listOf(v.preferiti, v.testata.data, v.testata.evento).forEach { t ->
+            t.updateLayoutParams<MarginLayoutParams> { marginEnd = fine }
+        }
+        // la copertina cede il posto ai tre comandi, che devono starci sempre
+        val oltre = (fine - largo / 25).coerceAtLeast(0)
+        val copertina = if (oltre == 0) aspetto.dp(84) else minOf(aspetto.dp(84), largo - prima - fascia - oltre - aspetto.dp(COMANDI))
+        with(v.testata) {
+            musica.updateLayoutParams<MarginLayoutParams> { marginEnd = oltre }
+            musicaCopertina.updateLayoutParams<MarginLayoutParams> {
+                width = copertina.coerceAtLeast(0)
+                height = width
+            }
+            musicaCopertina.isVisible = copertina >= aspetto.dp(36)
+            musicaArtista.alpha = if (tinte.ortix) 1f else 0.85f
+        }
+    }
+
+    private fun scheda(colore: Int, raggio: Int, quanto: Int = 36) = android.graphics.drawable.GradientDrawable().apply {
         cornerRadius = raggio * resources.displayMetrics.density
-        setColor(ColorUtils.setAlphaComponent(colore, 36))
+        setColor(ColorUtils.setAlphaComponent(colore, quanto))
     }
 
     /** Misura delle icone, carattere e nomi. */
@@ -333,6 +378,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         v.alfabeto.updateLayoutParams<FrameLayout.LayoutParams> { gravity = lato }
         v.elencoCerca.updateLayoutParams<FrameLayout.LayoutParams> { gravity = lato or Gravity.BOTTOM }
         listOf(contenuto, v.elencoApp).forEach { it.updatePadding(left = if (sinistra) fascia else 0, right = if (sinistra) 0 else fascia) }
+        fermaTesti()
         misure()
     }
 
@@ -364,6 +410,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         v.alfabeto.updateLayoutParams<MarginLayoutParams> { setMargins(s.left, 0, s.right, 0) }
         v.alfabeto.updatePadding(top = if (inPiedi) alto * 38 / 100 else s.top + dp(8), bottom = s.bottom + if (inPiedi) alto * 14 / 100 else dp(64))
         v.alfabeto.isVisible = impostazioni.alfabeto && !cercando && tastiera == 0
+        anteprima.misure(s.bottom, fasciaAlfabeto(), impostazioni.alfabetoASinistra, dp(10), dp(420))
     }
 
     // ---- in alto ----
@@ -428,9 +475,22 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         val i = impostazioni
         val musica = i.musica && !i.chiestaMusica && !ServizioNotifiche.concesso(this@MainActivity) &&
             getSystemService(AudioManager::class.java).isMusicActive
+        val sfondi = !i.chiestoSfondo && Sfondi.permesso(this@MainActivity)
         val calendario = i.eventi && !i.chiestoCalendario && !Eventi.concesso(this@MainActivity)
-        root.isVisible = i.preferitiScelti && (musica || calendario)
+        root.isVisible = i.preferitiScelti && !anteprima.aperta && (sfondi || musica || calendario)
         if (!root.isVisible) return@with
+        if (sfondi) {
+            suggeritaNome.setText(R.string.sfondi_domanda)
+            suggeritaFrase.setText(R.string.sfondi_domanda_testo)
+            suggeritaScarica.setText(R.string.guarda)
+            suggeritaChiudi.contentDescription = getString(R.string.no_grazie)
+            suggeritaScarica.setOnClickListener { apriSfondi() }
+            suggeritaChiudi.setOnClickListener {
+                i.chiestoSfondo = true
+                mostraDomanda()
+            }
+            return@with
+        }
         suggeritaNome.setText(if (musica) R.string.musica_domanda else R.string.eventi_domanda)
         suggeritaFrase.setText(if (musica) R.string.musica_domanda_testo else R.string.eventi_domanda_testo)
         suggeritaScarica.setText(R.string.consenti)
@@ -655,10 +715,52 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         }, aspetto)
     }
 
+    // ---- sfondi Ortix ----
+
+    private fun apriSfondi(quale: Int = -1) {
+        impostazioni.chiestoSfondo = true
+        chiudiElenco(subito = true)
+        v.scorri.scrollTo(0, 0)
+        anteprima.apri(aspetto, quale)
+        misure()
+        mostraDomanda()
+    }
+
+    /** I testi seguono lo sfondo mostrato, prima ancora che lo diventi davvero. */
+    private fun rivesti() {
+        applicaTinte()
+        disegnati = null
+        mostraPreferiti()
+        mostraDomanda()
+    }
+
+    /** L'unico punto da cui parte il cambio: una scelta dell'utente, dopo l'avviso. */
+    private fun chiediSfondo(s: SfondoOrtix) {
+        fun voce(nome: Int, dove: Int) = Carta.Voce(getString(nome)) { usaSfondo(s, dove) }
+        carta.apri(getString(R.string.usa_sfondo_dove, s.nome), listOf(
+            Carta.Voce(getString(R.string.sfondo_sostituito), testo = getString(R.string.sfondo_sostituito_testo)) {},
+            voce(R.string.sfondo_home, WallpaperManager.FLAG_SYSTEM),
+            voce(R.string.sfondo_blocco, WallpaperManager.FLAG_LOCK),
+            voce(R.string.sfondo_entrambi, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
+        ), aspetto)
+    }
+
+    private fun usaSfondo(s: SfondoOrtix, dove: Int) {
+        anteprima.mostraPannello(false)
+        kotlin.concurrent.thread(name = "sfondo") {
+            val fatto = Sfondi.applica(applicationContext, s, dove)
+            runOnUiThread {
+                toast(if (fatto) R.string.sfondo_fatto else R.string.sfondo_no)
+                if (fatto) anteprima.chiudi(dopo = 700) else anteprima.mostraPannello(true)
+            }
+        }
+    }
+
     private fun pagina(c: Class<*>) = startActivity(Intent(this, c))
 
     override fun comando(c: Riga.Comando) = when (c.nome) {
         R.string.scegli_preferiti -> pagina(PreferitiActivity::class.java)
+        R.string.sfondi_ortix -> apriSfondi()
         R.string.sfondo -> apri(Intent(Intent.ACTION_SET_WALLPAPER))
         R.string.app_ortix -> pagina(AppOrtixActivity::class.java)
         else -> pagina(SettingsActivity::class.java)
@@ -770,6 +872,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     private fun apriElenco(cerca: Boolean = false, subito: Boolean = false) {
         if (!elencoAperto) {
             elencoAperto = true
+            anteprima.mostraPannello(false)
             val casa = contenuto
             v.elenco.isVisible = true
             v.elenco.animate().cancel()
@@ -800,6 +903,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     private fun chiudiElenco(subito: Boolean = false) {
         if (!elencoAperto) return
         elencoAperto = false
+        anteprima.mostraPannello(true)
         val casa = contenuto
         hideKeyboard(v.elencoTesto)
         v.elencoTesto.clearFocus()
@@ -858,7 +962,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             giuInCima = !scorre.canScrollVertically(-1)
             val fascia = resources.getDimension(R.dimen.alfabeto_fascia)
             val sulBordo = if (v.alfabeto.aSinistra) e.x < fascia else e.x > v.root.width - fascia
-            valido = !carta.aperta && !(sulBordo && v.alfabeto.isVisible)
+            valido = !carta.aperta && !(anteprima.aperta && !elencoAperto) && !(sulBordo && v.alfabeto.isVisible)
             return false
         }
 
@@ -933,6 +1037,10 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     private companion object {
         const val APERTO = "elenco_aperto"
+        const val SFONDO = "sfondo_in_prova"
+
+        /** In dp: i tre comandi della musica e i margini intorno. */
+        const val COMANDI = 40 + 10 + 3 * 48
         const val DURATA = 130L
         const val RITORNO = 3000L
 
@@ -940,6 +1048,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         val VOCI = listOf(
             Riga.Comando(R.string.app_ortix, C.drawable.ic_star_outline_vector),
             Riga.Comando(R.string.scegli_preferiti, R.drawable.ic_voce_preferiti),
+            Riga.Comando(R.string.sfondi_ortix, R.drawable.ic_voce_foglia),
             Riga.Comando(R.string.sfondo, R.drawable.ic_voce_sfondo),
             Riga.Comando(R.string.impostazioni_launcher, R.drawable.ic_voce_regola),
         )

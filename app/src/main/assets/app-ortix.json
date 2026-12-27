@@ -1,5 +1,5 @@
 {
-  "come_si_usa": "L'unico elenco delle app Ortix. Per pubblicarne una basta riempire 'indirizzo' (https). Vuoto = «In arrivo», senza pulsante. 'apk' (indirizzo diretto del file) e 'mb' servono a «Scarica tutte»: vanno aggiornati a ogni nuova versione dell'app. 'nome' si può cambiare quando si vuole: conta il pacchetto. 'accanto' dice vicino a quale genere di app suggerirla: calendario, telefono, file, note, foto, musica, libri, soldi, oppure niente.",
+  "come_si_usa": "L'unico elenco delle app Ortix. Ci stanno solo app con «Ortix» nel nome: le altre non si mostrano, e un test lo controlla. Per pubblicarne una basta riempire 'indirizzo' (https). Vuoto = «In arrivo», senza pulsante. 'apk' (indirizzo diretto del file) e 'mb' servono a «Scarica tutte»: vanno aggiornati a ogni nuova versione dell'app. 'nome' si può cambiare quando si vuole, purché resti «Ortix»: per il resto conta il pacchetto. 'accanto' dice vicino a quale genere di app suggerirla: calendario, telefono, file, note, foto, musica, libri, soldi, oppure niente.",
   "app": [
     { "nome": "Ortix Scrobbler", "pacchetto": "dev.ortix.scrobbler", "accanto": "musica",
       "frase": "Il diario della musica che ascolti, senza account.",
@@ -50,24 +50,10 @@
       "frase_en": "Listens to a song and writes it out for guitar.",
       "indirizzo": "https://zapstore.dev/apps/dev.ortix.chitarra",
       "apk": "https://cdn.zapstore.dev/f38c02d029c3b9cc70d4b83fd3f548b895a3bf2e79524342d71be8403a50c50e.apk", "mb": 41 },
-    { "nome": "Nuova Cronologia", "pacchetto": "it.orologiopraga.app", "accanto": "",
-      "frase": "Orologio astronomico di Praga e calendario di Fomenko.",
-      "frase_en": "Prague astronomical clock and Fomenko calendar.",
-      "indirizzo": "https://zapstore.dev/apps/it.orologiopraga.app",
-      "apk": "https://cdn.zapstore.dev/dae8651179c1c93aa23df4eb7f95e077973672d0ce9da12bd1561952ef1cba11.apk", "mb": 11 },
-    { "nome": "Cronache del d20", "pacchetto": "com.craftanything.cronached20", "accanto": "",
-      "frase": "Gioco di ruolo tattico con un dado a venti facce.",
-      "frase_en": "Tactical role-playing game with a twenty-sided die.",
-      "indirizzo": "https://zapstore.dev/apps/com.craftanything.cronached20",
-      "apk": "https://cdn.zapstore.dev/ee204ff0447ec1a62713d71649ddb9030f094cf0811189fa22bfe670c0f7e665.apk", "mb": 198 },
     { "nome": "Salute Ortix", "pacchetto": "it.mappagerminale.app", "accanto": "",
       "frase": "Atlante del corpo con le ipotesi di Hamer, che non hanno validazione scientifica. Non serve per diagnosi o cure.",
       "frase_en": "Atlas of the body with Hamer's hypotheses, which have no scientific validation. Not for diagnosis or treatment.",
       "indirizzo": "https://zapstore.dev/apps/it.mappagerminale.app",
-      "apk": "https://cdn.zapstore.dev/b80b6e9a8946afcf498fd54296f92a857e2f9374578ccdef0ecd3430594339ee.apk", "mb": 1 },
-    { "nome": "Nsync", "pacchetto": "app.nsync", "accanto": "",
-      "frase": "Syncthing che trova i tuoi dispositivi attraverso Nostr.",
-      "frase_en": "Syncthing that finds your devices through Nostr.",
-      "indirizzo": "" }
+      "apk": "https://cdn.zapstore.dev/b80b6e9a8946afcf498fd54296f92a857e2f9374578ccdef0ecd3430594339ee.apk", "mb": 1 }
   ]
 }

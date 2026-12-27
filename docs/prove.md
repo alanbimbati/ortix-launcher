@@ -1,59 +1,76 @@
-# Prove di Ortix Launcher 0.3.0
+# Prove di Ortix Launcher 0.4.0
 
-26 dicembre 2026, emulatore Android 15 AOSP senza Google, 1080×2340, navigazione a gesti, 102 app finte oltre a quelle di Android. **Non provato su un telefono vero.**
+27 dicembre 2026, emulatore Android 15 AOSP senza Google, 1080×2340, 102 app finte oltre a quelle di Android. **Non provato su un telefono vero.**
 
-APK: `consegna/OrtixLauncher-0.3.0.apk` (non nel commit), versionCode 3, SHA-256
-`a46cf712016b820640797be16ed85be4098bb4d7fca7e7d1ffc60cf719681b90`.
+APK: `consegna/OrtixLauncher-0.4.0.apk` (non nel commit), versionCode 4, SHA-256
+`486f11dd34602447ecc1e9464990bea589686db86947e5398bd687cc704208af`.
 
 ## Automatiche
-38 su 38 (`strumenti/compila.sh`): notifiche, copia della disposizione, passaggio dalla griglia, cartelle, alfabeto, ricerca, icone, eventi, catalogo Ortix. `OrtixTest` fallisce se un pulsante «Scarica» o «Scarica tutte» porta a un indirizzo vuoto o scritto male.
+42 su 42 (`strumenti/compila.sh`). Nuovi: ogni app dell'elenco Ortix ha «Ortix» nel nome; ogni sfondo ha i suoi due file e nessun file avanza; la raccolta sta sotto 8 MB; la pianta ha l'altezza giusta in piedi e in orizzontale.
 
 ## Sull'APK finale
 
 | Prova | Esito |
 | --- | --- |
-| Prima installazione, scelta dei preferiti, richiesta del calendario | Bene |
-| Aggiornamento dalla 0.2.0 con un tema scelto dall'utente | Il tema resta |
-| Sfondo scuro, medio e quasi bianco | Testo chiaro o scuro secondo la foto; il velo cresce solo sugli sfondi medi |
-| Tema chiaro e scuro, orizzontale, senza nomi | Bene |
-| Musica con copertina, pausa dalla Home; evento «tra 26 min · +1» | Bene |
-| Doppio tocco | Apre App Ortix, 3 volte su 3 |
-| Dimensione delle icone dalle impostazioni, carattere da un file TTF | Bene |
-| Salva la disposizione, togli un preferito, ripristina | Il preferito torna |
-| Notifiche raccolte, con il numero nel menu | Bene |
-| Widget del calendario | Bene |
+| Aggiornamento dalla 0.3.0 | Preferiti conservati, nello stesso ordine; compare la proposta degli sfondi |
+| Anteprima, scorrendo tutti e 17 avanti e indietro | Bene, nessuna chiusura improvvisa |
+| Ramo Ortix in Home e blocco; Ramo Ortix, Primo germoglio e Pieno giorno nella Home | Bene, con l'avviso prima di sostituire |
+| Onda dell'alfabeto su Ramo Ortix, notifica di un'app | Si leggono |
+| Caratteri al doppio con musica, su uno sfondo scuro e uno chiaro | Si leggono: un velo copre tutta la Home |
+| Memoria (PSS) | Circa 92 MB subito dopo l'anteprima, 41 MB dopo la pulizia di Android |
 
-## Sulla versione subito prima
-Da questa l'APK finale cambia solo nella densità del velo sullo sfondo, e in piccole correzioni di aspetto.
+Alfabeto percorso in giù e in su, con Ramo Ortix: 3 fotogrammi lenti su 305 al primo giro, 0 su 306 al secondo; 99 su 100 entro 31 ms. L'emulatore usa la scheda grafica del computer: **su un telefono i numeri saranno diversi.**
+
+## Sulle versioni subito prima
+Rispetto a queste l'APK finale cambia nel velo con i caratteri grandi, nelle miniature e in un testo; con quelle della prima parte della giornata anche nei sette rami aggiunti e nei margini con l'alfabeto a sinistra.
 
 | Prova | Esito |
 | --- | --- |
-| Aggiornamento dalla 0.2.0 con cinque preferiti e una cartella | Restano tutti, nello stesso ordine; si vede subito il nuovo aspetto |
-| «Scarica tutte» | Gli 8 indirizzi arrivano al browser, nell'ordine. Browser finto: nessun file scaricato davvero |
-| Carta di un'app e di una cartella, menu, ricerca | Bene |
-| Ritorno da un'app dopo 1 e dopo 4 secondi | Elenco dov'era; Home |
-| Alfabeto a sinistra e nascosto, icone originali, sfondo più coperto, orologio a metà | Bene |
-| Caratteri al doppio, inglese | Bene |
+| Prima installazione, in inglese | Bene |
+| Gli altri quattro rami Ortix nella Home, onda su Filo su carta | Bene |
+| Alfabeto a sinistra con musica, tema scuro, orizzontale, pagina App Ortix | Bene |
+| Solo Home, solo blocco | L'altro sfondo resta com'era. Circa mezzo secondo per metterli tutti e due |
+| Anteprima confrontata con lo sfondo messo | Coincidono: differenza media sotto 0,5 su 255 |
+| Tablet 1600×2560, in piedi e in orizzontale | Bene |
+| Sfondo cambiato da un'altra app | Riconosciuto: tornano i margini e il velo normali |
+| Musica ed evento insieme | Bene |
 
-## Fluidità e memoria
-Emulatore con la scheda grafica del computer, 60 Hz. **Su un telefono i numeri saranno diversi.** Il dito scorre tutto l'alfabeto in giù e in su in 5 secondi.
+## Contrasto
+Calcolato da `strumenti/sfondi/misura.py` sull'immagine a 1080×2340, com'è e ingrandita come fa Android, contro la media di ciò che sta dietro ogni lettera. Vale il punto peggiore; l'ombra dei testi non è contata. L'obiettivo è 4,5.
 
-| | Fotogrammi | Lenti | 99 su 100 entro |
-| --- | --- | --- | --- |
-| Primo passaggio dopo l'installazione (versione subito prima) | 297 | 5 | 73 ms |
-| APK finale, primo giro | 303 | 2 | 31 ms |
-| APK finale, secondo giro | 303 | 1 | 17 ms |
+| Sfondo | Orologio | Nomi | Notifiche | Alfabeto | Onda |
+| --- | --- | --- | --- | --- | --- |
+| Ramo Ortix | 8,1 | 8,1 | 8,1 | 4,7 | 5,3 |
+| Primo germoglio | 5,3 | 5,4 | 5,4 | 4,6 | 5,5 |
+| Piste | 12,6 | 12,1 | 12,1 | 5,4 | 4,7 |
+| Filo di luce | 14,5 | 13,6 | 13,6 | 6,7 | 9,4 |
+| Intreccio | 15,2 | 6,2 | 6,3 | 5,8 | 5,6 |
+| Pieno giorno | 13,7 | 10,5 | 10,6 | 5,4 | 9,6 |
+| Filo su carta | 14,4 | 13,6 | 13,7 | 8,9 | 10,7 |
+| Passiflora | 8,0 | 7,7 | 7,7 | 4,7 | 8,3 |
+| Edera | 8,3 | 8,7 | 8,7 | 4,6 | 7,9 |
+| Glicine | 11,8 | 7,9 | 8,0 | 4,7 | 8,5 |
+| Monstera | 7,2 | 7,5 | 7,0 | 7,1 | 10,5 |
+| Felce | 6,9 | 5,4 | 5,4 | 4,7 | 9,6 |
+| Gelsomino | 11,2 | 7,2 | 7,3 | 4,6 | 7,5 |
+| Vite | 7,9 | 5,0 | 4,9 | 5,0 | 8,1 |
+| Circuito | 11,9 | 6,6 | 6,1 | 4,8 | 6,3 |
+| Campanule | 10,5 | 7,1 | 7,2 | 4,8 | 6,8 |
+| Fino al cielo | 10,3 | 4,5 | 4,6 | 4,7 | 5,3 |
 
-Memoria (PSS): circa 48 MB dopo aver scorso tutto l'alfabeto.
+La misura è una media: un puntino bianco del disegno può capitare accanto a una lettera chiara. Non vale per i caratteri oltre 1,3 volte, dove interviene il velo.
 
 ## Difetti trovati e corretti
-- Una carta che si stava chiudendo riceveva ancora i tocchi, e poteva aprire un'app per sbaglio.
-- Su sfondi di media luminosità il testo bianco si leggeva poco.
-- Le righe dell'elenco passavano sotto la barra di stato; nella griglia le lettere non erano in fila con le icone.
+- Le miniature a volte restavano vuote.
+- L'anteprima era un po' meno larga dello sfondo vero, perché Android lo ingrandisce del 10%.
+- Il pannello degli sfondi copriva la domanda «Dove vuoi usarlo?».
+- Con l'alfabeto a sinistra si tagliavano nomi e pulsante del brano successivo.
+- Con i caratteri al doppio i testi finivano sulle foglie chiare.
 
 ## Da guardare su un telefono vero
-- La vibrazione dell'alfabeto e il gesto Indietro sullo stesso bordo.
-- TalkBack acceso: nomi e descrizioni sono stati letti con uiautomator, i suoi gesti no.
-- «Scarica tutte» con Chrome, Firefox e Brave: alcuni chiedono il permesso per più file.
-- Scorciatoie delle app nella carta, lettori di musica, calendari, app di messaggi e pacchetti di icone veri.
-- Trascinamento dei preferiti, blocco dello schermo con un gesto, collegamenti aggiunti da altre app.
+- Sfondi: ritaglio, ingrandimento e schermata di blocco cambiano da un produttore all'altro.
+- TalkBack acceso: nomi e descrizioni («Ramo Ortix, sfondo 1 di 17») sono stati letti con uiautomator, i suoi gesti no.
+- Vibrazione dell'alfabeto e gesto Indietro sullo stesso bordo.
+- «Scarica tutte», scorciatoie, lettori di musica, calendari e app di messaggi veri.
+
+Le altre funzioni sono state provate sulla 0.3.0 (vedi la storia di questo file) e non sono cambiate.

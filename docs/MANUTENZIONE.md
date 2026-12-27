@@ -3,7 +3,7 @@
 ## Compilare e provare
     strumenti/compila.sh        # prove automatiche e APK firmato in app/build/outputs/apk/release/
 
-Aspetta da solo il turno del blocco condiviso, 8 GB liberi e la batteria. JDK 21 (`~/Android/jdk-21`), Android SDK 36 (`~/Android/Sdk`), Gradle 9.3.1 dal wrapper; l'APK parte da Android 8 (SDK 26).
+Aspetta da solo il turno del blocco condiviso, 10 GiB liberi e la batteria. JDK 21 (`~/Android/jdk-21`), Android SDK 36 (`~/Android/Sdk`), Gradle 9.3.1 dal wrapper; l'APK parte da Android 8 (SDK 26).
 
 **Firma**: la chiave e la sua password stanno in `~/.config/ortix-launcher/`, mai nel repository. Senza quella chiave nessuno può più aggiornare l'app: va tenuta in una copia sicura.
 
@@ -21,7 +21,22 @@ Codice nostro in `it.ortix.launcher`. Nel codice di Fossify abbiamo riscritto `M
 
 App Ortix, nomi, indirizzi e APK stanno in `app/src/main/assets/app-ortix.json`.
 
+## Sfondi
+I rami Ortix sono disegni vettoriali, le altre piante modelli in tre dimensioni resi con Blender; tutto scritto in Python, nessuna immagine di altri. Servono circa 1,2 GB, fuori dal repository:
+
+    python3.13 -m venv ~/.cache/ortix-launcher/blender/v
+    ~/.cache/ortix-launcher/blender/v/bin/pip install bpy==5.3.1 pillow==13.0.0 cairosvg==2.9.1
+    strumenti/sfondi/rendi_tutte.sh cartella [nomi]                         # rese a 1440x3200, circa 3 minuti l'una con 4 thread
+    python strumenti/sfondi/rami.py cartella [nomi]                        # i rami Ortix, disegnati: pochi secondi
+    python strumenti/sfondi/componi.py cartella uscita [nomi] --app         # i due file per l'app e l'immagine finita
+    python strumenti/sfondi/misura.py uscita app/src/main/assets/sfondi/sfondi.json --scrivi   # contrasti e velo dell'alfabeto
+
+- `rami.py` ha i rami Ortix: a sinistra di 855 pixel su 1440 non deve arrivare niente, lì stanno i testi. `piante.py` ha una scena per pianta, `fondi.py` colori e luci del fondo, `base.py` ciò che è comune. Per una prova veloce: `genera.py pianta cartella 900 12 2`.
+- Nell'app va la pianta (`.webp`, con la trasparenza) e una mappa del fondo di 160x160 (`.png`), che il telefono allarga alla misura dello schermo. L'immagine finita non va negli asset: `SfondiTest` fallisce se avanzano file o se la raccolta supera 8 MB.
+- Per aggiungerne uno: la scena, il fondo, una voce in `sfondi.json`, poi i comandi qui sopra. Sotto 4,5 di contrasto si sposta la pianta o si abbassa la luce del fondo, non si scurisce tutto.
+
 ## Punti fragili
+- **Sfondo in uso**: l'app riconosce il suo dal numero che Android dà a ogni sfondo. Se un produttore cambia quel numero da sé, i testi tornano a regolarsi come su una foto qualunque.
 - **Archivio `apps.db`, schema 5**: se cambia serve una migrazione, altrimenti si perdono preferiti e cartelle. L'ordine dei preferiti sta nella colonna `top`.
 - **Copia della disposizione**: il file ha un numero di versione; quelli vecchi si devono sempre leggere (`CopiaTest`).
 - **Indirizzi degli APK** nel catalogo: contengono la versione. A ogni uscita di un'app Ortix vanno aggiornati, o «Scarica tutte» prende quella vecchia.

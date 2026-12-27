@@ -37,6 +37,14 @@ class Impostazioni(context: Context) {
     var chiestaMusica by Acceso("chiesta_musica", false)
     var suggerimenti by Acceso("suggerimenti_ortix", true)
 
+    /** La raccolta di sfondi si propone una volta sola. */
+    var chiestoSfondo by Acceso("chiesto_sfondo", false)
+
+    /** «id:numero»: il numero è quello che Android dà a ogni sfondo, e cambia se lo cambia qualcun altro. */
+    var sfondoOrtix: String
+        get() = prefs.getString("sfondo_ortix", "").orEmpty()
+        set(v) = prefs.edit().putString("sfondo_ortix", v).apply()
+
     /** In dp. */
     var altezzaWidget: Int
         get() = prefs.getString("altezza_widget", null)?.toIntOrNull() ?: 0
@@ -121,7 +129,7 @@ class Impostazioni(context: Context) {
         const val ICONA = 40
         val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
         private const val CHIUSO = "ortix_chiuso_"
-        private val NON_COPIATE = setOf("chiesto_calendario", "chiesta_musica", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
+        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
     }
 }
 

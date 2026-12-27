@@ -53,6 +53,8 @@ Fonti, consultate il 26 dicembre 2026. *Play Store*, https://play.google.com/sto
 10. **Riservatezza**: nessun permesso di rete. Notifiche della Home ed eventi restano solo in memoria; le notifiche raccolte in un file escluso dalle copie di Android, 7 giorni e 300 voci al massimo.
 11. **Accessibilità**: TalkBack, caratteri grandi, mano sinistra, testo leggibile su qualunque sfondo.
 12. **Aggiornamento dalla 0.2.0**: si vede il nuovo aspetto e restano preferiti, cartelle e scelte.
+13. **Sfondi Ortix** (0.4.0): almeno otto sfondi originali, prima i rami Ortix e poi le altre rampicanti, sulla destra e con vuoto a sinistra. Orologio, nomi, notifiche e alfabeto hanno un contrasto di almeno 4,5 a 1 su ognuno. Lo sfondo del telefono cambia solo dopo un tocco dell'utente e un avviso.
+14. **Solo app con «Ortix» nel nome** nella pagina, nei suggerimenti e in «Scarica tutte».
 
 ## Adattare la base o sostituire la Home
 **Sostituita.** In Fossify la Home è una griglia disegnata a mano (`HomeScreenGrid`, 2.500 righe) legata a pagine, dock, trascinamento e pannelli che salgono dal basso. Per farne un elenco bisognava disattivare quasi tutto e portarsi dietro i suoi difetti. La nuova Home usa viste normali di Android: più corta, letta da TalkBack senza aggiunte.
@@ -71,11 +73,17 @@ Fonti, consultate il 26 dicembre 2026. *Play Store*, https://play.google.com/sto
 - **Senza rete**, deciso da Alan: «Scarica tutte» passa dal browser, e ogni installazione la conferma Android.
 - **Scorciatoia Ortix**, decisa da Alan: è un gesto, non un'icona in più nella Home.
 - **Colori comuni Ortix** al posto di quelli presi dallo sfondo; chi aveva scelto un tema suo lo tiene. Sulla Home il testo resta bianco o quasi nero secondo la foto, e il verde sta nel cerchio dell'alfabeto e nei puntini.
+- **Solo nomi con «Ortix»** (0.4.0), deciso da Alan. La regola è nel codice, non solo nell'elenco: vale anche se qualcuno rimette una voce, e per il nome con cui un'app è installata.
+- **Sfondi modellati, non disegnati a mano**: foglie, fiori e fusti sono geometria con luce vera, resi con Blender dal codice in `strumenti/sfondi`. I primi tentativi in piano sembravano grafica generica.
+- **Pianta e fondo separati**: il fondo si calcola sul telefono alla misura dello schermo, con una grana sottile. Niente bande nelle sfumature, niente ritagli su tablet e schermi larghi, pochi megabyte. Dopo averlo messo è un'immagine ferma: non disegna e non consuma niente.
+- **Rami Ortix**: ad Alan le piante in 3D non sembravano Ortix. Restano, ma dopo sette sfondi disegnati con la foglia, i puntini e i verdi dei loghi (`strumenti/sfondi/rami.py`).
+- **Leggibilità dalla composizione**: dove il contrasto non bastava si è spostata la pianta o abbassata la luce. L'unico velo sta dietro l'alfabeto, il più leggero che arriva a 4,5. Con uno sfondo Ortix i testi si fermano al 58% della larghezza.
+- **Nessuna copia dello sfondo attuale**: Android fa leggere lo sfondo in uso solo con permessi in più. L'app avvisa che verrà sostituito.
 - **Ortix Casa non esiste più**, tolta dal catalogo su richiesta di Alan. I nomi delle altre si cambiano nel catalogo senza toccare il codice: conta il pacchetto.
 - **L'alfabeto è un comando solo per TalkBack**, che si regola come un volume, non 26 pulsanti.
 - **Catalogo Ortix** in `app/src/main/assets/app-ortix.json`: nome, pacchetto, frase, indirizzo, APK e dimensione. Per pubblicare un'app basta riempire `indirizzo`.
 - **Il suggerimento accanto a un'app compare solo se si può scaricare**: «Prova» detto di un'app che non c'è ancora sarebbe una presa in giro. Le altre stanno in fondo, con «In arrivo».
-- **Fuori dal catalogo**: VelociTrack, perché la versione completa si paga; Mappa Germinale, sostituita da Salute Ortix con lo stesso pacchetto.
+- **Fuori dal catalogo**: Nuova Cronologia, Cronache del d20 e Nsync, finché non avranno Ortix nel nome; VelociTrack, perché la versione completa si paga; Mappa Germinale, sostituita da Salute Ortix con lo stesso pacchetto.
 - **Niagara è un riferimento d'uso**: non ne sono stati presi codice, testi, icone o marchio.
 - **Base**: Fossify Launcher 1.10.0 e Commons 6.1.5, GPL-3.0. Il codice loro sta in `org.fossify`, il nostro in `it.ortix.launcher`. `applicationId` e chiave non cambiano.
 

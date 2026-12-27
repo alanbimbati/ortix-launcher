@@ -76,6 +76,7 @@ fun View.toccoEMenu(tocco: () -> Unit, menu: () -> Unit, lato: () -> Unit = menu
 fun OrtixAppBinding.colora(t: Tinte) {
     appNome.colora(t)
     appAvviso.colora(t)
+    appAvviso.alpha = if (t.ortix) 1f else 0.85f
 }
 
 fun OrtixSuggeritaBinding.mostra(t: Tinte, titolo: String, app: AppOrtix, passo: Passo, su: ElencoAdapter.Su, breve: Boolean, a: Aspetto) {

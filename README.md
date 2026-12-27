@@ -2,7 +2,8 @@
 
 Schermata iniziale per Android quasi vuota: l'ora, pochi preferiti e, sul bordo, l'alfabeto per arrivare a tutte le altre app con un
 pollice. Le notifiche si leggono accanto alle app; quelle che distraggono restano raccolte in un riassunto. Musica e prossimo evento
-compaiono da soli quando servono. Non ha il permesso di usare la rete.
+compaiono da soli quando servono. Diciassette sfondi di rami Ortix e piante rampicanti,
+disegnati per lasciare liberi i testi. Non ha il permesso di usare la rete.
 
 - [Intento, criteri e decisioni](docs/progetto.md)
 - [Prove e limiti](docs/prove.md)
@@ -17,7 +18,11 @@ corrispondente. Per i difetti di Ortix Launcher non rivolgersi a loro. Le modifi
 
 ## Le app Ortix
 L'elenco sta in un solo file, [app-ortix.json](app/src/main/assets/app-ortix.json). Per pubblicarne una basta riempire `indirizzo`, `apk` e `mb`:
-finché è vuoto l'app compare come «In arrivo», senza pulsante. Un test controlla che nessun pulsante porti a un indirizzo vuoto.
+finché è vuoto l'app compare come «In arrivo», senza pulsante. Un test controlla che nessun pulsante porti a un indirizzo vuoto
+e che ogni nome contenga «Ortix».
+
+## Gli sfondi
+Opere originali fatte con il codice: i rami Ortix disegnati con la foglia dei loghi, le altre piante modellate e rese in 3D. Tutto in [strumenti/sfondi](strumenti/sfondi). Come rifarli: [manutenzione](docs/MANUTENZIONE.md#sfondi).
 
 ## Compilare
     strumenti/compila.sh                 # prove e APK di rilascio (firmato se c'è ~/.config/ortix-launcher/firma.env)

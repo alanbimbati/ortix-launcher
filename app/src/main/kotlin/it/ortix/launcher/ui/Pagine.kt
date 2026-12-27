@@ -74,7 +74,8 @@ class AppOrtixActivity : PaginaActivity() {
             }
         )
         inizio += Riga("", getString(R.string.app_ortix_spiega))
-        val catalogo = CatalogoOrtix.tutte(this)
+        val presenti = AppInstallate.presenti?.app ?: AppInstallate.leggi(this)
+        val catalogo = CatalogoOrtix.conInstallate(CatalogoOrtix.tutte(this), presenti.filter { it.pacchetto != packageName }.map { it.pacchetto to it.nome })
         val mancano = CatalogoOrtix.daScaricare(catalogo) { isPackageInstalled(it) }
         if (mancano.isNotEmpty()) inizio += Riga(
             getString(R.string.scarica_tutte), resources.getQuantityString(R.plurals.scarica_tutte_testo, mancano.size, mancano.size, mancano.sumOf { it.mb }),
