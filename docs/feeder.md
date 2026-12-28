@@ -6,9 +6,13 @@
 - **Pannello:** entra da destra sopra la Home; si chiude con Indietro, «Chiudi» o scorrendo a destra.
   «Gruppi» sceglie quali mostrare (nessuno = tutti; un gruppo comprende i sottogruppi). Ogni scheda apre il
   Feeder dentro Ortix Libreria (`dev.ortix.libreria.action.FEEDER`).
-- **Sorgente:** solo **dati inventati**, e il pannello lo dice. Non legge le notifiche di Android e non chiede
-  permessi nuovi.
-- **Collegamento vero:** da fare dopo l'approvazione del contratto proposto in `docs/feeder.md` di Ortix Libreria
-  (`ContentProvider` in sola lettura, chiamante controllato per pacchetto e certificato). Con dati inventati non si
-  passano articolo né gruppo a Libreria.
-- **Non è una release:** finché la sorgente è di prova, non va distribuito.
+- **Sorgente:** l'elenco in sola lettura di Ortix Libreria (`content://dev.ortix.libreria.feeder/v1`), solo
+  identificativo, titolo, stato e gruppo di ciò che la persona ha scelto in Libreria (Feeder → Ortix → «Mostra
+  nel Launcher»). Il Launcher legge soltanto se il fornitore appartiene a `dev.ortix.libreria` firmata con il suo
+  certificato; Libreria risponde soltanto al Launcher firmato con il suo. Niente rete, niente notifiche di
+  Android, nessun permesso nuovo.
+- **Stati:** Libreria assente, vecchia o non autentica; elenco spento; elenco pronto (i titoli sono quelli
+  dell'ultima apertura del Feeder in Libreria, e il pannello lo scrive).
+- **Build di prova:** un Launcher di prova accetta anche `dev.ortix.libreria.debug` firmata come lui.
+- **Da verificare su un dispositivo** con le due app firmate: lettura, rifiuto di un'altra app, apertura
+  sull'articolo. Finché non è fatto, non va distribuito.

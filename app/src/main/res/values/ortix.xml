@@ -215,7 +215,9 @@
     <string name="feeder_titolo">Feeder</string>
     <string name="feeder_gruppi">Groups</string>
     <string name="feeder_chiudi">Close</string>
-    <string name="feeder_di_prova">Sample data: not yet connected to Ortix Libreria.</string>
+    <string name="feeder_spento">In Ortix Libreria, open Feeder, section Ortix, and turn on “Show in Launcher”.</string>
+    <string name="feeder_ultima_apertura">Titles from the last time the Feeder was open in Libreria.</string>
+    <string name="feeder_senza_gruppo">No group</string>
     <string name="feeder_vuoto">Nothing to read in the chosen groups.</string>
     <string name="feeder_apri">Open the Feeder in Ortix Libreria</string>
     <string name="feeder_scegli_gruppi">Choose groups</string>

@@ -29,7 +29,9 @@ import org.fossify.home.R
 
 /** Il pannello del Feeder sopra la Home: entra da destra, si chiude scorrendo al contrario o con Indietro. */
 class FeederActivity : AppCompatActivity() {
-    private val sorgente: Sorgente = Sintetica
+    private val libreria by lazy { Libreria(applicationContext) }
+    /** Null finché la prima lettura non è tornata. */
+    private var lettura: Lettura? = null
     private lateinit var tinte: Tinte
     private lateinit var colonna: LinearLayout
     private lateinit var chiusura: GestureDetector
@@ -65,6 +67,20 @@ class FeederActivity : AppCompatActivity() {
             }
         })
         mostra()
+    }
+
+    /** Si rilegge a ogni ritorno: in Libreria la scelta può essere cambiata. */
+    override fun onResume() {
+        super.onResume()
+        Thread {
+            val nuova = libreria.leggi()
+            runOnUiThread {
+                if (!isDestroyed) {
+                    lettura = nuova
+                    mostra()
+                }
+            }
+        }.start()
     }
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
@@ -112,60 +128,76 @@ class FeederActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }
     }
 
+    private fun nota(cosa: Int) = testo(getString(cosa), 13f).apply { alpha = 0.8f }
+
     private fun mostra() {
         colonna.removeAllViews()
+        val ora = lettura
         colonna.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(testo(getString(R.string.feeder_titolo), 26f, true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(pulsante(R.string.feeder_gruppi, ::scegliGruppi))
+            if (ora?.stato == Lettura.Stato.PRONTA) addView(pulsante(R.string.feeder_gruppi) { scegliGruppi(ora.gruppi) })
             addView(pulsante(R.string.feeder_chiudi, ::chiudi))
         })
-        if (sorgente.diProva) colonna.addView(testo(getString(R.string.feeder_di_prova), 13f).apply { alpha = 0.8f })
-        val articoli = Pannello.filtra(sorgente.daLeggere(), impostazioni.gruppiFeeder)
-        if (articoli.isEmpty()) colonna.addView(testo(getString(R.string.feeder_vuoto), 16f).apply { setPadding(0, dp(24), 0, dp(12)) })
-        articoli.forEach { a ->
-            val dove = (listOf(a.feed) + a.gruppo.joinToString(" / ")).filter { it.isNotEmpty() }.joinToString(" · ")
-            colonna.addView(scheda({ apriLibreria(a) }, testo(a.titolo, 17f, true), testo(dove, 13f).apply { alpha = 0.8f }))
+        when (ora?.stato) {
+            null -> {}
+            Lettura.Stato.MANCA -> colonna.addView(nota(R.string.feeder_manca_libreria))
+            Lettura.Stato.SPENTA -> colonna.addView(nota(R.string.feeder_spento))
+            Lettura.Stato.PRONTA -> {
+                colonna.addView(nota(R.string.feeder_ultima_apertura))
+                val articoli = Pannello.filtra(ora.articoli, impostazioni.gruppiFeeder)
+                if (articoli.isEmpty()) {
+                    colonna.addView(testo(getString(R.string.feeder_vuoto), 16f).apply { setPadding(0, dp(24), 0, dp(12)) })
+                }
+                articoli.forEach { a ->
+                    val titolo = testo((if (a.salvato) "★ " else "") + a.titolo, 17f, !a.letto)
+                    val dove = testo(nomeGruppo(a.gruppo), 13f).apply { alpha = 0.8f }
+                    colonna.addView(scheda({ apriLibreria(a) }, titolo, dove))
+                }
+            }
         }
         colonna.addView(scheda({ apriLibreria(null) }, testo(getString(R.string.feeder_apri), 16f, true)))
     }
 
-    private fun scegliGruppi() {
+    private fun nomeGruppo(gruppo: List<String>) =
+        if (gruppo.isEmpty()) getString(R.string.feeder_senza_gruppo) else gruppo.joinToString(" / ")
+
+    private fun scegliGruppi(gruppi: List<List<String>>) {
         val scelti = impostazioni.gruppiFeeder.toMutableSet()
         val elenco = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), 0)
         }
-        sorgente.gruppi().forEach { gruppo ->
+        gruppi.forEach { gruppo ->
             val chiave = Pannello.chiave(gruppo)
             elenco.addView(CheckBox(this).apply {
-                text = gruppo.last()
+                text = nomeGruppo(gruppo)
                 minHeight = dp(48)
                 isChecked = chiave in scelti
                 setOnCheckedChangeListener { _, si -> if (si) scelti.add(chiave) else scelti.remove(chiave) }
-                layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { marginStart = dp(24 * (gruppo.size - 1)) }
+                layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
             })
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.feeder_scegli_gruppi)
             .setView(ScrollView(this).apply { addView(elenco) })
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                impostazioni.gruppiFeeder = scelti
+                // un gruppo non più mostrato da Libreria non deve restare scelto e nascondere tutto
+                impostazioni.gruppiFeeder = scelti intersect gruppi.map(Pannello::chiave).toSet()
                 mostra()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    /**
-     * Apre il Feeder dentro Ortix Libreria. Con dati di prova non si passano articolo né gruppo:
-     * gli identificativi inventati indicherebbero cose vere a caso.
-     */
+    /** Apre il Feeder dentro la Libreria autentica, sull'articolo toccato. */
     private fun apriLibreria(articolo: Articolo?) {
-        val vai = Intent(AZIONE_FEEDER).setPackage(LIBRERIA)
+        val pacchetto = libreria.pacchetto()
+        val vai = Intent(AZIONE_FEEDER).setPackage(pacchetto)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        if (articolo != null && !sorgente.diProva) vai.putExtra("item", articolo.id)
+        if (articolo != null) vai.putExtra("item", articolo.id)
         try {
+            if (pacchetto == null) throw ActivityNotFoundException()
             startActivity(vai)
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.feeder_manca_libreria, Toast.LENGTH_LONG).show()
@@ -173,7 +205,6 @@ class FeederActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val LIBRERIA = "dev.ortix.libreria"
         const val AZIONE_FEEDER = "dev.ortix.libreria.action.FEEDER"
     }
 }

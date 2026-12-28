@@ -1,16 +1,22 @@
 package it.ortix.launcher
 
+import it.ortix.launcher.feeder.Articolo
 import it.ortix.launcher.feeder.Pannello
-import it.ortix.launcher.feeder.Sintetica
 import it.ortix.launcher.gesti.Azione
 import it.ortix.launcher.gesti.Gesto
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FeederTest {
-    private val tutti = Sintetica.daLeggere()
+    // dati inventati
+    private fun articolo(id: Long, vararg gruppo: String) = Articolo(id, gruppo.toList(), "Titolo finto $id", 10 - id)
+    private val tutti = listOf(
+        articolo(1, "Notizie"), articolo(2, "Notizie", "Locali"), articolo(3, "Tecnica"),
+        articolo(4, "Orto"), articolo(5), articolo(6, "Tecnica")
+    )
     private fun ids(vararg gruppi: List<String>) = Pannello.filtra(tutti, gruppi.map(Pannello::chiave).toSet()).map { it.id }
 
     @Test
@@ -36,5 +42,9 @@ class FeederTest {
     fun ilGestoNuovoApreIlFeeder() = assertEquals(Azione.FEEDER, Gesto.SINISTRA.predefinita)
 
     @Test
-    fun laSorgenteDiProvaSiDichiara() = assertTrue(Sintetica.diProva)
+    fun iFeedSenzaGruppoSiScelgonoComeGliAltri() {
+        assertEquals(listOf(5L), ids(emptyList()))
+        // la chiave non è vuota, altrimenti la scelta non si salverebbe
+        assertNotEquals("", Pannello.chiave(emptyList()))
+    }
 }
