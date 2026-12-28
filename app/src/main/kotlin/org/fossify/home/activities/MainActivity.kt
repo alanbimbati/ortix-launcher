@@ -47,6 +47,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import it.ortix.launcher.Impostazioni
+import it.ortix.launcher.feeder.FeederActivity
+import it.ortix.launcher.feeder.Pannello
 import it.ortix.launcher.app.AppOrtix
 import it.ortix.launcher.app.Passo
 import it.ortix.launcher.app.Suggerimenti
@@ -967,7 +969,14 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         }
 
         override fun onFling(da: MotionEvent?, a: MotionEvent, vx: Float, vy: Float): Boolean {
-            if (!valido || da == null || abs(vy) < 2 * abs(vx) || abs(a.y - da.y) < 48 * resources.displayMetrics.density) return false
+            if (!valido || da == null) return false
+            val densita = resources.displayMetrics.density
+            // A sinistra solo dal vuoto della Home: sulle righe, sul widget e sulla musica il lato è già loro.
+            if (!elencoAperto && Pannello.versoSinistra(a.x - da.x, a.y - da.y, vx, 72 * densita)) {
+                if (!occupato(da)) esegui(Gesto.SINISTRA)
+                return false
+            }
+            if (abs(vy) < 2 * abs(vx) || abs(a.y - da.y) < 48 * densita) return false
             when {
                 elencoAperto -> if (vy > 0 && giuInCima) chiudiElenco()
                 vy < 0 && suAlFondo -> esegui(Gesto.SU)
@@ -975,6 +984,13 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             }
             return false
         }
+    }
+
+    /** Vero se il dito è partito da qualcosa che usa lo scorrimento di lato. */
+    private fun occupato(e: MotionEvent): Boolean {
+        val suoi = (0 until v.preferiti.childCount).map { v.preferiti.getChildAt(it) } + v.testata.widget + v.testata.musica
+        val area = android.graphics.Rect()
+        return suoi.any { it.isShown && it.getGlobalVisibleRect(area) && area.contains(e.rawX.toInt(), e.rawY.toInt()) }
     }
 
     private fun esegui(gesto: Gesto) {
@@ -988,6 +1004,11 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             Azione.BLOCCA -> blocca()
             Azione.IMPOSTAZIONI -> startActivity(Intent(this, SettingsActivity::class.java))
             Azione.ORTIX -> startActivity(Intent(this, AppOrtixActivity::class.java))
+            Azione.FEEDER -> {
+                startActivity(Intent(this, FeederActivity::class.java))
+                @Suppress("DEPRECATION")
+                overridePendingTransition(R.anim.ortix_entra_da_destra, 0)
+            }
             Azione.APP -> impostazioni.appDelGesto(gesto).takeIf { it.isNotEmpty() }?.let { apriApp(it, "") }
         }
     }

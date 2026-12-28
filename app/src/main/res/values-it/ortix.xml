@@ -214,4 +214,14 @@
         <item quantity="many">%d notifiche</item>
         <item quantity="other">%d notifiche</item>
     </plurals>
+    <string name="gesto_sinistra">Scorri a sinistra</string>
+    <string name="azione_feeder">Pannello del Feeder</string>
+    <string name="feeder_titolo">Feeder</string>
+    <string name="feeder_gruppi">Gruppi</string>
+    <string name="feeder_chiudi">Chiudi</string>
+    <string name="feeder_di_prova">Dati di prova: non ancora collegato a Ortix Libreria.</string>
+    <string name="feeder_vuoto">Niente da leggere nei gruppi scelti.</string>
+    <string name="feeder_apri">Apri il Feeder in Ortix Libreria</string>
+    <string name="feeder_scegli_gruppi">Scegli i gruppi</string>
+    <string name="feeder_manca_libreria">Serve Ortix Libreria aggiornata.</string>
 </resources>

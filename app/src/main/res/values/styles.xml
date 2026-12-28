@@ -2,6 +2,13 @@
 
     <style name="AppTheme" parent="AppTheme.Base" />
 
+    <!-- Il pannello del Feeder: la Home resta sotto. -->
+    <style name="FeederTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <style name="LauncherTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowShowWallpaper">true</item>

@@ -96,6 +96,12 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name="it.ortix.launcher.feeder.FeederActivity"
+            android:exported="false"
+            android:label="@string/feeder_titolo"
+            android:theme="@style/FeederTheme" />
+
+        <activity
             android:name="it.ortix.launcher.home.PreferitiActivity"
             android:exported="false"
             android:label="@string/scegli_preferiti" />

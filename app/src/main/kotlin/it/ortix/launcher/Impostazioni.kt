@@ -75,6 +75,11 @@ class Impostazioni(context: Context) {
         get() = prefs.getString("anticipo_eventi", null)?.toIntOrNull() ?: 120
         set(v) = prefs.edit().putString("anticipo_eventi", v.toString()).apply()
 
+    /** I gruppi del Feeder mostrati nel pannello; nessuno vuol dire tutti. */
+    var gruppiFeeder: Set<String>
+        get() = prefs.getString("gruppi_feeder", "").orEmpty().split('\u001e').filter { it.isNotEmpty() }.toSet()
+        set(v) = prefs.edit().putString("gruppi_feeder", v.joinToString("\u001e")).apply()
+
     /** Le app Ortix che l'utente non vuole più vedersi suggerire. */
     val suggerimentiChiusi: Set<String>
         get() = prefs.all.filter { it.key.startsWith(CHIUSO) && it.value == true }.keys.map { it.removePrefix(CHIUSO) }.toSet()

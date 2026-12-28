@@ -210,4 +210,14 @@
         <item quantity="one">%d notification</item>
         <item quantity="other">%d notifications</item>
     </plurals>
+    <string name="gesto_sinistra">Swipe left</string>
+    <string name="azione_feeder">Feeder panel</string>
+    <string name="feeder_titolo">Feeder</string>
+    <string name="feeder_gruppi">Groups</string>
+    <string name="feeder_chiudi">Close</string>
+    <string name="feeder_di_prova">Sample data: not yet connected to Ortix Libreria.</string>
+    <string name="feeder_vuoto">Nothing to read in the chosen groups.</string>
+    <string name="feeder_apri">Open the Feeder in Ortix Libreria</string>
+    <string name="feeder_scegli_gruppi">Choose groups</string>
+    <string name="feeder_manca_libreria">An up-to-date Ortix Libreria is needed.</string>
 </resources>
