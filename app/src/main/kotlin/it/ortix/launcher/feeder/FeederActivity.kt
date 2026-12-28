@@ -20,6 +20,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import it.ortix.launcher.home.Tinte
@@ -41,10 +42,15 @@ class FeederActivity : AppCompatActivity() {
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         val scorri = ScrollView(this).apply {
-            setBackgroundColor(ColorUtils.setAlphaComponent(tinte.sfondo, 225))
+            setBackgroundColor(ColorUtils.setAlphaComponent(tinte.sfondo, 250))
             addView(colonna, MATCH_PARENT, WRAP_CONTENT)
         }
         setContentView(scorri)
+        // le icone delle barre di sistema seguono il colore del pannello
+        WindowCompat.getInsetsController(window, scorri).run {
+            isAppearanceLightStatusBars = ColorUtils.calculateLuminance(tinte.sfondo) > 0.5
+            isAppearanceLightNavigationBars = isAppearanceLightStatusBars
+        }
         ViewCompat.setOnApplyWindowInsetsListener(scorri) { v, tutti ->
             val b = tutti.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             v.updatePadding(b.left, b.top, b.right, b.bottom)

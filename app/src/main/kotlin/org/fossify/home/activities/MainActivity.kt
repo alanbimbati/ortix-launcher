@@ -957,8 +957,11 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         private var suAlFondo = false
         private var giuInCima = false
         private var valido = false
+        private var daOccupato = false
 
         override fun onDown(e: MotionEvent): Boolean {
+            // si guarda adesso: scorrendo, la riga si sposta da sotto il punto di partenza
+            daOccupato = occupato(e)
             val scorre: View = if (elencoAperto) v.elencoApp else v.scorri
             suAlFondo = !scorre.canScrollVertically(1)
             giuInCima = !scorre.canScrollVertically(-1)
@@ -973,7 +976,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             val densita = resources.displayMetrics.density
             // A sinistra solo dal vuoto della Home: sulle righe, sul widget e sulla musica il lato è già loro.
             if (!elencoAperto && Pannello.versoSinistra(a.x - da.x, a.y - da.y, vx, 72 * densita)) {
-                if (!occupato(da)) esegui(Gesto.SINISTRA)
+                if (!daOccupato) esegui(Gesto.SINISTRA)
                 return false
             }
             if (abs(vy) < 2 * abs(vx) || abs(a.y - da.y) < 48 * densita) return false
