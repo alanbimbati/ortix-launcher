@@ -14,5 +14,6 @@
 - **Stati:** Libreria assente, vecchia o non autentica; elenco spento; elenco pronto (i titoli sono quelli
   dell'ultima apertura del Feeder in Libreria, e il pannello lo scrive).
 - **Build di prova:** un Launcher di prova accetta anche `dev.ortix.libreria.debug` firmata come lui.
-- **Da verificare su un dispositivo** con le due app firmate: lettura, rifiuto di un'altra app, apertura
-  sull'articolo. Finché non è fatto, non va distribuito.
+- **Provato su emulatore** (Android 15, APK release firmati, dati inventati): gesto, pannello, lettura
+  dalla Libreria firmata, finta Libreria ignorata, apertura sull'articolo, preferiti conservati
+  nell'aggiornamento da 0.4.0. Non ancora su un telefono.
