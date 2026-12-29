@@ -223,12 +223,11 @@
     <string name="feeder_scegli_gruppi">Choose groups</string>
     <string name="feeder_manca_libreria">An up-to-date Ortix Libreria is needed.</string>
     <string name="accendi">Turn on</string>
-    <string name="ricollega">Reconnect</string>
     <string name="filtro_domanda">Collect distracting notifications?</string>
     <string name="filtro_domanda_testo">They leave the shade and you read them when you want. Calls, messages and alarms always go through.</string>
     <string name="filtro_fermo">The notification filter is stopped</string>
     <string name="filtro_fermo_accesso">Notification access is missing: until you give it you see them all.</string>
-    <string name="filtro_fermo_scollegato">Android has not connected it: for now all notifications stay in the shade.</string>
+    <string name="filtro_fermo_scollegato">Android has not connected it and all notifications stay in the shade. Turn notification access for Ortix Launcher off and on again, or restart the phone.</string>
     <string name="filtro_spegni">Turn the filter off</string>
     <string name="stato">Status</string>
     <string name="stato_spento">Off: all notifications stay in the shade.</string>

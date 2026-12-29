@@ -170,7 +170,13 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         mostraElenco()
     }
     private val avvisiCambiati: () -> Unit = { runOnUiThread { mostraAvvisi() } }
-    private val statoFiltroCambiato: () -> Unit = { runOnUiThread { mostraDomanda() } }
+    // Android collega o scollega il servizio un attimo prima di scrivere chi ha l'accesso: si riguarda poco dopo.
+    private val statoFiltroCambiato: () -> Unit = {
+        runOnUiThread {
+            mostraDomanda()
+            v.root.postDelayed({ mostraDomanda() }, DOPO_IL_CAMBIO)
+        }
+    }
     private val riguardaFiltro = Runnable { mostraDomanda() }
 
     /** L'avviso «il filtro non è collegato» chiuso con la crocetta: non torna finché il launcher resta acceso. */
@@ -241,6 +247,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         super.onResume()
         inPrimoPiano = true
         barreDiSistema()
+        // tornando dalla schermata di Android dell'accesso la Home non sempre riparte da onStart
+        mostraDomanda()
     }
 
     override fun onPause() {
@@ -1138,6 +1146,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         const val DURATA = 130L
         const val RITORNO = 3000L
         const val RIGUARDA_FILTRO = 9000L
+        const val DOPO_IL_CAMBIO = 1500L
 
         /** In fondo a tutte le app, e nel menu della Home. */
         val VOCI = listOf(

@@ -80,7 +80,7 @@ class RegoleTest {
     fun `le app rimaste nella tendina, con il motivo piu importante e il numero`() {
         val rimaste = listOf(
             "chat" to Motivo.MESSAGGI, "chat" to Motivo.MESSAGGI, "chat" to Motivo.URGENTE,
-            "agenda" to Motivo.IMPEGNI, "gioco" to Motivo.DISTRATTIVA,
+            "agenda" to Motivo.IMPEGNI, "gioco" to Motivo.DISTRATTIVA, "android" to Motivo.DI_SISTEMA,
         )
         assertEquals(
             listOf(Triple("chat", Motivo.URGENTE, 3), Triple("agenda", Motivo.IMPEGNI, 1)),

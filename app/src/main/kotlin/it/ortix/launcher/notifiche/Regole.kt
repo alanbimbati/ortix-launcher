@@ -96,9 +96,12 @@ object Regole {
     fun decidi(a: Avviso, acceso: Boolean, scelta: Scelta?, appPropria: String): Esito =
         motivo(a, acceso, scelta, appPropria).esito
 
-    /** Per ogni app il motivo che conta di più fra quelli delle sue notifiche rimaste, e quante sono. */
+    /**
+     * Per ogni app il motivo che conta di più fra quelli delle sue notifiche rimaste, e quante sono.
+     * Quelle di sistema non si elencano: lì non c'è niente da scegliere.
+     */
     fun passate(rimaste: List<Pair<String, Motivo>>): List<Triple<String, Motivo, Int>> =
-        rimaste.filter { it.second.esito == Esito.PASSA }.groupBy { it.first }
+        rimaste.filter { it.second.esito == Esito.PASSA && it.second != Motivo.DI_SISTEMA }.groupBy { it.first }
             .map { (app, sue) -> Triple(app, sue.minOf { it.second }, sue.size) }
             .sortedWith(compareByDescending<Triple<String, Motivo, Int>> { it.third }.thenBy { it.first })
 

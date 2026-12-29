@@ -173,10 +173,7 @@ fun PaginaActivity.rigaFermo(stato: Stato): Riga? = when (stato) {
     )
     Stato.SCOLLEGATO -> Riga(
         getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_scollegato),
-        pulsante = getString(R.string.ricollega), suPulsante = {
-            ServizioNotifiche.ricollegaDaCapo(this)
-            aggiorna()
-        }
+        pulsante = getString(R.string.apri_app), suPulsante = { chiediAccessoNotifiche() }
     )
     else -> null
 }
@@ -200,8 +197,13 @@ fun Context.chiediAccessoNotifiche() {
 
 class FiltroActivity : PaginaActivity() {
     override val titoloPagina = R.string.filtro_titolo
-    private val cambiato = { aggiorna() }
     private val riguarda = Runnable { aggiorna() }
+
+    // Android collega o scollega il servizio un attimo prima di scrivere chi ha l'accesso: si riguarda poco dopo.
+    private val cambiato: () -> Unit = {
+        aggiorna()
+        vista.root.postDelayed({ aggiorna() }, DOPO_IL_CAMBIO)
+    }
 
     override fun onStart() {
         super.onStart()
@@ -305,6 +307,7 @@ class FiltroActivity : PaginaActivity() {
 
     private companion object {
         const val RIGUARDA = 9000L
+        const val DOPO_IL_CAMBIO = 1500L
     }
 }
 
