@@ -3,9 +3,11 @@ package it.ortix.launcher
 import it.ortix.launcher.notifiche.Avviso
 import it.ortix.launcher.notifiche.Elenco
 import it.ortix.launcher.notifiche.Esito
+import it.ortix.launcher.notifiche.Motivo
 import it.ortix.launcher.notifiche.Raccolta
 import it.ortix.launcher.notifiche.Regole
 import it.ortix.launcher.notifiche.Scelta
+import it.ortix.launcher.notifiche.Stato
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,9 +32,77 @@ class RegoleTest {
     }
 
     @Test
-    fun `le app di telefono e SMS passano anche senza categoria, salvo scelta`() {
+    fun `le app di telefono e SMS passano anche senza categoria, salvo la scelta piu forte`() {
         assertEquals(Esito.PASSA, decidi(Avviso("telefono", telefonoOSms = true)))
-        assertEquals(Esito.RACCOGLI, decidi(Avviso("telefono", telefonoOSms = true), Scelta.RACCOGLI))
+        assertEquals(Esito.PASSA, decidi(Avviso("telefono", telefonoOSms = true), Scelta.RACCOGLI))
+        assertEquals(Esito.RACCOGLI, decidi(Avviso("telefono", telefonoOSms = true), Scelta.TUTTO))
+    }
+
+    @Test
+    fun `chiamate sveglie e avvisi di sicurezza restano anche con Raccogli`() {
+        Regole.URGENTI.forEach {
+            assertEquals(it, Esito.PASSA, decidi(Avviso("app", categoria = it), Scelta.RACCOGLI))
+            assertEquals(it, Motivo.URGENTE, Regole.motivo(Avviso("app", categoria = it), true, Scelta.RACCOGLI, "noi"))
+            // solo la scelta in più, confermata a parte, le toglie
+            assertEquals(it, Esito.RACCOGLI, decidi(Avviso("app", categoria = it), Scelta.TUTTO))
+        }
+        assertEquals(Esito.PASSA, decidi(Avviso("sveglia", aSchermoIntero = true), Scelta.RACCOGLI))
+        listOf("call", "missed_call", "voicemail", "alarm", "sys", "err", "car_emergency").forEach {
+            assertTrue(it, it in Regole.URGENTI)
+        }
+    }
+
+    @Test
+    fun `gli avvisi di emergenza della rete non si toccano mai`() {
+        listOf("com.android.cellbroadcastreceiver", "com.google.android.cellbroadcastreceiver.module").forEach {
+            assertEquals(it, Esito.PASSA, decidi(Avviso(it), Scelta.TUTTO))
+        }
+    }
+
+    @Test
+    fun `il motivo dice perche`() {
+        fun m(a: Avviso, s: Scelta? = null, acceso: Boolean = true) = Regole.motivo(a, acceso, s, "noi")
+        assertEquals(Motivo.SPENTO, m(Avviso("gioco"), acceso = false))
+        assertEquals(Motivo.DISTRATTIVA, m(Avviso("gioco")))
+        assertEquals(Motivo.MESSAGGI, m(Avviso("chat", conversazione = true)))
+        assertEquals(Motivo.MESSAGGI, m(Avviso("chat", categoria = "msg")))
+        assertEquals(Motivo.IMPEGNI, m(Avviso("agenda", categoria = "reminder")))
+        assertEquals(Motivo.SCELTA_PASSA, m(Avviso("gioco"), Scelta.PASSA))
+        assertEquals(Motivo.SCELTA_RACCOGLI, m(Avviso("chat", conversazione = true), Scelta.RACCOGLI))
+        assertEquals(Motivo.IN_CORSO, m(Avviso("musica", inCorso = true), Scelta.TUTTO))
+        assertEquals(Motivo.CODICE, m(Avviso("banca", testoNascostoDaAndroid = true), Scelta.TUTTO))
+        assertEquals(Motivo.DI_SISTEMA, m(Avviso("android"), Scelta.TUTTO))
+        // ogni motivo porta al suo esito, e decidi non dice altro
+        Motivo.entries.forEach { assertEquals(it.esito == Esito.RACCOGLI, it in setOf(Motivo.DISTRATTIVA, Motivo.SCELTA_RACCOGLI)) }
+    }
+
+    @Test
+    fun `le app rimaste nella tendina, con il motivo piu importante e il numero`() {
+        val rimaste = listOf(
+            "chat" to Motivo.MESSAGGI, "chat" to Motivo.MESSAGGI, "chat" to Motivo.URGENTE,
+            "agenda" to Motivo.IMPEGNI, "gioco" to Motivo.DISTRATTIVA, "android" to Motivo.DI_SISTEMA,
+        )
+        assertEquals(
+            listOf(Triple("chat", Motivo.URGENTE, 3), Triple("agenda", Motivo.IMPEGNI, 1)),
+            Regole.passate(rimaste),
+        )
+        assertEquals(emptyList<Triple<String, Motivo, Int>>(), Regole.passate(emptyList()))
+    }
+
+    @Test
+    fun `lo stato dice se il filtro lavora davvero`() {
+        assertEquals(Stato.SPENTO, Stato.di(acceso = false, concesso = true, collegato = true))
+        assertEquals(Stato.SPENTO, Stato.di(acceso = false, concesso = false, collegato = false))
+        assertEquals(Stato.SENZA_ACCESSO, Stato.di(acceso = true, concesso = false, collegato = false))
+        assertEquals(Stato.SCOLLEGATO, Stato.di(acceso = true, concesso = true, collegato = false))
+        assertEquals(Stato.ATTIVO, Stato.di(acceso = true, concesso = true, collegato = true))
+        assertEquals(listOf(Stato.SENZA_ACCESSO, Stato.SCOLLEGATO), Stato.entries.filter { it.fermo })
+    }
+
+    @Test
+    fun `una scelta scritta da una versione piu nuova o rovinata vale come nessuna scelta`() {
+        assertEquals(null, Scelta.entries.firstOrNull { it.name == "ALTRO" })
+        assertEquals(listOf("PASSA", "RACCOGLI", "TUTTO"), Scelta.entries.map { it.name })
     }
 
     @Test
@@ -53,6 +123,7 @@ class RegoleTest {
     fun `non si toglie quello che e in corso o di sistema o nostro`() {
         val r = Scelta.RACCOGLI
         assertEquals(Esito.PASSA, decidi(Avviso("telefono", inCorso = true), r))
+        assertEquals(Esito.PASSA, decidi(Avviso("telefono", inCorso = true), Scelta.TUTTO))
         assertEquals(Esito.PASSA, decidi(Avviso("musica", cancellabile = false), r))
         assertEquals(Esito.PASSA, decidi(Avviso("android"), r))
         assertEquals(Esito.PASSA, decidi(Avviso("it.ortix.launcher"), r))

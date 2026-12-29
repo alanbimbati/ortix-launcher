@@ -18,6 +18,9 @@ import it.ortix.launcher.home.apri
 import it.ortix.launcher.home.durata
 import it.ortix.launcher.icone.PacchettoIcone
 import it.ortix.launcher.impostazioni
+import it.ortix.launcher.notifiche.ServizioNotifiche
+import it.ortix.launcher.notifiche.Stato
+import it.ortix.launcher.ui.chiediAccessoNotifiche
 import it.ortix.launcher.ui.AppOrtixActivity
 import it.ortix.launcher.ui.FiltroActivity
 import it.ortix.launcher.ui.GestiActivity
@@ -61,6 +64,14 @@ class SettingsActivity : PaginaActivity() {
             })
         )
 
+        // il filtro acceso ma senza accesso non sta facendo niente: va detto in cima
+        val filtro = ServizioNotifiche.stato(this@SettingsActivity)
+        if (filtro == Stato.SENZA_ACCESSO) add(
+            Riga(
+                getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_accesso),
+                pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
+            )
+        )
         // ORTIX-103: in alto quello che si usa spesso o serve al primo avvio, sotto il resto.
         titolo(R.string.principale)
         if (!isDefaultLauncher()) add(
@@ -72,7 +83,19 @@ class SettingsActivity : PaginaActivity() {
         pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
         pagina(R.string.gesti, 0, GestiActivity::class.java)
         pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
-        pagina(R.string.filtro_titolo, 0, FiltroActivity::class.java)
+        add(
+            Riga(
+                getString(R.string.filtro_titolo),
+                getString(
+                    when (filtro) {
+                        Stato.SPENTO -> R.string.stato_spento
+                        Stato.SENZA_ACCESSO -> R.string.filtro_fermo_accesso
+                        else -> R.string.stato_acceso
+                    }
+                ),
+                tocco = { startActivity(Intent(this@SettingsActivity, FiltroActivity::class.java)) }
+            )
+        )
         scelta(R.string.icone_misura, MISURE.map(::getString), Impostazioni.ICONE.indexOf(i.icona)) {
             i.icona = Impostazioni.ICONE[it]
             rifaiIcone()

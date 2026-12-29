@@ -44,7 +44,7 @@
     <string name="filtro_app_spiega">Choose for each app.</string>
     <string name="scelta_regole">General rules</string>
     <string name="scelta_passa">Let everything through</string>
-    <string name="scelta_raccogli">Collect everything</string>
+    <string name="scelta_raccogli">Collect, except calls, alarms and security warnings</string>
     <string name="pacchetto_icone">Icon pack</string>
     <string name="icone_sistema">App icons</string>
     <string name="nessun_pacchetto">No icon pack installed</string>
@@ -227,4 +227,33 @@
     <string name="feeder_manca_libreria">An up-to-date Ortix Libreria is needed.</string>
     <string name="principale">Main</string>
     <string name="avanzate">Advanced</string>
+    <string name="accendi">Turn on</string>
+    <string name="filtro_domanda">Collect distracting notifications?</string>
+    <string name="filtro_domanda_testo">They leave the shade and you read them when you want. Calls, messages and alarms always go through.</string>
+    <string name="filtro_fermo">The notification filter is stopped</string>
+    <string name="filtro_fermo_accesso">Notification access is missing: until you give it you see them all.</string>
+    <string name="filtro_fermo_scollegato">Android has not connected it and all notifications stay in the shade. Turn notification access for Ortix Launcher off and on again, or restart the phone.</string>
+    <string name="filtro_spegni">Turn the filter off</string>
+    <string name="stato">Status</string>
+    <string name="stato_spento">Off: all notifications stay in the shade.</string>
+    <string name="stato_collega">Connecting…</string>
+    <string name="stato_acceso">On</string>
+    <string name="scelta_tutto">Collect absolutely everything, calls and alarms too</string>
+    <string name="scelta_tutto_conferma">Missed calls, alarms and security warnings from %s will also go to the summary without showing up. Are you sure?</string>
+    <string name="scelta_tutto_si">Collect everything</string>
+    <string name="passano">In the shade now</string>
+    <string name="passano_spiega">Notifications the filter lets through, and why. Tap an app to decide yourself.</string>
+    <string name="passano_niente">No notification let through.</string>
+    <string name="motivo_sistema">system</string>
+    <string name="motivo_in_corso">ongoing</string>
+    <string name="motivo_codice">code hidden by Android</string>
+    <string name="motivo_scelta">your choice</string>
+    <string name="motivo_urgente">call, alarm or security warning</string>
+    <string name="motivo_messaggi">messages: let through by rule</string>
+    <string name="motivo_impegni">reminders, events or navigation</string>
+    <string name="motivo_raccolta">to be collected</string>
+    <plurals name="stato_attivo">
+        <item quantity="one">Working: %d notification collected in the last 7 days.</item>
+        <item quantity="other">Working: %d notifications collected in the last 7 days.</item>
+    </plurals>
 </resources>

@@ -19,6 +19,9 @@ class Impostazioni(context: Context) {
 
     /** Spento finché l'utente non lo accende: nessuna notifica viene toccata prima. */
     var filtroAcceso by Acceso("filtro_acceso", false)
+
+    /** Alla proposta del filtro nella Home si risponde una volta sola; vale anche averlo toccato a mano. */
+    var chiestoFiltro by Acceso("chiesto_filtro", false)
     var puntini by Acceso("puntini", true)
 
     /** Il testo delle notifiche sotto i preferiti. */
@@ -134,7 +137,7 @@ class Impostazioni(context: Context) {
         const val ICONA = 40
         val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
         private const val CHIUSO = "ortix_chiuso_"
-        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
+        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
     }
 }
 

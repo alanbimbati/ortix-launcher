@@ -44,7 +44,7 @@
     <string name="filtro_app_spiega">Scegli per ogni app.</string>
     <string name="scelta_regole">Regole generali</string>
     <string name="scelta_passa">Lascia passare tutto</string>
-    <string name="scelta_raccogli">Raccogli tutto</string>
+    <string name="scelta_raccogli">Raccogli, tranne chiamate, sveglie e avvisi di sicurezza</string>
     <string name="pacchetto_icone">Pacchetto di icone</string>
     <string name="icone_sistema">Icone delle app</string>
     <string name="nessun_pacchetto">Nessun pacchetto di icone installato</string>
@@ -231,4 +231,34 @@
     <string name="feeder_manca_libreria">Serve Ortix Libreria aggiornata.</string>
     <string name="principale">Principale</string>
     <string name="avanzate">Avanzate</string>
+    <string name="accendi">Accendi</string>
+    <string name="filtro_domanda">Vuoi raccogliere le notifiche distrattive?</string>
+    <string name="filtro_domanda_testo">Escono dalla tendina e le leggi quando vuoi. Chiamate, messaggi e sveglie passano sempre.</string>
+    <string name="filtro_fermo">Il filtro delle notifiche è fermo</string>
+    <string name="filtro_fermo_accesso">Manca l\'accesso alle notifiche: finché non lo dai le vedi tutte.</string>
+    <string name="filtro_fermo_scollegato">Android non lo ha collegato e le notifiche restano tutte nella tendina. Togli e ridai l\'accesso alle notifiche a Ortix Launcher, oppure riavvia il telefono.</string>
+    <string name="filtro_spegni">Spegni il filtro</string>
+    <string name="stato">Stato</string>
+    <string name="stato_spento">Spento: tutte le notifiche restano nella tendina.</string>
+    <string name="stato_collega">Si sta collegando…</string>
+    <string name="stato_acceso">Acceso</string>
+    <string name="scelta_tutto">Raccogli proprio tutto, anche chiamate e sveglie</string>
+    <string name="scelta_tutto_conferma">Anche chiamate perse, sveglie e avvisi di sicurezza di %s finiranno nel riassunto senza farsi vedere. Vuoi davvero?</string>
+    <string name="scelta_tutto_si">Raccogli tutto</string>
+    <string name="passano">Nella tendina adesso</string>
+    <string name="passano_spiega">Le notifiche che il filtro lascia passare, e perché. Tocca un\'app per decidere tu.</string>
+    <string name="passano_niente">Nessuna notifica lasciata passare.</string>
+    <string name="motivo_sistema">di sistema</string>
+    <string name="motivo_in_corso">in corso</string>
+    <string name="motivo_codice">codice nascosto da Android</string>
+    <string name="motivo_scelta">scelta tua</string>
+    <string name="motivo_urgente">chiamata, sveglia o avviso di sicurezza</string>
+    <string name="motivo_messaggi">messaggi: passano per regola</string>
+    <string name="motivo_impegni">promemoria, eventi o navigazione</string>
+    <string name="motivo_raccolta">da raccogliere</string>
+    <plurals name="stato_attivo">
+        <item quantity="one">Funziona: %d notifica raccolta negli ultimi 7 giorni.</item>
+        <item quantity="many">Funziona: %d notifiche raccolte negli ultimi 7 giorni.</item>
+        <item quantity="other">Funziona: %d notifiche raccolte negli ultimi 7 giorni.</item>
+    </plurals>
 </resources>

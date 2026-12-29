@@ -1,5 +1,29 @@
 # Modifiche
 
+## Ortix Launcher 0.6.0 — dicembre 2026
+Il pannello delle notizie ridisegnato sul modello dell'app Feeder. Si aggiorna sopra la 0.5.0 e la 0.5.1 senza perdere niente; contiene tutte le correzioni al filtro delle notifiche della 0.5.1.
+
+### Cambiato
+- Pannello delle notizie: sfondo pieno, chiaro o scuro come il launcher; per ogni articolo immagine, titolo, anteprima, data e nome del sito; letti in grigio; comandi a icona; gruppi a pulsante in alto.
+- Le immagini le passa Ortix Libreria 1.0.15, piccole e con un limite di spazio: il launcher continua a non usare la rete. Con la Libreria 1.0.14 il pannello mostra titoli, date e gruppi.
+- Impostazioni divise in «Principale» e «Avanzate»; valori e scelte restano quelli di prima.
+- Nell'elenco delle app: Ortix Libreria, Ortix Wallet, Ortix Chitarra, Ortix Salute, Ortix Bilancio.
+
+## Ortix Launcher 0.5.1 — dicembre 2026
+Il filtro delle notifiche si fa trovare e dice quando non sta lavorando. Si aggiorna sopra la 0.5.0: preferiti, scelte e notifiche raccolte restano. Dettagli in [docs/notifiche.md](docs/notifiche.md).
+
+### Corretto
+- Il filtro nasceva spento e, dalla 0.2.0, nessuna schermata lo proponeva: chi installava continuava a vedere tutte le notifiche. Ora la Home lo chiede una volta; non si accende mai da solo.
+- Con il filtro acceso ma senza accesso alle notifiche non compariva nessun avviso. Ora lo dicono la Home, le impostazioni, la pagina del filtro e «Notifiche raccolte», con il tasto che porta alla schermata di Android.
+- Se Android non collega il servizio, il launcher chiede di ricollegarlo e, se non basta, lo scrive.
+
+### Aggiunto
+- Nella pagina del filtro: la riga «Stato» e «Nella tendina adesso», con le app lasciate passare e il motivo.
+- La scelta «Raccogli proprio tutto, anche chiamate e sveglie», con una conferma.
+
+### Cambiato
+- «Raccogli» su un'app non toglie più chiamate, chiamate perse, sveglie e avvisi di sicurezza di quell'app, né le notifiche dell'app di telefono e SMS. Gli avvisi di emergenza della rete non si toccano mai.
+
 ## Ortix Launcher 0.4.0 — dicembre 2026
 Diciassette sfondi: sette con il ramo dei loghi Ortix e dieci piante rampicanti. Home e alfabeto restano quelli della 0.3.0. Si aggiorna sopra la 0.3.0 senza perdere niente.
 
