@@ -65,6 +65,7 @@ import it.ortix.launcher.home.ElencoAdapter
 import it.ortix.launcher.home.Eventi
 import it.ortix.launcher.home.Evento
 import it.ortix.launcher.home.Icone
+import it.ortix.launcher.home.CartellaActivity
 import it.ortix.launcher.home.MenuApp
 import it.ortix.launcher.home.Musica
 import it.ortix.launcher.home.Preferiti
@@ -496,6 +497,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
      */
     private fun mostraDomanda(): Unit = with(v.testata.domanda) {
         val i = impostazioni
+        // anche a filtro spento: l'accesso serve a puntini, anteprime e musica
+        ServizioNotifiche.ricollega(this@MainActivity)
         val stato = ServizioNotifiche.stato(this@MainActivity)
         if (stato == Stato.SCOLLEGATO) {
             // Android di solito lo collega da solo in pochi secondi: lo si chiede e si riguarda dopo.
@@ -503,7 +506,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             v.root.removeCallbacks(riguardaFiltro)
             if (!ServizioNotifiche.scollegatoDavvero(this@MainActivity)) v.root.postDelayed(riguardaFiltro, RIGUARDA_FILTRO)
         }
-        val senzaAccesso = stato == Stato.SENZA_ACCESSO
+        val ristretto = stato == Stato.RISTRETTO
+        val senzaAccesso = stato == Stato.SENZA_ACCESSO || ristretto
         val scollegato = !scollegatoVisto && ServizioNotifiche.scollegatoDavvero(this@MainActivity)
         val proposta = !i.filtroAcceso && !i.chiestoFiltro
         if (i.preferitiScelti && !anteprima.aperta && (senzaAccesso || scollegato || proposta)) {
@@ -511,6 +515,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             suggeritaNome.setText(if (proposta) R.string.filtro_domanda else R.string.filtro_fermo)
             suggeritaFrase.setText(
                 when {
+                    ristretto -> R.string.filtro_fermo_ristretto_breve
                     senzaAccesso -> R.string.filtro_fermo_accesso
                     scollegato -> R.string.filtro_fermo_scollegato
                     else -> R.string.filtro_domanda_testo
@@ -518,6 +523,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             )
             suggeritaScarica.setText(
                 when {
+                    ristretto -> R.string.vedi
                     senzaAccesso -> R.string.consenti
                     scollegato -> R.string.vedi
                     else -> R.string.accendi
@@ -532,6 +538,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             )
             suggeritaScarica.setOnClickListener {
                 when {
+                    ristretto -> pagina(FiltroActivity::class.java)
                     senzaAccesso -> chiediAccessoNotifiche()
                     scollegato -> pagina(FiltroActivity::class.java)
                     else -> {
@@ -840,6 +847,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     override fun comando(c: Riga.Comando) = when (c.nome) {
         R.string.scegli_preferiti -> pagina(PreferitiActivity::class.java)
+        R.string.nuova_cartella -> pagina(CartellaActivity::class.java)
         R.string.sfondi_ortix -> apriSfondi()
         R.string.sfondo -> apri(Intent(Intent.ACTION_SET_WALLPAPER))
         R.string.app_ortix -> pagina(AppOrtixActivity::class.java)
@@ -1152,6 +1160,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         val VOCI = listOf(
             Riga.Comando(R.string.app_ortix, C.drawable.ic_star_outline_vector),
             Riga.Comando(R.string.scegli_preferiti, R.drawable.ic_voce_preferiti),
+            Riga.Comando(R.string.nuova_cartella, C.drawable.ic_folder_outline_vector),
             Riga.Comando(R.string.sfondi_ortix, R.drawable.ic_voce_foglia),
             Riga.Comando(R.string.sfondo, R.drawable.ic_voce_sfondo),
             Riga.Comando(R.string.impostazioni_launcher, R.drawable.ic_voce_regola),

@@ -1,12 +1,15 @@
 package it.ortix.launcher.notifiche
 
+import android.app.AppOpsManager
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Resources
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
@@ -25,6 +28,7 @@ class ServizioNotifiche : NotificationListenerService() {
     override fun onListenerConnected() {
         attivo = this
         richiesto = 0
+        impostazioni.collegatoIl = System.currentTimeMillis()
         riesamina()
         ascoltatoriStato.forEach { it() }
     }
@@ -35,6 +39,9 @@ class ServizioNotifiche : NotificationListenerService() {
         principale.removeCallbacks(esaminaSommari)
         principale.removeCallbacks(leggiVive)
         Vive.imposta(emptyMap(), emptyMap())
+        // Android può scollegarlo dopo un aggiornamento o per risparmiare: se l'accesso c'è ancora lo si richiede
+        val c = applicationContext
+        principale.postDelayed({ ricollega(c) }, ATTESA_RICHIESTA)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -151,6 +158,7 @@ class ServizioNotifiche : NotificationListenerService() {
         // Prima si scrive nel riassunto, poi si toglie: se la scrittura fallisce resta nella tendina.
         if (Archivio.aggiungi(this, raccolta)) {
             n.contentIntent?.let { Archivio.aperture[sbn.key] = it }
+            impostazioni.raccolteInTutto++
             cancelNotification(sbn.key)
         } else {
             Log.w("OrtixLauncher", "Riassunto non scritto: la notifica resta nella tendina")
@@ -164,6 +172,10 @@ class ServizioNotifiche : NotificationListenerService() {
         // Notification.FLAG_AUTOGROUP_SUMMARY, che Android non rende pubblico
         private const val CREATO_DA_ANDROID = 0x400
         private const val ATTESA_COLLEGAMENTO = 8000L
+        private const val ATTESA_RICHIESTA = 2000L
+
+        // AppOpsManager.OPSTR_ACCESS_RESTRICTED_SETTINGS, che Android non rende pubblico
+        private const val RESTRIZIONI = "android:access_restricted_settings"
 
         @Volatile
         private var attivo: ServizioNotifiche? = null
@@ -179,7 +191,34 @@ class ServizioNotifiche : NotificationListenerService() {
             attivo?.riesamina()
         }
 
-        fun stato(c: Context) = Stato.di(c.impostazioni.filtroAcceso, concesso(c), attivo != null)
+        fun stato(c: Context) = Stato.di(c.impostazioni.filtroAcceso, concesso(c), attivo != null, ristretto(c) == true)
+
+        val collegato get() = attivo != null
+
+        /**
+         * Da Android 13 un'app installata da un file non può avere l'accesso alle notifiche finché l'utente
+         * non tocca «Consenti impostazioni con restrizioni» nelle informazioni dell'app.
+         * null: questo Android non lo lascia leggere.
+         */
+        fun ristretto(c: Context): Boolean? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+            if (concesso(c)) return false
+            // dove Android non lascia leggere il modo vale «non deciso»: resta la provenienza
+            val modo = runCatching {
+                c.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(RESTRIZIONI, Process.myUid(), c.packageName)
+            }.getOrDefault(AppOpsManager.MODE_DEFAULT) // Android 15 risponde con un errore di sicurezza
+            val provenienza = provenienza(c)
+            if (modo == AppOpsManager.MODE_DEFAULT && provenienza == null) return null
+            return Regole.ristretto(Build.VERSION.SDK_INT, modo, provenienza)
+        }
+
+        /** `PackageInstaller.PACKAGE_SOURCE_*`: come è arrivata l'app sul telefono; null se non si sa. */
+        fun provenienza(c: Context): Int? = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) c.packageManager.getInstallSourceInfo(c.packageName).packageSource else null
+        }.getOrNull()
+
+        /** Quante notifiche che si potrebbero togliere sono rimaste nella tendina. */
+        fun rimaste(): Int = attivo?.run { presenti().count { it.isClearable && !it.sommario && it.packageName != packageName } } ?: 0
 
         /**
          * Android collega il servizio da solo, ma può metterci qualche secondo o dimenticarsene: lo si

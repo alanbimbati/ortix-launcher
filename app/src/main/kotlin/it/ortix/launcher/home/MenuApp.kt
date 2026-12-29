@@ -54,6 +54,7 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
     fun apri(e: HomeScreenGridItem, ancora: View) = mostra(ancora) {
         val id = e.id!!
         if (e.type == ITEM_TYPE_FOLDER) {
+            voce(R.string.scegli_app) { CartellaActivity.cambia(a, id) }
             voce(C.string.rename) { rinomina(e) }
             voce(R.string.sciogli_cartella) { cambia { Disposizione.sciogli(it, id) } }
             voce(R.string.ordina_preferiti) { a.startActivity(Intent(a, PreferitiActivity::class.java)) }
@@ -133,7 +134,9 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
 
     private fun scegliCartella(e: HomeScreenGridItem) {
         val cartelle = Disposizione.voci(Preferiti.elementi.orEmpty()).filter { it.cartella }
-        fun nuova() = a.chiediNome(R.string.nuova_cartella, "") { nome -> cambia { Disposizione.nuovaCartella(it, e.id!!, nome) } }
+        // un'app sceglie le compagne nella pagina; una scorciatoia non è nell'elenco delle app e fa da sé
+        fun nuova() = if (e.type == ITEM_TYPE_ICON) CartellaActivity.nuova(a, e.id!!) else
+            a.chiediNome(R.string.nuova_cartella, "") { nome -> cambia { Disposizione.nuovaCartella(it, e.id!!, nome) } }
         if (cartelle.isEmpty()) return nuova()
         val voci = cartelle.mapIndexed { i, v -> RadioItem(i, v.elemento.title) } + RadioItem(cartelle.size, a.getString(R.string.nuova_cartella))
         RadioGroupDialog(a, ArrayList(voci), titleId = R.string.metti_in_cartella) {

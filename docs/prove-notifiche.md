@@ -56,3 +56,50 @@ Schermate: [domanda](schermate/notifiche-domanda.png), [fermo](schermate/notific
 - App vere di messaggi, banca e telefono; avvisi di emergenza veri della rete (solo la regola, in automatico).
 - Il tasto «Apri» della riga «scollegato» (è la stessa funzione di «Consenti», che è provata).
 - TalkBack, tablet, orizzontale per le righe nuove.
+
+# Prove della 0.7.0: «non riesco ad attivarlo» (29 dicembre 2026, sera)
+Emulatore Android 15 (AOSP, API 35), in italiano. Il launcher è stato installato **con una sessione di installazione**
+dall'app finta `strumenti/prova-notifiche/installatore.sh`, che dichiara la provenienza come farebbe un gestore di file
+o un negozio. Prove automatiche: 61 su 61.
+
+## Riprodotto
+| Installato come | Schermata di Android «Consenti l'accesso alle notifiche» |
+| --- | --- |
+| sessione, «file locale» (3) | «Gestita tramite impostazioni con restrizioni», interruttore fermo |
+| sessione, «file scaricato» (4) | come sopra |
+| sessione, provenienza non dichiarata (0) | come sopra |
+| sessione, «negozio» (2) | libera |
+| `adb install` | libera: per questo le prove della 0.5.1 non l'avevano visto |
+
+Con la **0.6.0** installata da file scaricato: la Home propone il filtro, «Accendi» porta alla schermata di Android con
+l'interruttore fermo; toccandolo Android dice «All'app è stato negato l'accesso». Il launcher diceva solo «Manca
+l'accesso alle notifiche» con il tasto «Consenti», che riporta allo stesso interruttore fermo: un giro senza uscita.
+È quello che descrive Alan.
+
+## Passato con la 0.7.0
+| Prova | Esito |
+| --- | --- |
+| Aggiornamento dalla 0.6.0 (da file, filtro acceso, senza accesso) | Filtro ancora acceso; Home, impostazioni e pagina del filtro dicono «Android blocca l'accesso alle notifiche: si sblocca in due passi» |
+| Pagina del filtro | Riga 1 con «Consenti», riga 2 «Poi sblocca l'accesso» con «Apri» |
+| Seguendo i passi a mano | «Consenti» → interruttore fermo e avviso di Android; «Apri» → informazioni dell'app → ⋮ → «Consenti impostazioni con limitazioni»; di nuovo «Consenti» → l'interruttore si accende, Android chiede conferma |
+| Dopo l'accesso | «Funziona: N notifiche raccolte»; due promozioni raccolte; chat, errore della banca e chiamata persa restano |
+| «Copia diagnosi» | Copiato e incollato in un campo: dodici righe, con «Installato da: … (file locale)» e «Passo che manca» |
+| Chiusura forzata del launcher | Il servizio torna da solo: la promozione dopo viene raccolta |
+| Riavvio dell'emulatore | Il filtro lavora senza aprire il launcher |
+| Arresti improvvisi nel registro | Nessuno |
+
+Schermate: [Home](schermate/notifiche-home-ristretto.png), [i due passi](schermate/notifiche-ristretto.png),
+[avviso di Android](schermate/notifiche-avviso-android.png), [stato e diagnosi](schermate/notifiche-diagnosi.png).
+
+## Trovato durante le prove
+- Da Android 15 l'app **non può leggere** se le restrizioni sono attive o già tolte (errore di sicurezza). Si decide
+  dalla provenienza dell'installazione, che invece si legge. Dopo lo sblocco e prima dell'accesso il launcher mostra
+  ancora i due passi: per questo il primo dice «Se si accende hai finito».
+- Nel menu Android scrive «Consenti impostazioni con limitazioni», nella schermata dell'accesso «impostazioni con
+  restrizioni»: i testi del launcher li nominano tutti e due.
+
+## Non provato
+- Telefono vero, TCL, Android 16: se lì il blocco ha un altro nome o un'altra strada, la diagnosi lo dirà.
+- Android 13 e 14, dove il blocco si legge in un altro modo (solo la regola, in automatico).
+- Zapstore vero: provata una sessione senza provenienza dichiarata e una da «negozio»; quale delle due usi Zapstore non lo so.
+- Risparmio energetico e avvio automatico del produttore.

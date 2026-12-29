@@ -71,3 +71,26 @@ saperlo con certezza basta la riga «Stato» della nuova pagina, oppure, sulla 0
 - Una notifica può suonare o affacciarsi un istante prima di essere tolta.
 - Su telefoni con risparmio energetico aggressivo (TCL, Xiaomi…) Android può chiudere il launcher se non è la
   Home: il filtro riparte quando Android lo ricollega; la riga «Stato» lo segnala.
+
+## 29 dicembre 2026, sera: «non riesco ad attivarlo»
+Alan, dopo la 0.5.1 e la 0.6.0 sul TCL con Android 16: «Non riesco attivare la questione delle notifiche anche se ho tutte le impostazioni attivate».
+
+### Che cosa può essere
+1. **Impostazioni con restrizioni.** Da Android 13 un'app installata da un file ha l'accesso alle notifiche bloccato: l'interruttore di Android è grigio finché, nelle informazioni dell'app, non si tocca ⋮ e «Consenti impostazioni con restrizioni». Da Android 15 quella voce compare solo dopo aver toccato una volta l'interruttore grigio. La 0.5.1 lo spiegava in una riga generica, in fondo e solo nella pagina del filtro.
+2. **Servizio non collegato** pur con l'accesso dato (produttore, risparmio energetico).
+3. **Accesso dato ma filtro spento nel launcher**: la pagina diceva solo «Spento».
+
+Non si può sapere quale dal PC: per questo la pagina deve dire da sola quale passo manca, e dare un testo da incollare.
+
+### Criteri di accettazione (0.7.0)
+1. La riga «Stato» nomina **un solo passo mancante**, con il tasto che porta nel posto giusto:
+   - filtro spento → «Accendi»;
+   - accesso bloccato dalle restrizioni → i passi in parole semplici, «Consenti» (schermata dell'accesso) e «Apri» (informazioni dell'app);
+   - accesso non dato → «Consenti»;
+   - servizio non collegato → prima «Si sta collegando…», poi il rimedio;
+   - tutto a posto → «Funziona», con il numero di raccolte.
+2. Le restrizioni si riconoscono da sole dove Android lo lascia leggere; dove non si può resta la riga generica.
+3. Con l'accesso dato il servizio si ricollega da solo: all'apertura della Home e ogni volta che Android lo scollega.
+4. «Copia diagnosi» copia un testo breve: versione, Android, modello, da chi è stata installata, launcher predefinito, filtro acceso, accesso, restrizioni, servizio collegato e da quando, batteria senza limiti, raccolte adesso e in tutto, rimaste nella tendina, passo che manca. **Nessun nome di app dell'utente, nessun testo di notifica.**
+5. Home e impostazioni dicono lo stesso passo della pagina.
+6. Provato installando da file (non con `adb install`, che non mette restrizioni) e con un installatore di sessione.

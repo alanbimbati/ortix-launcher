@@ -96,7 +96,17 @@ class RegoleTest {
         assertEquals(Stato.SENZA_ACCESSO, Stato.di(acceso = true, concesso = false, collegato = false))
         assertEquals(Stato.SCOLLEGATO, Stato.di(acceso = true, concesso = true, collegato = false))
         assertEquals(Stato.ATTIVO, Stato.di(acceso = true, concesso = true, collegato = true))
-        assertEquals(listOf(Stato.SENZA_ACCESSO, Stato.SCOLLEGATO), Stato.entries.filter { it.fermo })
+        assertEquals(Stato.RISTRETTO, Stato.di(acceso = true, concesso = false, collegato = false, ristretto = true))
+        // Android 13 e 14: lo dice il modo; da Android 15 la provenienza
+        assertEquals(false, Regole.ristretto(api = 32, modo = 2, provenienza = 3))
+        assertEquals(true, Regole.ristretto(api = 34, modo = 2, provenienza = null))
+        assertEquals(false, Regole.ristretto(api = 34, modo = 3, provenienza = 3))
+        assertEquals(listOf(true, false, false, true, true), (0..4).map { Regole.ristretto(api = 35, modo = 3, provenienza = it) })
+        assertEquals(false, Regole.ristretto(api = 36, modo = 3, provenienza = null))
+        assertEquals("sbloccato dall'utente", false, Regole.ristretto(api = 36, modo = 0, provenienza = 3))
+        assertEquals("spento vince: è il primo passo", Stato.SPENTO, Stato.di(acceso = false, concesso = false, collegato = false, ristretto = true))
+        assertEquals("con l'accesso dato le restrizioni non contano più", Stato.ATTIVO, Stato.di(acceso = true, concesso = true, collegato = true, ristretto = true))
+        assertEquals(listOf(Stato.SENZA_ACCESSO, Stato.RISTRETTO, Stato.SCOLLEGATO), Stato.entries.filter { it.fermo })
     }
 
     @Test

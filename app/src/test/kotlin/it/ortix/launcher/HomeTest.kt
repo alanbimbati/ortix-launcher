@@ -7,6 +7,7 @@ import it.ortix.launcher.notifiche.Viva
 import it.ortix.launcher.notifiche.Vive
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
+import org.fossify.home.helpers.ITEM_TYPE_SHORTCUT
 import org.fossify.home.helpers.ITEM_TYPE_WIDGET
 import org.fossify.home.models.HomeScreenGridItem
 import org.junit.Assert.assertEquals
@@ -67,6 +68,47 @@ class DisposizioneTest {
         assertEquals(listOf("a", "c"), Disposizione.togli(l, id("F")).nomi())
         assertEquals("vuota sparisce", listOf("a", "c"), Disposizione.togliApp(l, setOf("b", "d")).nomi())
         assertEquals("da cartella a cartella", listOf("a", "F[d]", "H[b]", "c"), Disposizione.nuovaCartella(l, id("b"), "H").nomi())
+    }
+
+    @Test
+    fun `una cartella con più app in un colpo`() {
+        fun app(vararg nomi: String) = nomi.map { App(it, "att", it) }
+        var l = elenco("a", "b", "c", "d")
+        assertSame("niente app, niente cartella", l, Disposizione.cartella(l, null, "F", emptyList()))
+        l = Disposizione.cartella(l, null, "F", app("x", "c", "y"))
+        assertEquals("al posto della prima che era nella Home, anche con app nuove", listOf("a", "b", "F[x, c, y]", "d"), l.nomi())
+        assertEquals("solo app nuove: in fondo", listOf("a", "b", "F[x, c, y]", "d", "G[z, w]"), Disposizione.cartella(l, null, "G", app("z", "w")).nomi())
+        l = Disposizione.cartella(l, null, "G", app("a", "c", "d"))
+        assertEquals("presa da un'altra cartella, una volta sola", listOf("G[a, c, d]", "b", "F[x, y]"), l.nomi())
+        assertEquals("la cartella svuotata sparisce", listOf("G[a, c, d]", "b", "H[x, y]"), Disposizione.cartella(l, null, "H", app("x", "y")).nomi())
+        assertEquals(l.size, l.map { it.id }.toSet().size)
+        assertEquals("a ogni avvio resta com'è", l, Disposizione.ordina(l))
+    }
+
+    @Test
+    fun `cambiare le app di una cartella`() {
+        fun app(vararg nomi: String) = nomi.map { App(it, "att", it) }
+        var l = Disposizione.cartella(elenco("a", "b", "c", "d"), null, "F", app("b", "c"))
+        val f = l.first { it.title == "F" }.id!!
+        l = l + e(90, "scorciatoia", x = 9, tipo = ITEM_TYPE_SHORTCUT, padre = f)
+        assertEquals(listOf("a", "F[b, c, scorciatoia]", "d"), l.nomi())
+        val dopo = Disposizione.cartella(l, f, "F", app("d", "c", "nuova"))
+        assertEquals("chi esce va sotto, chi entra in fondo, la scorciatoia resta", listOf("a", "F[c, scorciatoia, d, nuova]", "b"), dopo.nomi())
+        assertEquals("stessa cartella", f, dopo.first { it.title == "F" }.id)
+        assertSame("una cartella che non c'è", l, Disposizione.cartella(l, 777, "F", app("a")))
+        assertSame("un'app non è una cartella", l, Disposizione.cartella(l, l.first { it.title == "a" }.id, "F", app("d")))
+    }
+
+    @Test
+    fun `app già insieme`() {
+        fun app(vararg nomi: String) = nomi.map { App(it, "att", it) }
+        val l = Disposizione.cartella(elenco("a", "b", "c"), null, "F", app("a", "b"))
+        assertEquals(true, Disposizione.insieme(l, app("a", "b")))
+        assertEquals(true, Disposizione.insieme(l, app("b")))
+        assertEquals("una è fuori", false, Disposizione.insieme(l, app("a", "c")))
+        assertEquals("una non è tra i preferiti", false, Disposizione.insieme(l, app("a", "x")))
+        assertEquals("nessuna in cartella", false, Disposizione.insieme(l, app("c")))
+        assertEquals(false, Disposizione.insieme(l, emptyList()))
     }
 
     @Test

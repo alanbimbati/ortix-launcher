@@ -107,6 +107,46 @@ object Disposizione {
         return ordina(fuori.map { if (it.id == id) it.al(0, 0, cartella.id) else it } + cartella)
     }
 
+    /**
+     * Una cartella con più app in un colpo. Senza [id] nasce al posto della prima app scelta che era nella
+     * Home, o in fondo. Con [id] cambia quella: chi esce torna nell'elenco subito sotto, chi entra va in
+     * fondo, le scorciatoie restano. Un'app presa da un'altra cartella la lascia.
+     */
+    fun cartella(elementi: List<HomeScreenGridItem>, id: Long?, nome: String, app: List<App>): List<HomeScreenGridItem> {
+        if (app.isEmpty()) return elementi
+        val voci = voci(elementi)
+        val vecchia = voci.firstOrNull { it.id == id && it.cartella }
+        if (id != null && vecchia == null) return elementi
+        var libero = nuovoId(elementi)
+        val scelte = app.map { cerca(elementi, it) ?: icona(it).copy(id = libero++) }
+        fun scelta(e: HomeScreenGridItem) = scelte.any { it.id == e.id }
+        val restano = vecchia?.dentro.orEmpty().filter { it.type != ITEM_TYPE_ICON || scelta(it) }
+        val dentro = restano + scelte.filter { s -> restano.none { it.id == s.id } }
+        val testa = vecchia?.elemento?.copy(title = nome) ?: HomeScreenGridItem().apply {
+            this.id = libero
+            title = nome
+            type = ITEM_TYPE_FOLDER
+        }
+        val nuova = Voce(testa, dentro)
+        var messa = vecchia != null
+        val dopo = voci.flatMap { v ->
+            when {
+                v.id == vecchia?.id -> listOf(nuova) + v.dentro.filter { it !in dentro }.map { Voce(it) }
+                v.cartella -> listOf(v.copy(dentro = v.dentro.filterNot(::scelta)))
+                !scelta(v.elemento) -> listOf(v)
+                messa -> emptyList()
+                else -> listOf(nuova).also { messa = true }
+            }
+        }
+        return ordina(scrivi(if (messa) dopo else dopo + nuova) + listOfNotNull(widget(elementi)))
+    }
+
+    /** Vero se [app] stanno tutte nella stessa cartella. */
+    fun insieme(elementi: List<HomeScreenGridItem>, app: List<App>): Boolean {
+        val dove = app.map { cerca(elementi, it)?.parentId }
+        return dove.isNotEmpty() && dove.first() != null && dove.distinct().size == 1
+    }
+
     fun mettiInCartella(elementi: List<HomeScreenGridItem>, id: Long, cartella: Long) =
         ordina(elementi.map { if (it.id == id) it.al(0, Int.MAX_VALUE, cartella) else it })
 

@@ -43,4 +43,5 @@ I rami Ortix sono disegni vettoriali, le altre piante modelli in tre dimensioni 
 - **Tendina con un gesto**: usa un comando non documentato di Android, alcuni produttori lo tolgono.
 - **Musica e notifiche** dipendono dall'accesso alle notifiche; un'app installata da file può richiedere «Consenti impostazioni con limitazioni».
 - **Filtro delle notifiche**: regole e stato sono in `notifiche/Regole.kt`, senza Android, e si provano con `RegoleTest`. Sul telefono si prova con le app finte di `strumenti/prova-notifiche/` (vedi [notifiche.md](notifiche.md)). Le categorie di `Regole.URGENTI` non si tolgono mai senza la scelta «Raccogli proprio tutto».
+- **Cartelle consigliate**: le regole sono in `home/Categorie.kt`, senza Android (`CategorieTest`). Senza Play Store molte app non dichiarano la categoria: per farle riconoscere si aggiunge il pacchetto a `Categorie.NOTE`. Vedi [cartelle.md](cartelle.md).
 - **`applicationId`, chiave di firma e nome di `MainActivity`** non si cambiano mai.

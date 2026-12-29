@@ -107,6 +107,11 @@
             android:label="@string/scegli_preferiti" />
 
         <activity
+            android:name="it.ortix.launcher.home.CartellaActivity"
+            android:exported="false"
+            android:label="@string/nuova_cartella" />
+
+        <activity
             android:name="it.ortix.launcher.home.WidgetActivity"
             android:exported="false"
             android:label="@string/widget_in_alto" />

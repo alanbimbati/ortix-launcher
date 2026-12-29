@@ -1,5 +1,23 @@
 # Modifiche
 
+## Ortix Launcher 0.7.0 — dicembre 2026
+Il filtro delle notifiche dice quale passo manca per farlo partire, e le cartelle si fanno con più app insieme. Si aggiorna sopra la 0.6.0 senza perdere niente. Dettagli in [docs/notifiche.md](docs/notifiche.md) e [docs/cartelle.md](docs/cartelle.md).
+
+### Corretto
+- Su Android 13 e successivi un'app installata da un file ha l'accesso alle notifiche bloccato («impostazioni con restrizioni»): il launcher ora lo riconosce e spiega i due passi per sbloccarlo, con i tasti che portano alle due schermate di Android.
+- La riga «Stato» nomina un solo passo mancante: filtro spento, accesso bloccato, accesso non dato, servizio non collegato. Home e impostazioni dicono lo stesso.
+- Con l'accesso dato il servizio si ricollega da solo all'apertura della Home e quando Android lo scollega.
+
+### Aggiunto
+- «Copia diagnosi» nella pagina del filtro: un testo breve con versione, telefono e stato del filtro, senza nomi di app né testi di notifiche.
+- «Nuova cartella», nel menu della Home e nelle impostazioni: si segnano quante app si vuole, anche non preferite, e la cartella nasce in un colpo.
+- Cartelle consigliate in cima alla pagina, Ortix per prima, poi social e chat, giochi, musica e video, foto, notizie, mappe, lavoro, soldi, libri. Un tocco segna le app e propone il nome; niente si crea da solo.
+- «Scegli le app» nel menu di una cartella, per cambiarne il contenuto.
+
+### Cambiato
+- «Metti in una cartella» → «Nuova cartella» apre la stessa pagina, con l'app già segnata.
+- Elenco delle app Ortix: Libreria 1.0.15, Salute 3.0, Scrobbler 1.2, Bilancio 1.17, Wallet 8.0.9, Chitarra 1.4.0; ora si scaricano anche Calendario, Telefono, Ortix (file), Note e Foto.
+
 ## Ortix Launcher 0.6.0 — dicembre 2026
 Il pannello delle notizie ridisegnato sul modello dell'app Feeder. Si aggiorna sopra la 0.5.0 e la 0.5.1 senza perdere niente; contiene tutte le correzioni al filtro delle notifiche della 0.5.1.
 

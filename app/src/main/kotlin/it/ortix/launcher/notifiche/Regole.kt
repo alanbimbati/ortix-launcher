@@ -29,14 +29,18 @@ enum class Stato {
     /** Acceso, ma Android non lascia leggere le notifiche. */
     SENZA_ACCESSO,
 
+    /** Acceso, ma Android blocca l'accesso perché l'app viene da un file: «impostazioni con restrizioni». */
+    RISTRETTO,
+
     /** Acceso e con l'accesso, ma Android non ha collegato il servizio. */
     SCOLLEGATO;
 
-    val fermo get() = this == SENZA_ACCESSO || this == SCOLLEGATO
+    val fermo get() = this == SENZA_ACCESSO || this == RISTRETTO || this == SCOLLEGATO
 
     companion object {
-        fun di(acceso: Boolean, concesso: Boolean, collegato: Boolean) = when {
+        fun di(acceso: Boolean, concesso: Boolean, collegato: Boolean, ristretto: Boolean = false) = when {
             !acceso -> SPENTO
+            !concesso && ristretto -> RISTRETTO
             !concesso -> SENZA_ACCESSO
             !collegato -> SCOLLEGATO
             else -> ATTIVO
@@ -104,6 +108,19 @@ object Regole {
         rimaste.filter { it.second.esito == Esito.PASSA && it.second != Motivo.DI_SISTEMA }.groupBy { it.first }
             .map { (app, sue) -> Triple(app, sue.minOf { it.second }, sue.size) }
             .sortedWith(compareByDescending<Triple<String, Motivo, Int>> { it.third }.thenBy { it.first })
+
+    /**
+     * Android blocca l'accesso alle notifiche («impostazioni con restrizioni»)? [modo] è quello di
+     * `AppOpsManager` per le restrizioni: 0 consentito (l'utente ha già sbloccato), 1 ignorato, 2 errore,
+     * 3 non deciso. Fino ad Android 14 chi è bloccato ha «errore». Da Android 15 resta «non deciso» e conta
+     * la [provenienza] dichiarata da chi ha installato: provato sull'emulatore, sono bloccati il file locale (3),
+     * il file scaricato (4) e chi non dichiara niente (0); passano il negozio (2) e adb (1).
+     */
+    fun ristretto(api: Int, modo: Int, provenienza: Int?): Boolean = when {
+        api < 33 || modo == 0 -> false
+        modo == 1 || modo == 2 -> true
+        else -> api >= 35 && provenienza in setOf(0, 3, 4)
+    }
 
     /**
      * Togliere il sommario di un gruppo toglie anche le notifiche che contiene, comprese quelle che

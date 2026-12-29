@@ -2,6 +2,8 @@ package it.ortix.launcher.ui
 
 import android.app.Activity
 import android.app.DownloadManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,6 +11,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.core.net.toUri
@@ -23,6 +26,7 @@ import it.ortix.launcher.home.apriAvviso
 import it.ortix.launcher.home.scarica
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.notifiche.Archivio
+import it.ortix.launcher.notifiche.Diagnosi
 import it.ortix.launcher.notifiche.Elenco
 import it.ortix.launcher.notifiche.Motivo
 import it.ortix.launcher.notifiche.Raccolta
@@ -171,11 +175,63 @@ fun PaginaActivity.rigaFermo(stato: Stato): Riga? = when (stato) {
         getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_accesso),
         pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
     )
+    // due tasti per due schermate diverse: questa riga porta alla prima, [rigaSblocca] alla seconda
+    Stato.RISTRETTO -> Riga(
+        getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_ristretto),
+        pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
+    )
     Stato.SCOLLEGATO -> Riga(
         getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_scollegato),
         pulsante = getString(R.string.apri_app), suPulsante = { chiediAccessoNotifiche() }
     )
     else -> null
+}
+
+/** Il secondo passo quando Android blocca l'accesso: le informazioni dell'app, dove sta la voce che lo sblocca. */
+fun PaginaActivity.rigaSblocca() = Riga(
+    getString(R.string.sblocca), getString(R.string.sblocca_testo),
+    pulsante = getString(R.string.apri_app), suPulsante = { informazioniApp() }
+)
+
+fun Context.informazioniApp() = apri(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+
+/** Tutto quello che si può sapere dal telefono sul filtro, senza niente di personale. */
+fun Context.diagnosi(): Diagnosi {
+    val installatore = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) packageManager.getInstallSourceInfo(packageName).installingPackageName
+        else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+    }.getOrNull().orEmpty()
+    val home = runCatching {
+        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName == packageName
+    }.getOrDefault(false)
+    val collegatoIl = impostazioni.collegatoIl
+    return Diagnosi(
+        versione = BuildConfig.VERSION_NAME,
+        codice = BuildConfig.VERSION_CODE,
+        android = Build.VERSION.RELEASE.orEmpty(),
+        api = Build.VERSION.SDK_INT,
+        telefono = "${Build.MANUFACTURER} ${Build.MODEL}",
+        installatoDa = installatore,
+        provenienza = ServizioNotifiche.provenienza(this),
+        home = home,
+        filtroAcceso = impostazioni.filtroAcceso,
+        accesso = ServizioNotifiche.concesso(this),
+        ristretto = ServizioNotifiche.ristretto(this),
+        collegato = ServizioNotifiche.collegato,
+        minutiDalCollegamento = if (collegatoIl == 0L) null else (System.currentTimeMillis() - collegatoIl).coerceAtLeast(0) / 60_000,
+        batteriaSenzaLimiti = runCatching { getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) }.getOrDefault(false),
+        raccolteOra = Archivio.tutte(this).size,
+        raccolteInTutto = impostazioni.raccolteInTutto,
+        nellaTendina = ServizioNotifiche.rimaste(),
+    )
+}
+
+fun Context.copiaDiagnosi() {
+    val testo = diagnosi().testo()
+    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.diagnosi), testo))
+    // da Android 13 è Android a dire che il testo è stato copiato
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.diagnosi_copiata)
 }
 
 /** Porta alla pagina di Android dove si dà l'accesso alle notifiche. */
@@ -240,22 +296,36 @@ class FiltroActivity : PaginaActivity() {
                 inAttesa -> getString(R.string.stato_collega)
                 stato == Stato.ATTIVO -> resources.getQuantityString(R.plurals.stato_attivo, raccolte, raccolte)
                 else -> getString(R.string.stato_spento)
-            }
+            },
+            pulsante = if (stato == Stato.SPENTO) getString(R.string.accendi) else "",
+            suPulsante = if (stato == Stato.SPENTO) ::cambia else null,
         )
-        if (!concesso) {
-            if (stato != Stato.SENZA_ACCESSO) inizio += Riga(
-                getString(R.string.accesso_manca), getString(R.string.accesso_spiega),
-                pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val ristretto = ServizioNotifiche.ristretto(this)
+        if (stato == Stato.RISTRETTO) inizio += rigaSblocca()
+        if (!concesso && !stato.fermo) {
+            // filtro spento: l'accesso serve comunque a puntini, anteprime e musica
+            if (ristretto == true) {
                 inizio += Riga(
-                    getString(R.string.accesso_bloccato), getString(R.string.accesso_bloccato_testo),
-                    pulsante = getString(R.string.apri_app), suPulsante = {
-                        apri(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-                    }
+                    getString(R.string.accesso_manca), getString(R.string.filtro_fermo_ristretto),
+                    pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
+                )
+                inizio += rigaSblocca()
+            } else {
+                inizio += Riga(
+                    getString(R.string.accesso_manca), getString(R.string.accesso_spiega),
+                    pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
                 )
             }
         }
+        // dove Android non lascia sapere se l'accesso è bloccato, lo si spiega comunque
+        if (!concesso && ristretto == null) inizio += Riga(
+            getString(R.string.accesso_bloccato), getString(R.string.accesso_bloccato_testo),
+            pulsante = getString(R.string.apri_app), suPulsante = { informazioniApp() }
+        )
+        inizio += Riga(
+            getString(R.string.diagnosi), getString(R.string.diagnosi_testo),
+            pulsante = getString(R.string.copia_testo), suPulsante = { copiaDiagnosi() }
+        )
         inizio += Riga(
             getString(R.string.puntini), getString(R.string.puntini_testo),
             acceso = impostazioni.puntini && concesso, tocco = {
@@ -331,7 +401,10 @@ class RiassuntoActivity : PaginaActivity() {
         val stato = ServizioNotifiche.stato(this)
         // qui non si aspetta: chi apre il riassunto e non trova niente deve sapere subito perché
         if (stato == Stato.SCOLLEGATO) ServizioNotifiche.ricollega(this)
-        val fermo = listOfNotNull(rigaFermo(stato).takeIf { stato == Stato.SENZA_ACCESSO || ServizioNotifiche.scollegatoDavvero(this) })
+        val fermo = listOfNotNull(
+            rigaFermo(stato).takeIf { stato != Stato.SCOLLEGATO || ServizioNotifiche.scollegatoDavvero(this) },
+            rigaSblocca().takeIf { stato == Stato.RISTRETTO },
+        )
         if (tutte.isEmpty()) {
             return fermo.ifEmpty {
                 listOf(

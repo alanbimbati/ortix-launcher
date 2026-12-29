@@ -24,6 +24,16 @@ class Impostazioni(context: Context) {
     var chiestoFiltro by Acceso("chiesto_filtro", false)
     var puntini by Acceso("puntini", true)
 
+    /** Quante notifiche ha tolto il filtro da quando c'è questo conto: serve alla diagnosi. */
+    var raccolteInTutto: Int
+        get() = prefs.getInt("raccolte_in_tutto", 0)
+        set(v) = prefs.edit().putInt("raccolte_in_tutto", v).apply()
+
+    /** Quando Android ha collegato il servizio l'ultima volta, in millisecondi; 0 se mai. */
+    var collegatoIl: Long
+        get() = prefs.getLong("collegato_il", 0)
+        set(v) = prefs.edit().putLong("collegato_il", v).apply()
+
     /** Il testo delle notifiche sotto i preferiti. */
     var anteprime by Acceso("anteprime", true)
     var musica by Acceso("musica", true)
@@ -137,7 +147,7 @@ class Impostazioni(context: Context) {
         const val ICONA = 40
         val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
         private const val CHIUSO = "ortix_chiuso_"
-        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso")
+        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso", "raccolte_in_tutto", "collegato_il")
     }
 }
 

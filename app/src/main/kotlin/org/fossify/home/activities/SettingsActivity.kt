@@ -12,6 +12,7 @@ import it.ortix.launcher.home.AppInstallate
 import it.ortix.launcher.home.Carattere
 import it.ortix.launcher.home.Eventi
 import it.ortix.launcher.home.Icone
+import it.ortix.launcher.home.CartellaActivity
 import it.ortix.launcher.home.PreferitiActivity
 import it.ortix.launcher.home.WidgetActivity
 import it.ortix.launcher.home.apri
@@ -72,6 +73,13 @@ class SettingsActivity : PaginaActivity() {
                 pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
             )
         )
+        // qui i passi sono due: si spiegano nella pagina del filtro
+        if (filtro == Stato.RISTRETTO) add(
+            Riga(
+                getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_ristretto_breve),
+                pulsante = getString(R.string.vedi), suPulsante = { startActivity(Intent(this@SettingsActivity, FiltroActivity::class.java)) }
+            )
+        )
         // ORTIX-103: in alto quello che si usa spesso o serve al primo avvio, sotto il resto.
         titolo(R.string.principale)
         if (!isDefaultLauncher()) add(
@@ -81,6 +89,7 @@ class SettingsActivity : PaginaActivity() {
             )
         )
         pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
+        pagina(R.string.nuova_cartella, R.string.nuova_cartella_testo, CartellaActivity::class.java)
         pagina(R.string.gesti, 0, GestiActivity::class.java)
         pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
         add(
@@ -90,6 +99,7 @@ class SettingsActivity : PaginaActivity() {
                     when (filtro) {
                         Stato.SPENTO -> R.string.stato_spento
                         Stato.SENZA_ACCESSO -> R.string.filtro_fermo_accesso
+                        Stato.RISTRETTO -> R.string.filtro_fermo_ristretto_breve
                         else -> R.string.stato_acceso
                     }
                 ),

@@ -27,6 +27,8 @@ data class Presenti(
     val pacchetti: Set<String>,
     val generi: Map<String, List<String>>,
     val catalogo: List<AppOrtix>,
+    /** Per `App.chiave`, la cartella a cui consigliarla; chi manca non ne ha. */
+    val categorie: Map<String, Categoria> = emptyMap(),
 )
 
 object AppInstallate {
@@ -61,7 +63,9 @@ object AppInstallate {
         fila.execute {
             val app = leggi(contesto)
             val pacchetti = contesto.packageManager.getInstalledApplications(0).map { it.packageName }.toSet()
-            val nuove = Presenti(app, pacchetti, Generi.presenti(contesto, app.map { it.pacchetto }.toSet()), CatalogoOrtix.tutte(contesto))
+            val generi = Generi.presenti(contesto, app.map { it.pacchetto }.toSet())
+            val catalogo = CatalogoOrtix.tutte(contesto)
+            val nuove = Presenti(app, pacchetti, generi, catalogo, categorie(contesto, app, catalogo, generi))
             val sparite = Preferiti.elementi.orEmpty().map { it.packageName }.filter { it.isNotEmpty() && it !in pacchetti }.toSet()
             if (sparite.isNotEmpty()) Preferiti.cambia(contesto) { Disposizione.togliApp(it, sparite) }
             if (comunque || nuove != presenti) {
@@ -70,6 +74,15 @@ object AppInstallate {
             }
             app.forEach { Icone.prepara(contesto, it.pacchetto, it.attivita) }
         }
+    }
+
+    private fun categorie(c: Context, app: List<App>, catalogo: List<AppOrtix>, generi: Map<String, List<String>>): Map<String, Categoria> {
+        val ortix = catalogo.map { it.pacchetto }.toSet()
+        // la nostra icona delle notifiche raccolte non è un'app da mettere in cartella con le altre
+        return app.filter { it.pacchetto != c.packageName }.mapNotNull { a ->
+            val dichiarata = runCatching { c.packageManager.getApplicationInfo(a.pacchetto, 0).category }.getOrDefault(-1)
+            Categorie.di(a, ortix, dichiarata, generi)?.let { a.chiave to it }
+        }.toMap()
     }
 
     @Synchronized
