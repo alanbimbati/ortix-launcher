@@ -1,5 +1,8 @@
 # Ortix Launcher
 
+> **Fork modificato e non ufficiale di [Fossify Launcher](https://github.com/FossifyOrg/Launcher)** (1.10.0, GPL-3.0). Non è affiliato a FossifyOrg.
+> *Modified, unofficial fork of Fossify Launcher. [English summary](#english).*
+
 Schermata iniziale per Android quasi vuota: l'ora, pochi preferiti e, sul bordo, l'alfabeto per arrivare a tutte le altre app con un
 pollice. Le notifiche si leggono accanto alle app; quelle che distraggono restano raccolte in un riassunto. Musica e prossimo evento
 compaiono da soli quando servono. Diciassette sfondi di rami Ortix e piante rampicanti,
@@ -26,3 +29,12 @@ Opere originali fatte con il codice: i rami Ortix disegnati con la foglia dei lo
 
 ## Compilare
     strumenti/compila.sh                 # prove e APK di rilascio (firmato se c'è ~/.config/ortix-launcher/firma.env)
+
+## English
+Ortix Launcher is a **modified, unofficial fork of [Fossify Launcher](https://github.com/FossifyOrg/Launcher)** 1.10.0 (with Fossify Commons 6.1.5
+in `commons/`), by FossifyOrg and contributors, derived from Simple Launcher by Tibor Kaputa. It is not affiliated with or endorsed by them;
+please do not report Ortix Launcher bugs to them. Licensed under [GNU GPL 3.0](LICENSE); changes are dated December 2026 and listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+A nearly empty Android home screen: the time, a few favourites, and an alphabet on the edge to reach every other app with one thumb.
+Distracting notifications are collected into a summary. The app has no network permission. Tested on an Android emulator only.
