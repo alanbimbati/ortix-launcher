@@ -6,9 +6,11 @@ qui="$(cd "$(dirname "$0")" && pwd)"; fuori="${1:?cartella di uscita}"; mkdir -p
 SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"; BT="$SDK/build-tools/36.0.0"; PIATTAFORMA="$SDK/platforms/android-36/android.jar"
 export JAVA_HOME="${JAVA_HOME:-$HOME/Android/jdk-21}"; PATH="$JAVA_HOME/bin:$PATH"
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
-chiave="$fuori/prova.jks"
-[ -f "$chiave" ] || keytool -genkeypair -keystore "$chiave" -storepass provaprova -keypass provaprova -alias prova \
-  -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Prova" >/dev/null 2>&1
+# chiave e parola nascono qui, a caso, e restano nella cartella di uscita: mai nel repository
+chiave="$fuori/prova.jks"; parola="$fuori/prova.parola"
+[ -f "$chiave" ] && [ -f "$parola" ] || { rm -f "$chiave"; head -c 18 /dev/urandom | base64 > "$parola"; chmod 600 "$parola"
+  keytool -genkeypair -keystore "$chiave" -storepass:file "$parola" -keypass:file "$parola" -alias prova \
+    -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Prova" >/dev/null 2>&1; }
 mkdir -p "$t/classi" "$t/dex"
 javac -source 17 -target 17 -nowarn -cp "$PIATTAFORMA" -d "$t/classi" "$qui/src/prova/Manda.java" 2>/dev/null
 "$BT/d8" --min-api 26 --lib "$PIATTAFORMA" --output "$t/dex" "$t"/classi/prova/*.class
@@ -28,7 +30,7 @@ M
   "$BT/aapt2" link -o "$t/$id.apk" --manifest "$t/AndroidManifest.xml" -I "$PIATTAFORMA"
   (cd "$t/dex" && zip -q -j "$t/$id.apk" classes.dex)
   "$BT/zipalign" -f 4 "$t/$id.apk" "$fuori/prova-$id.apk"
-  "$BT/apksigner" sign --ks "$chiave" --ks-pass pass:provaprova --key-pass pass:provaprova "$fuori/prova-$id.apk"
+  "$BT/apksigner" sign --ks "$chiave" --ks-pass "file:$parola" --key-pass "file:$parola" "$fuori/prova-$id.apk"
   rm -f "$fuori/prova-$id.apk.idsig"
 done
 ls "$fuori"
