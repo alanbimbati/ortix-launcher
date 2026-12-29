@@ -212,14 +212,19 @@
     </plurals>
     <string name="gesto_sinistra">Swipe left</string>
     <string name="azione_feeder">Feeder panel</string>
+    <string name="feeder_tutti">All</string>
+    <string name="feeder_non_letti">Unread only</string>
+    <string name="feeder_salvati">Saved only</string>
+    <string name="feeder_letto">read</string>
     <string name="feeder_titolo">Feeder</string>
-    <string name="feeder_gruppi">Groups</string>
     <string name="feeder_chiudi">Close</string>
     <string name="feeder_spento">In Ortix Libreria, open Feeder, section Ortix, and turn on “Show in Launcher”.</string>
-    <string name="feeder_ultima_apertura">Titles from the last time the Feeder was open in Libreria.</string>
+    <string name="feeder_ultima_apertura">List from the last time the Feeder was open in Libreria.</string>
     <string name="feeder_senza_gruppo">No group</string>
     <string name="feeder_vuoto">Nothing to read in the chosen groups.</string>
     <string name="feeder_apri">Open the Feeder in Ortix Libreria</string>
     <string name="feeder_scegli_gruppi">Choose groups</string>
     <string name="feeder_manca_libreria">An up-to-date Ortix Libreria is needed.</string>
+    <string name="principale">Main</string>
+    <string name="avanzate">Advanced</string>
 </resources>

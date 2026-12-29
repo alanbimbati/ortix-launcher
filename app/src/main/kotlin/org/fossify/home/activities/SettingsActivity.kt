@@ -61,14 +61,33 @@ class SettingsActivity : PaginaActivity() {
             })
         )
 
+        // ORTIX-103: in alto quello che si usa spesso o serve al primo avvio, sotto il resto.
+        titolo(R.string.principale)
         if (!isDefaultLauncher()) add(
             Riga(
                 getString(R.string.usa_come_home), getString(R.string.usa_come_home_testo),
                 pulsante = getString(R.string.scegli), suPulsante = { apri(Intent(Settings.ACTION_HOME_SETTINGS)) }
             )
         )
-        titolo(R.string.home_screen_settings)
         pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
+        pagina(R.string.gesti, 0, GestiActivity::class.java)
+        pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
+        pagina(R.string.filtro_titolo, 0, FiltroActivity::class.java)
+        scelta(R.string.icone_misura, MISURE.map(::getString), Impostazioni.ICONE.indexOf(i.icona)) {
+            i.icona = Impostazioni.ICONE[it]
+            rifaiIcone()
+        }
+        val suo = if (i.carattere == Carattere.FILE) R.string.carattere_tuo else null
+        val nome = suo ?: Carattere.FAMIGLIE.firstOrNull { it.first == i.carattere }?.second ?: R.string.carattere_sistema
+        add(Riga(getString(R.string.carattere), getString(nome), tocco = ::scegliCarattere))
+        acceso(R.string.sfondo_coperto, R.string.sfondo_coperto_testo, i.sfondoCoperto) { i.sfondoCoperto = it }
+        add(Riga(getString(C.string.customize_colors), tocco = ::startCustomizationActivity))
+        if (isTiramisuPlus()) {
+            add(Riga(getString(C.string.language), Locale.getDefault().displayLanguage, tocco = { launchChangeAppLanguageIntent() }))
+        }
+        pagina(R.string.app_ortix, R.string.app_ortix_testo, AppOrtixActivity::class.java)
+
+        titolo(R.string.avanzate)
         acceso(R.string.nomi_home, R.string.nomi_home_testo, i.nomiNellaHome) { i.nomiNellaHome = it }
         acceso(R.string.nomi_elenco, R.string.nomi_elenco_testo, i.nomiNellElenco) { i.nomiNellElenco = it }
         scelta(R.string.alfabeto, LATI.map(::getString), if (!i.alfabeto) 2 else if (i.alfabetoASinistra) 1 else 0) {
@@ -79,7 +98,6 @@ class SettingsActivity : PaginaActivity() {
         scelta(R.string.orologio_altezza, OROLOGIO.map { getString(it.second) }, OROLOGIO.indexOfFirst { it.first == i.altezzaOrologio }) {
             i.altezzaOrologio = OROLOGIO[it].first
         }
-        pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
         acceso(R.string.musica, R.string.musica_testo, i.musica) { i.musica = it }
         val eventi = i.eventi && Eventi.concesso(this@SettingsActivity)
         acceso(R.string.eventi, R.string.eventi_testo, eventi) {
@@ -89,37 +107,14 @@ class SettingsActivity : PaginaActivity() {
         if (eventi) scelta(R.string.eventi_anticipo, ANTICIPI.map { durata(this@SettingsActivity, it) }, ANTICIPI.indexOf(i.anticipoEventi)) {
             i.anticipoEventi = ANTICIPI[it]
         }
-        pagina(R.string.gesti, 0, GestiActivity::class.java)
-
-        titolo(R.string.notifiche)
-        pagina(R.string.filtro_titolo, 0, FiltroActivity::class.java)
-
-        titolo(R.string.app_ortix)
-        pagina(R.string.app_ortix, R.string.app_ortix_testo, AppOrtixActivity::class.java)
-
-        titolo(R.string.aspetto)
-        scelta(R.string.icone_misura, MISURE.map(::getString), Impostazioni.ICONE.indexOf(i.icona)) {
-            i.icona = Impostazioni.ICONE[it]
-            rifaiIcone()
-        }
+        val pacchetti = PacchettoIcone.disponibili(this@SettingsActivity)
+        val scelto = pacchetti.firstOrNull { it.first == i.pacchettoIcone }?.second ?: getString(R.string.icone_sistema)
+        add(Riga(getString(R.string.pacchetto_icone), scelto, tocco = { scegliIcone(pacchetti) }))
         if (i.pacchettoIcone.isEmpty()) acceso(R.string.icone_tonde, R.string.icone_tonde_testo, i.iconeTonde) {
             i.iconeTonde = it
             rifaiIcone()
         }
-        acceso(R.string.sfondo_coperto, R.string.sfondo_coperto_testo, i.sfondoCoperto) { i.sfondoCoperto = it }
-        val suo = if (i.carattere == Carattere.FILE) R.string.carattere_tuo else null
-        val nome = suo ?: Carattere.FAMIGLIE.firstOrNull { it.first == i.carattere }?.second ?: R.string.carattere_sistema
-        add(Riga(getString(R.string.carattere), getString(nome), tocco = ::scegliCarattere))
-        add(Riga(getString(C.string.customize_colors), tocco = ::startCustomizationActivity))
-        val pacchetti = PacchettoIcone.disponibili(this@SettingsActivity)
-        val scelto = pacchetti.firstOrNull { it.first == i.pacchettoIcone }?.second ?: getString(R.string.icone_sistema)
-        add(Riga(getString(R.string.pacchetto_icone), scelto, tocco = { scegliIcone(pacchetti) }))
-        if (isTiramisuPlus()) {
-            add(Riga(getString(C.string.language), Locale.getDefault().displayLanguage, tocco = { launchChangeAppLanguageIntent() }))
-        }
         pagina(R.string.hidden_icons, 0, NascosteActivity::class.java)
-
-        titolo(R.string.copia)
         add(Riga(getString(R.string.copia_salva), tocco = { salvaCopia.launch("ortix-launcher.json") }))
         add(Riga(getString(R.string.copia_ripristina), tocco = {
             apriCopia.launch(arrayOf("application/json", "text/*", "application/octet-stream"))

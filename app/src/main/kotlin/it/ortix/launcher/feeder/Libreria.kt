@@ -3,16 +3,19 @@ package it.ortix.launcher.feeder
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import org.fossify.home.BuildConfig
 import org.json.JSONArray
+import java.io.FileInputStream
 import java.security.MessageDigest
 
 /**
  * La sorgente vera: l'elenco che Ortix Libreria pubblica in sola lettura. Il Launcher non ha la
- * rete e non legge le notifiche: vede solo identificativo, titolo, stato e gruppo di quello che
- * la persona ha scelto in Libreria.
+ * rete e non legge le notifiche: vede solo quello che la persona ha scelto in Libreria, cioè
+ * identificativo, titolo, sito, data, prime parole, immagine ridotta, stato e gruppo.
  *
  * Il nome di un fornitore lo può prendere qualunque app dove Libreria manca: si legge solo da
  * quello il cui pacchetto ha il certificato di Libreria. Le letture parlano con un altro
@@ -30,16 +33,42 @@ class Libreria(private val context: Context) {
             var accesa = false
             val gruppi = righe(Uri.withAppendedPath(base, "gruppi"), { accesa = it }) { percorso(it.getString(0)) }
             val articoli = righe(Uri.withAppendedPath(base, "articoli"), {}) {
+                // le colonne dopo «quando» ci sono solo dalle Libreria più nuove
+                fun testo(nome: String) = it.getColumnIndex(nome).let { i -> if (i < 0) "" else it.getString(i).orEmpty() }
+                val foto = it.getColumnIndex("immagine")
                 Articolo(
                     id = it.getLong(0), titolo = it.getString(1).orEmpty().take(300),
                     gruppo = percorso(it.getString(2)), letto = it.getInt(3) == 1,
-                    salvato = it.getInt(4) == 1, quando = it.getLong(5)
+                    salvato = it.getInt(4) == 1, quando = it.getLong(5),
+                    sito = testo("sito").take(120), anteprima = testo("anteprima").take(200),
+                    immagine = foto >= 0 && it.getInt(foto) == 1
                 )
             }
             if (accesa) Lettura(Lettura.Stato.PRONTA, gruppi, articoli) else Lettura(Lettura.Stato.SPENTA)
         } catch (_: Exception) {
             // Libreria vecchia, che rifiuta o che risponde male: per il pannello è uguale.
             Lettura(Lettura.Stato.MANCA)
+        }
+    }
+
+    /**
+     * L'immagine ridotta di un articolo, dalla sola Libreria autentica. Il file è di un altro
+     * processo: si controllano peso e misure prima di aprirlo per intero.
+     */
+    fun immagine(id: Long): Bitmap? {
+        val pacchetto = pacchetto() ?: return null
+        return try {
+            val uri = Uri.parse("content://$pacchetto.feeder/v1/immagine/$id")
+            val byte = context.contentResolver.openFileDescriptor(uri, "r")?.use { file ->
+                if (file.statSize !in 1..PESO_IMMAGINE) return null
+                FileInputStream(file.fileDescriptor).readBytes()
+            } ?: return null
+            val misure = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(byte, 0, byte.size, misure)
+            if (misure.outWidth !in 1..LATO || misure.outHeight !in 1..LATO * 2) return null
+            BitmapFactory.decodeByteArray(byte, 0, byte.size)
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -85,5 +114,7 @@ class Libreria(private val context: Context) {
         const val PACCHETTO = "dev.ortix.libreria"
         const val IMPRONTA = "bce7f2281cd956907824ab3061d07e11e8f6517b2f49527f8865b9503e09775c"
         const val MASSIMO = 500
+        const val PESO_IMMAGINE = 128 * 1024L
+        const val LATO = 640
     }
 }

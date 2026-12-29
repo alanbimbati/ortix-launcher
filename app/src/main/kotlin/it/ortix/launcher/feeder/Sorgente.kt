@@ -3,7 +3,9 @@ package it.ortix.launcher.feeder
 /** Un articolo da mostrare nel pannello. [gruppo] sono i nomi dei gruppi, dal più esterno. */
 data class Articolo(
     val id: Long, val gruppo: List<String>, val titolo: String, val quando: Long,
-    val letto: Boolean = false, val salvato: Boolean = false
+    val letto: Boolean = false, val salvato: Boolean = false,
+    /** Vuoti con una Libreria fino alla 1.0.14, che non li pubblica. */
+    val sito: String = "", val anteprima: String = "", val immagine: Boolean = false
 )
 
 /** Quello che la sorgente dà in una lettura. */
