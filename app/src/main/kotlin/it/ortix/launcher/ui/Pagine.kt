@@ -169,7 +169,7 @@ private fun Context.nomeMotivo(m: Motivo) = getString(
 fun PaginaActivity.rigaFermo(stato: Stato): Riga? = when (stato) {
     Stato.SENZA_ACCESSO -> Riga(
         getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_accesso),
-        pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
+        pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
     )
     Stato.SCOLLEGATO -> Riga(
         getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_scollegato),
@@ -218,24 +218,27 @@ class FiltroActivity : PaginaActivity() {
 
     override fun righe(): List<Riga> {
         val concesso = ServizioNotifiche.concesso(this)
-        var stato = ServizioNotifiche.stato(this)
+        val stato = ServizioNotifiche.stato(this)
+        var inAttesa = false
         if (stato == Stato.SCOLLEGATO) {
             ServizioNotifiche.ricollega(this)
             vista.root.removeCallbacks(riguarda)
             // finché Android può ancora collegarlo da solo non lo si chiama fermo
-            if (!ServizioNotifiche.scollegatoDavvero(this)) {
-                vista.root.postDelayed(riguarda, RIGUARDA)
-                stato = Stato.ATTIVO
-            }
+            inAttesa = !ServizioNotifiche.scollegatoDavvero(this)
+            if (inAttesa) vista.root.postDelayed(riguarda, RIGUARDA)
         }
         val raccolte = Archivio.tutte(this).size
         // L'interruttore dice la scelta dell'utente; se il filtro è fermo lo dice la riga subito sotto.
         val inizio = mutableListOf(
             Riga(getString(R.string.filtro_accendi), getString(R.string.filtro_spiega), acceso = impostazioni.filtroAcceso, tocco = ::cambia)
         )
-        inizio += rigaFermo(stato) ?: Riga(
+        inizio += rigaFermo(stato).takeIf { !inAttesa } ?: Riga(
             getString(R.string.stato),
-            if (stato == Stato.ATTIVO) resources.getQuantityString(R.plurals.stato_attivo, raccolte, raccolte) else getString(R.string.stato_spento)
+            when {
+                inAttesa -> getString(R.string.stato_collega)
+                stato == Stato.ATTIVO -> resources.getQuantityString(R.plurals.stato_attivo, raccolte, raccolte)
+                else -> getString(R.string.stato_spento)
+            }
         )
         if (!concesso) {
             if (stato != Stato.SENZA_ACCESSO) inizio += Riga(

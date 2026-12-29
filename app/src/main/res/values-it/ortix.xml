@@ -236,6 +236,7 @@
     <string name="filtro_spegni">Spegni il filtro</string>
     <string name="stato">Stato</string>
     <string name="stato_spento">Spento: tutte le notifiche restano nella tendina.</string>
+    <string name="stato_collega">Si sta collegando…</string>
     <string name="stato_acceso">Acceso</string>
     <string name="scelta_tutto">Raccogli proprio tutto, anche chiamate e sveglie</string>
     <string name="scelta_tutto_conferma">Anche chiamate perse, sveglie e avvisi di sicurezza di %s finiranno nel riassunto senza farsi vedere. Vuoi davvero?</string>

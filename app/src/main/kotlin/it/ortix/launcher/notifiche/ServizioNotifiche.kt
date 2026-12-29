@@ -189,7 +189,7 @@ class ServizioNotifiche : NotificationListenerService() {
         fun ricollega(c: Context) {
             if (attivo != null || !concesso(c)) return
             if (richiesto == 0L) richiesto = SystemClock.elapsedRealtime()
-            runCatching { requestRebind(componente(c)) }
+            runCatching { NotificationListenerService.requestRebind(componente(c)) }
         }
 
         /** Chiesto e passato il tempo di attesa: non è un ritardo, il filtro è fermo. */
@@ -207,7 +207,7 @@ class ServizioNotifiche : NotificationListenerService() {
                 val pm = c.packageManager
                 pm.setComponentEnabledSetting(componente(c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
                 pm.setComponentEnabledSetting(componente(c), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-                requestRebind(componente(c))
+                NotificationListenerService.requestRebind(componente(c))
             }
         }
 

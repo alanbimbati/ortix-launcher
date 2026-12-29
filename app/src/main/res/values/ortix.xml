@@ -232,6 +232,7 @@
     <string name="filtro_spegni">Turn the filter off</string>
     <string name="stato">Status</string>
     <string name="stato_spento">Off: all notifications stay in the shade.</string>
+    <string name="stato_collega">Connecting…</string>
     <string name="stato_acceso">On</string>
     <string name="scelta_tutto">Collect absolutely everything, calls and alarms too</string>
     <string name="scelta_tutto_conferma">Missed calls, alarms and security warnings from %s will also go to the summary without showing up. Are you sure?</string>
