@@ -31,7 +31,7 @@ vederle tutte». TCL T702D, Android 16, Ortix Launcher 0.5.0.
 5. Non sono la causa: `cancelNotification` viene chiamata davvero; il filtro lavora anche se il launcher non
    è la Home predefinita; le notifiche in corso o non cancellabili restano per regola.
 
-Esiti delle prove in emulatore: [prove-notifiche.md](prove-notifiche.md).
+Tutti e cinque i punti sono confermati dalle prove in emulatore: [prove-notifiche.md](prove-notifiche.md).
 
 Sul telefono di Alan la causa più probabile è la 1 (con la 2 che la nasconde); la 3 può sommarsi. Per
 saperlo con certezza basta la riga «Stato» della nuova pagina, oppure, sulla 0.5.0:
@@ -53,7 +53,8 @@ saperlo con certezza basta la riga «Stato» della nuova pagina, oppure, sulla 0
    servizio, lo dicono la Home (riga con «Consenti», che apre la schermata di Android di Ortix Launcher), la
    pagina del filtro (riga «Stato») e «Notifiche raccolte». L'interruttore non risulta mai acceso mentre il
    filtro è fermo senza che accanto sia scritto. Se il servizio è solo scollegato l'app chiede ad Android di
-   ricollegarlo.
+   ricollegarlo e, se dopo 8 secondi non è successo, dice di togliere e ridare l'accesso (l'unico rimedio
+   che in prova ha funzionato).
 4. **Dice che cosa passa.** La pagina del filtro elenca le app che hanno ora notifiche nella tendina, con il
    motivo («Messaggi», «Chiamata o sveglia», «Scelta tua», «In corso»…); toccandole si sceglie.
 5. **Mai senza scelta esplicita:** chiamate, chiamate perse, segreteria, sveglie, avvisi di sistema, errori,
