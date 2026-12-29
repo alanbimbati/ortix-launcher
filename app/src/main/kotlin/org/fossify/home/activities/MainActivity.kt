@@ -90,12 +90,14 @@ import it.ortix.launcher.home.vesti
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.notifiche.Archivio
 import it.ortix.launcher.notifiche.ServizioNotifiche
+import it.ortix.launcher.notifiche.Stato
 import it.ortix.launcher.notifiche.Viva
 import it.ortix.launcher.notifiche.Vive
 import it.ortix.launcher.sfondi.Anteprima
 import it.ortix.launcher.sfondi.Sfondi
 import it.ortix.launcher.sfondi.SfondoOrtix
 import it.ortix.launcher.ui.AppOrtixActivity
+import it.ortix.launcher.ui.FiltroActivity
 import it.ortix.launcher.ui.RiassuntoActivity
 import it.ortix.launcher.ui.chiediAccessoNotifiche
 import java.util.Locale
@@ -168,6 +170,11 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         mostraElenco()
     }
     private val avvisiCambiati: () -> Unit = { runOnUiThread { mostraAvvisi() } }
+    private val statoFiltroCambiato: () -> Unit = { runOnUiThread { mostraDomanda() } }
+    private val riguardaFiltro = Runnable { mostraDomanda() }
+
+    /** L'avviso «il filtro non è collegato» chiuso con la crocetta: non torna finché il launcher resta acceso. */
+    private var scollegatoVisto = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         useDynamicTheme = false
@@ -215,6 +222,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         AppInstallate.ascoltatori.add(appCambiate)
         Vive.ascoltatori.add(avvisiCambiati)
         Archivio.ascoltatori.add(avvisiCambiati)
+        ServizioNotifiche.ascoltatoriStato.add(statoFiltroCambiato)
         Preferiti.carica(this)
         AppInstallate.ricarica(this)
         applicaTinte()
@@ -248,6 +256,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         AppInstallate.ascoltatori.remove(appCambiate)
         Vive.ascoltatori.remove(avvisiCambiati)
         Archivio.ascoltatori.remove(avvisiCambiati)
+        ServizioNotifiche.ascoltatoriStato.remove(statoFiltroCambiato)
+        v.root.removeCallbacks(riguardaFiltro)
         musica.ferma()
         eventi.ferma()
         runCatching { widgetHost.stopListening() }
@@ -472,9 +482,69 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         setOnClickListener { apri(prossimi.first().intento()) }
     }
 
-    /** Musica ed eventi hanno bisogno di un consenso: la Home lo chiede una volta, e solo quando servirebbe. */
+    /**
+     * Il filtro acceso ma fermo si dice sempre, prima di ogni altra cosa. Poi le domande: filtro, sfondi,
+     * musica ed eventi, una volta ciascuna e solo quando servirebbe.
+     */
     private fun mostraDomanda(): Unit = with(v.testata.domanda) {
         val i = impostazioni
+        val stato = ServizioNotifiche.stato(this@MainActivity)
+        if (stato == Stato.SCOLLEGATO) {
+            // Android di solito lo collega da solo in pochi secondi: lo si chiede e si riguarda dopo.
+            ServizioNotifiche.ricollega(this@MainActivity)
+            v.root.removeCallbacks(riguardaFiltro)
+            if (!ServizioNotifiche.scollegatoDavvero(this@MainActivity)) v.root.postDelayed(riguardaFiltro, RIGUARDA_FILTRO)
+        }
+        val senzaAccesso = stato == Stato.SENZA_ACCESSO
+        val scollegato = !scollegatoVisto && ServizioNotifiche.scollegatoDavvero(this@MainActivity)
+        val proposta = !i.filtroAcceso && !i.chiestoFiltro
+        if (i.preferitiScelti && !anteprima.aperta && (senzaAccesso || scollegato || proposta)) {
+            root.isVisible = true
+            suggeritaNome.setText(if (proposta) R.string.filtro_domanda else R.string.filtro_fermo)
+            suggeritaFrase.setText(
+                when {
+                    senzaAccesso -> R.string.filtro_fermo_accesso
+                    scollegato -> R.string.filtro_fermo_scollegato
+                    else -> R.string.filtro_domanda_testo
+                }
+            )
+            suggeritaScarica.setText(
+                when {
+                    senzaAccesso -> R.string.consenti
+                    scollegato -> R.string.vedi
+                    else -> R.string.accendi
+                }
+            )
+            suggeritaChiudi.contentDescription = getString(
+                when {
+                    senzaAccesso -> R.string.filtro_spegni
+                    scollegato -> C.string.close
+                    else -> R.string.no_grazie
+                }
+            )
+            suggeritaScarica.setOnClickListener {
+                when {
+                    senzaAccesso -> chiediAccessoNotifiche()
+                    scollegato -> pagina(FiltroActivity::class.java)
+                    else -> {
+                        i.chiestoFiltro = true
+                        i.filtroAcceso = true
+                        if (ServizioNotifiche.concesso(this@MainActivity)) ServizioNotifiche.riesamina() else chiediAccessoNotifiche()
+                        mostraDomanda()
+                    }
+                }
+            }
+            suggeritaChiudi.setOnClickListener {
+                when {
+                    // spegnerlo è l'unico modo onesto di togliere l'avviso senza dare l'accesso
+                    senzaAccesso -> i.filtroAcceso = false
+                    scollegato -> scollegatoVisto = true
+                    else -> i.chiestoFiltro = true
+                }
+                mostraDomanda()
+            }
+            return@with
+        }
         val musica = i.musica && !i.chiestaMusica && !ServizioNotifiche.concesso(this@MainActivity) &&
             getSystemService(AudioManager::class.java).isMusicActive
         val sfondi = !i.chiestoSfondo && Sfondi.permesso(this@MainActivity)
@@ -1067,6 +1137,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         const val COMANDI = 40 + 10 + 3 * 48
         const val DURATA = 130L
         const val RITORNO = 3000L
+        const val RIGUARDA_FILTRO = 9000L
 
         /** In fondo a tutte le app, e nel menu della Home. */
         val VOCI = listOf(

@@ -18,6 +18,9 @@ import it.ortix.launcher.home.apri
 import it.ortix.launcher.home.durata
 import it.ortix.launcher.icone.PacchettoIcone
 import it.ortix.launcher.impostazioni
+import it.ortix.launcher.notifiche.ServizioNotifiche
+import it.ortix.launcher.notifiche.Stato
+import it.ortix.launcher.ui.chiediAccessoNotifiche
 import it.ortix.launcher.ui.AppOrtixActivity
 import it.ortix.launcher.ui.FiltroActivity
 import it.ortix.launcher.ui.GestiActivity
@@ -61,6 +64,13 @@ class SettingsActivity : PaginaActivity() {
             })
         )
 
+        // il filtro acceso ma senza accesso non sta facendo niente: va detto in cima
+        if (ServizioNotifiche.stato(this@SettingsActivity) == Stato.SENZA_ACCESSO) add(
+            Riga(
+                getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_accesso),
+                pulsante = getString(R.string.consenti), suPulsante = { chiediAccessoNotifiche() }
+            )
+        )
         if (!isDefaultLauncher()) add(
             Riga(
                 getString(R.string.usa_come_home), getString(R.string.usa_come_home_testo),
@@ -92,7 +102,20 @@ class SettingsActivity : PaginaActivity() {
         pagina(R.string.gesti, 0, GestiActivity::class.java)
 
         titolo(R.string.notifiche)
-        pagina(R.string.filtro_titolo, 0, FiltroActivity::class.java)
+        val filtro = ServizioNotifiche.stato(this@SettingsActivity)
+        add(
+            Riga(
+                getString(R.string.filtro_titolo),
+                getString(
+                    when (filtro) {
+                        Stato.SPENTO -> R.string.stato_spento
+                        Stato.SENZA_ACCESSO -> R.string.filtro_fermo_accesso
+                        else -> R.string.stato_acceso
+                    }
+                ),
+                tocco = { startActivity(Intent(this@SettingsActivity, FiltroActivity::class.java)) }
+            )
+        )
 
         titolo(R.string.app_ortix)
         pagina(R.string.app_ortix, R.string.app_ortix_testo, AppOrtixActivity::class.java)

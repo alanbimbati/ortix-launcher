@@ -24,9 +24,12 @@ import it.ortix.launcher.home.scarica
 import it.ortix.launcher.impostazioni
 import it.ortix.launcher.notifiche.Archivio
 import it.ortix.launcher.notifiche.Elenco
+import it.ortix.launcher.notifiche.Motivo
 import it.ortix.launcher.notifiche.Raccolta
 import it.ortix.launcher.notifiche.Scelta
 import it.ortix.launcher.notifiche.ServizioNotifiche
+import it.ortix.launcher.notifiche.Stato
+import it.ortix.launcher.notifiche.Vive
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.isPackageInstalled
@@ -120,13 +123,22 @@ class AppOrtixActivity : PaginaActivity() {
 
 /** Che cosa fare delle notifiche di un'app: dalla pagina del filtro e dal menu nella Home. */
 fun Activity.scegliFiltro(app: String, nome: String, dopo: () -> Unit) {
-    val scelte = listOf(null, Scelta.PASSA, Scelta.RACCOGLI)
+    val scelte = listOf(null, Scelta.PASSA, Scelta.RACCOGLI, Scelta.TUTTO)
     val voci = ArrayList(scelte.mapIndexed { i, s -> RadioItem(i, nomeScelta(s)) })
     if (!impostazioni.filtroAcceso) toast(getString(R.string.filtro_spento_per, nome))
-    RadioGroupDialog(this, voci, scelte.indexOf(impostazioni.scelta(app)), R.string.notifiche_app) {
-        impostazioni.impostaScelta(app, scelte[it as Int])
+    fun imposta(s: Scelta?) {
+        impostazioni.impostaScelta(app, s)
         ServizioNotifiche.riesamina()
         dopo()
+    }
+    RadioGroupDialog(this, voci, scelte.indexOf(impostazioni.scelta(app)), R.string.notifiche_app) {
+        val scelta = scelte[it as Int]
+        // Togliere anche chiamate e sveglie si fa solo dopo averlo letto e confermato.
+        if (scelta == Scelta.TUTTO && impostazioni.scelta(app) != Scelta.TUTTO) {
+            ConfirmationDialog(this, getString(R.string.scelta_tutto_conferma, nome), positive = R.string.scelta_tutto_si) { imposta(scelta) }
+        } else {
+            imposta(scelta)
+        }
     }
 }
 
@@ -135,8 +147,39 @@ private fun Context.nomeScelta(s: Scelta?) = getString(
         null -> R.string.scelta_regole
         Scelta.PASSA -> R.string.scelta_passa
         Scelta.RACCOGLI -> R.string.scelta_raccogli
+        Scelta.TUTTO -> R.string.scelta_tutto
     }
 )
+
+private fun Context.nomeMotivo(m: Motivo) = getString(
+    when (m) {
+        Motivo.SPENTO -> R.string.stato_spento
+        Motivo.DI_SISTEMA -> R.string.motivo_sistema
+        Motivo.IN_CORSO -> R.string.motivo_in_corso
+        Motivo.CODICE -> R.string.motivo_codice
+        Motivo.SCELTA_PASSA -> R.string.motivo_scelta
+        Motivo.URGENTE -> R.string.motivo_urgente
+        Motivo.MESSAGGI -> R.string.motivo_messaggi
+        Motivo.IMPEGNI -> R.string.motivo_impegni
+        Motivo.SCELTA_RACCOGLI, Motivo.DISTRATTIVA -> R.string.motivo_raccolta
+    }
+)
+
+/** Il filtro acceso ma fermo: la stessa riga, con il tasto giusto, ovunque se ne parli. */
+fun PaginaActivity.rigaFermo(stato: Stato): Riga? = when (stato) {
+    Stato.SENZA_ACCESSO -> Riga(
+        getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_accesso),
+        pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
+    )
+    Stato.SCOLLEGATO -> Riga(
+        getString(R.string.filtro_fermo), getString(R.string.filtro_fermo_scollegato),
+        pulsante = getString(R.string.ricollega), suPulsante = {
+            ServizioNotifiche.ricollegaDaCapo(this)
+            aggiorna()
+        }
+    )
+    else -> null
+}
 
 /** Porta alla pagina di Android dove si dà l'accesso alle notifiche. */
 fun Context.chiediAccessoNotifiche() {
@@ -157,15 +200,45 @@ fun Context.chiediAccessoNotifiche() {
 
 class FiltroActivity : PaginaActivity() {
     override val titoloPagina = R.string.filtro_titolo
+    private val cambiato = { aggiorna() }
+    private val riguarda = Runnable { aggiorna() }
+
+    override fun onStart() {
+        super.onStart()
+        ServizioNotifiche.ascoltatoriStato.add(cambiato)
+        Vive.ascoltatori.add(cambiato)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        ServizioNotifiche.ascoltatoriStato.remove(cambiato)
+        Vive.ascoltatori.remove(cambiato)
+        vista.root.removeCallbacks(riguarda)
+    }
 
     override fun righe(): List<Riga> {
         val concesso = ServizioNotifiche.concesso(this)
-        val acceso = impostazioni.filtroAcceso && concesso
+        var stato = ServizioNotifiche.stato(this)
+        if (stato == Stato.SCOLLEGATO) {
+            ServizioNotifiche.ricollega(this)
+            vista.root.removeCallbacks(riguarda)
+            // finché Android può ancora collegarlo da solo non lo si chiama fermo
+            if (!ServizioNotifiche.scollegatoDavvero(this)) {
+                vista.root.postDelayed(riguarda, RIGUARDA)
+                stato = Stato.ATTIVO
+            }
+        }
+        val raccolte = Archivio.tutte(this).size
+        // L'interruttore dice la scelta dell'utente; se il filtro è fermo lo dice la riga subito sotto.
         val inizio = mutableListOf(
-            Riga(getString(R.string.filtro_accendi), getString(R.string.filtro_spiega), acceso = acceso, tocco = ::cambia)
+            Riga(getString(R.string.filtro_accendi), getString(R.string.filtro_spiega), acceso = impostazioni.filtroAcceso, tocco = ::cambia)
+        )
+        inizio += rigaFermo(stato) ?: Riga(
+            getString(R.string.stato),
+            if (stato == Stato.ATTIVO) resources.getQuantityString(R.plurals.stato_attivo, raccolte, raccolte) else getString(R.string.stato_spento)
         )
         if (!concesso) {
-            inizio += Riga(
+            if (stato != Stato.SENZA_ACCESSO) inizio += Riga(
                 getString(R.string.accesso_manca), getString(R.string.accesso_spiega),
                 pulsante = getString(R.string.consenti), suPulsante = ::chiediAccessoNotifiche
             )
@@ -198,6 +271,19 @@ class FiltroActivity : PaginaActivity() {
             pulsante = getString(R.string.vedi),
             suPulsante = { startActivity(Intent(this, RiassuntoActivity::class.java)) }
         )
+        if (stato == Stato.ATTIVO) {
+            val passate = ServizioNotifiche.passate()
+            inizio += Riga(
+                getString(R.string.passano), getString(if (passate.isEmpty()) R.string.passano_niente else R.string.passano_spiega), sezione = true
+            )
+            inizio += passate.map { (id, motivo, quante) ->
+                val app = appNota(id)
+                Riga(
+                    app.nome, resources.getQuantityString(R.plurals.raccolte, quante, quante) + " · " + nomeMotivo(motivo), app.icona,
+                    tocco = { scegliFiltro(id, app.nome, ::aggiorna) }
+                )
+            }
+        }
         inizio += Riga(getString(R.string.filtro_app), getString(R.string.filtro_app_spiega), sezione = true)
         return inizio + appAvviabili().map { a ->
             val scelta = impostazioni.scelta(a.id)
@@ -206,12 +292,16 @@ class FiltroActivity : PaginaActivity() {
     }
 
     private fun cambia() {
-        val concesso = ServizioNotifiche.concesso(this)
-        impostazioni.filtroAcceso = !(impostazioni.filtroAcceso && concesso)
+        impostazioni.chiestoFiltro = true
+        impostazioni.filtroAcceso = !impostazioni.filtroAcceso
         if (impostazioni.filtroAcceso) {
-            if (concesso) ServizioNotifiche.riesamina() else chiediAccessoNotifiche()
+            if (ServizioNotifiche.concesso(this)) ServizioNotifiche.riesamina() else chiediAccessoNotifiche()
         }
         aggiorna()
+    }
+
+    private companion object {
+        const val RIGUARDA = 9000L
     }
 }
 
@@ -232,17 +322,21 @@ class RiassuntoActivity : PaginaActivity() {
 
     override fun righe(): List<Riga> {
         val tutte = Archivio.tutte(this)
+        val stato = ServizioNotifiche.stato(this)
+        // qui non si aspetta: chi apre il riassunto e non trova niente deve sapere subito perché
+        if (stato == Stato.SCOLLEGATO) ServizioNotifiche.ricollega(this)
+        val fermo = listOfNotNull(rigaFermo(stato).takeIf { stato == Stato.SENZA_ACCESSO || ServizioNotifiche.scollegatoDavvero(this) })
         if (tutte.isEmpty()) {
-            val attivo = impostazioni.filtroAcceso && ServizioNotifiche.concesso(this)
-            return listOf(
-                if (attivo) Riga(getString(R.string.riassunto_vuoto))
-                else Riga(
-                    getString(R.string.filtro_spento), pulsante = getString(R.string.vedi),
-                    suPulsante = { startActivity(Intent(this, FiltroActivity::class.java)) }
+            return fermo.ifEmpty {
+                listOf(
+                    if (stato == Stato.SPENTO) Riga(
+                        getString(R.string.filtro_spento), pulsante = getString(R.string.vedi),
+                        suPulsante = { startActivity(Intent(this, FiltroActivity::class.java)) }
+                    ) else Riga(getString(R.string.riassunto_vuoto))
                 )
-            )
+            }
         }
-        return listOf(
+        return fermo + listOf(
             Riga(
                 resources.getQuantityString(R.plurals.raccolte, tutte.size, tutte.size),
                 getString(R.string.riassunto_spiega), pulsante = getString(R.string.svuota), suPulsante = ::svuota
