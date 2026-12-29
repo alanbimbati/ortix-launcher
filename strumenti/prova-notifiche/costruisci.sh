@@ -30,7 +30,7 @@ M
   "$BT/aapt2" link -o "$t/$id.apk" --manifest "$t/AndroidManifest.xml" -I "$PIATTAFORMA"
   (cd "$t/dex" && zip -q -j "$t/$id.apk" classes.dex)
   "$BT/zipalign" -f 4 "$t/$id.apk" "$fuori/prova-$id.apk"
-  "$BT/apksigner" sign --ks "$chiave" --ks-pass "file:$parola" --key-pass "file:$parola" "$fuori/prova-$id.apk"
+  "$BT/apksigner" sign --ks "$chiave" --ks-pass "file:$parola" "$fuori/prova-$id.apk"
   rm -f "$fuori/prova-$id.apk.idsig"
 done
 ls "$fuori"
