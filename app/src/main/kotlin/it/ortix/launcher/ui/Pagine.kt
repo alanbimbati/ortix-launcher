@@ -47,8 +47,9 @@ import org.fossify.home.extensions.hiddenIconsDB
 private data class AppNota(val id: String, val nome: String, val icona: Drawable?)
 
 /** Le app con un'icona nell'elenco, in ordine alfabetico. */
-private fun Context.appAvviabili(): List<AppNota> = packageManager
-    .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+private fun Context.appAvviabili(): List<AppNota> = runCatching {
+    packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+}.getOrDefault(emptyList())
     .distinctBy { it.activityInfo.packageName }
     .filter { it.activityInfo.packageName != packageName }
     .map { AppNota(it.activityInfo.packageName, it.loadLabel(packageManager).toString(), it.loadIcon(packageManager)) }

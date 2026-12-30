@@ -155,3 +155,32 @@ riserva. Prove automatiche 68 su 68, firma e codice controllati sull'APK. Questa
 stata riprovata sul telefono di prova (non era più collegato) e **non** è stata provata su Android 7:
 installazione, icona, Home, elenco, filtro delle notifiche e cartelle su Android 7.1 sono da fare sul
 telefono con Android 7.
+
+## 0.9.1: arresto su Android 7 (30/12/2026)
+La 0.9.0 sul telefono di prova con Android 7.1.2 si arrestava a ogni apertura di Home e impostazioni:
+`getPreferredActivities` per tutti i pacchetti dava una risposta oltre il limite di una chiamata al
+sistema. Corretto in `Context.isDefaultLauncher` (era l'unico uso); gli altri elenchi chiesti al
+sistema passano già a pezzi e fuori dal filo dell'interfaccia, ora sono anche protetti.
+
+Automatiche: 68 su 68. Sul telefono con Android 7.1.2, profilo di prova, installata sopra la 0.9.0,
+senza farla launcher predefinito e senza dare l'accesso alle notifiche:
+
+| Prova | Esito |
+| --- | --- |
+| Apertura della Home | Si apre («Scegli i preferiti» al primo avvio, poi la Home); icona PNG giusta; riga «Usa come Home» presente |
+| Elenco dall'alfabeto | Si apre con tutte le app |
+| Tenere premuto un preferito → «Seleziona più app» → seconda app → «PROVA ORTIX» | Cartella creata nella Home |
+| «Cartelle suggerite» | Propone «Ortix» (13 app; le altre categorie no, perché Android 7 non le dichiara); «Crea» la fa e la proposta sparisce |
+| Cartella «Ortix» aperta con «Mostra “Ortix” nei nomi» spento | Nomi corti, icone tonde giuste |
+| Impostazioni e Gesti | Si aprono; il Feeder nasce «Spento» |
+| Feeder acceso a destra, scorrimento dall'orologio | Scheda «Ortix Libreria non è installata» con «Chiudi» |
+| Ricerca «ortix» | Risponde |
+| Registro | Nessun arresto in tutta la prova |
+
+Alla fine i dati di prova del profilo di prova sono stati azzerati. Nel profilo di Alan (bloccato dal
+suo PIN) la Home è stata solo avviata una volta dietro il blocco, senza arresti e senza tocchi, e poi
+chiusa: lì non si è potuto guardare lo schermo. Non provato su Android 7: filtro delle notifiche
+(serve l'accesso), launcher predefinito, widget, sfondi, aggiornamento con preferiti già scelti.
+Sul telefono con Android 16 la 0.9.1 non è stata provata (non collegato).
+
+Schermate: [Home](schermate/android7-home.png), [cartella](schermate/android7-cartella.png).

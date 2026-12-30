@@ -63,9 +63,17 @@ object AppInstallate {
     fun ricarica(c: Context, comunque: Boolean = false) {
         val contesto = c.applicationContext
         registra(contesto)
-        fila.execute {
+        // Un elenco che Android non riesce a dare non deve fermare il launcher né far sparire preferiti:
+        // si tiene quello di prima e si riprova al prossimo giro.
+        fila.execute { runCatching { leggiTutto(contesto, comunque) } }
+    }
+
+    private fun leggiTutto(contesto: Context, comunque: Boolean) {
+        run {
             val app = leggi(contesto)
             val pacchetti = contesto.packageManager.getInstalledApplications(0).map { it.packageName }.toSet()
+            // un elenco senza nemmeno questo launcher è una risposta rotta: non ci si tolgono preferiti sopra
+            check(contesto.packageName in pacchetti)
             val generi = Generi.presenti(contesto, app.map { it.pacchetto }.toSet())
             val catalogo = CatalogoOrtix.tutte(contesto)
             val nuove = Presenti(app, pacchetti, generi, catalogo, categorie(contesto, app, catalogo, generi))

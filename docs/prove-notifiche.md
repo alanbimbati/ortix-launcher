@@ -51,7 +51,7 @@ Schermate: [domanda](schermate/notifiche-domanda.png), [fermo](schermate/notific
   serviva ed è stato tolto; la pagina dice che cosa fare.
 
 ## Non provato
-- Telefono vero, TCL e Android 16; risparmio energetico del produttore.
+- Telefono vero e Android 16; risparmio energetico del produttore.
 - «Impostazione con limitazioni» di Android per le app installate da file (l'emulatore non la applica con adb).
 - App vere di messaggi, banca e telefono; avvisi di emergenza veri della rete (solo la regola, in automatico).
 - Il tasto «Apri» della riga «scollegato» (è la stessa funzione di «Consenti», che è provata).
@@ -99,7 +99,7 @@ Schermate: [Home](schermate/notifiche-home-ristretto.png), [i due passi](scherma
   restrizioni»: i testi del launcher li nominano tutti e due.
 
 ## Non provato
-- Telefono vero, TCL, Android 16: se lì il blocco ha un altro nome o un'altra strada, la diagnosi lo dirà.
+- Telefono vero, Android 16: se lì il blocco ha un altro nome o un'altra strada, la diagnosi lo dirà.
 - Android 13 e 14, dove il blocco si legge in un altro modo (solo la regola, in automatico).
 - Zapstore vero: provata una sessione senza provenienza dichiarata e una da «negozio»; quale delle due usi Zapstore non lo so.
 - Risparmio energetico e avvio automatico del produttore.

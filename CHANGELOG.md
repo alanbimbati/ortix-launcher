@@ -1,5 +1,9 @@
 # Modifiche
 
+## Ortix Launcher 0.9.1 — dicembre 2026
+### Corretto
+- Android 7: il launcher si arrestava a ogni apertura della Home e delle impostazioni sui telefoni con moltissime «attività preferite» (visto su un telefono con Android 7.1.2). Per sapere se è il launcher predefinito ora chiede ad Android chi risponde al tasto Home, invece dell'elenco di tutti i pacchetti. Gli altri elenchi chiesti al sistema sono protetti: se Android non risponde il launcher resta in piedi con quello che aveva.
+
 ## Ortix Launcher 0.9.0 — dicembre 2026
 Il gesto del Feeder si sceglie, più app si selezionano da qualsiasi app, il launcher propone le cartelle e «Ortix» nei nomi si può nascondere. Si aggiorna sopra la 0.8.0 e la 0.7.0 senza perdere niente. Dettagli in [docs/cartelle.md](docs/cartelle.md) e [docs/feeder.md](docs/feeder.md).
 

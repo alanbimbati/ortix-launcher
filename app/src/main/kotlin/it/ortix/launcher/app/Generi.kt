@@ -27,7 +27,8 @@ object Generi {
         val trovate = NOTI.mapValues { it.value.toMutableList() }
         CATEGORIE.forEach { (genere, categoria) ->
             val intento = Intent(Intent.ACTION_MAIN).addCategory(categoria)
-            val nomi = c.packageManager.queryIntentActivities(intento, 0).map { it.activityInfo.packageName }
+            val nomi = runCatching { c.packageManager.queryIntentActivities(intento, 0).map { it.activityInfo.packageName } }
+                .getOrDefault(emptyList())
             trovate.getValue(genere).addAll(0, nomi)
         }
         runCatching { c.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()

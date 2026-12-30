@@ -1,7 +1,7 @@
 # Il filtro delle notifiche che «non filtra» (0.5.1)
 
 Segnalazione di Alan, 29 dicembre 2026: «Ortix Launcher dovrebbe filtrare le notifiche, invece continuo a
-vederle tutte». TCL T702D, Android 16, Ortix Launcher 0.5.0.
+vederle tutte». Android 16, Ortix Launcher 0.5.0.
 
 ## Che cosa promette oggi il filtro
 - Si imposta in **Impostazioni del launcher → Notifiche → Notifiche distrattive** (`FiltroActivity`), con una
@@ -73,7 +73,7 @@ saperlo con certezza basta la riga «Stato» della nuova pagina, oppure, sulla 0
   Home: il filtro riparte quando Android lo ricollega; la riga «Stato» lo segnala.
 
 ## 29 dicembre 2026, sera: «non riesco ad attivarlo»
-Alan, dopo la 0.5.1 e la 0.6.0 sul TCL con Android 16: «Non riesco attivare la questione delle notifiche anche se ho tutte le impostazioni attivate».
+Alan, dopo la 0.5.1 e la 0.6.0 sul telefono con Android 16: «Non riesco attivare la questione delle notifiche anche se ho tutte le impostazioni attivate».
 
 ### Che cosa può essere
 1. **Impostazioni con restrizioni.** Da Android 13 un'app installata da un file ha l'accesso alle notifiche bloccato: l'interruttore di Android è grigio finché, nelle informazioni dell'app, non si tocca ⋮ e «Consenti impostazioni con restrizioni». Da Android 15 quella voce compare solo dopo aver toccato una volta l'interruttore grigio. La 0.5.1 lo spiegava in una riga generica, in fondo e solo nella pagina del filtro.

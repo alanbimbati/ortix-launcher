@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.pm.LauncherApps
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -57,14 +58,12 @@ fun Context.isDefaultLauncher(): Boolean {
             isRoleAvailable(RoleManager.ROLE_HOME) && isRoleHeld(RoleManager.ROLE_HOME)
         }
     } else {
-        val filters = ArrayList<IntentFilter>()
-        val activities = ArrayList<ComponentName>()
-        @Suppress("DEPRECATION")
-        packageManager.getPreferredActivities(filters, activities, null)
-        return activities.indices.any { i ->
-            activities[i].packageName == packageName &&
-                    filters[i].hasAction(Intent.ACTION_MAIN) &&
-                    filters[i].hasCategory(Intent.CATEGORY_HOME)
-        }
+        // Si chiede ad Android chi risponde al tasto Home, e non l'elenco delle attività preferite di
+        // tutti i pacchetti: su un telefono con migliaia di voci quella risposta supera il limite di una
+        // chiamata al sistema e su Android 7 l'app si arresta (visto con la 0.9.0).
+        runCatching {
+            val casa = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            packageManager.resolveActivity(casa, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName
+        }.getOrDefault(false)
     }
 }

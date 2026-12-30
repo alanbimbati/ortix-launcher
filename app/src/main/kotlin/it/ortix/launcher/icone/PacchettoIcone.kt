@@ -118,7 +118,7 @@ class PacchettoIcone private constructor(val nome: String, private val res: Reso
         private var corrente: PacchettoIcone? = null
 
         fun disponibili(c: Context): List<Pair<String, String>> = AZIONI
-            .flatMap { c.packageManager.queryIntentActivities(Intent(it), 0) }
+            .flatMap { runCatching { c.packageManager.queryIntentActivities(Intent(it), 0) }.getOrDefault(emptyList()) }
             .map { it.activityInfo.packageName }.distinct()
             .map { it to nomeApp(c, it) }.sortedBy { it.second.lowercase() }
 
