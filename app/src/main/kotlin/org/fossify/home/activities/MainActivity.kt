@@ -269,6 +269,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     override fun onStop() {
         super.onStop()
         inPrimoPiano = false
+        it.ortix.launcher.copia.CartellaOrtix.dopoLaHome(this)
         Preferiti.ascoltatori.remove(preferitiCambiati)
         AppInstallate.ascoltatori.remove(appCambiate)
         Vive.ascoltatori.remove(avvisiCambiati)

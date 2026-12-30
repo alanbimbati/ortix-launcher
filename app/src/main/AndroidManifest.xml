@@ -11,6 +11,11 @@
         android:name="android.permission.BIND_APPWIDGET"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Nessun permesso: serve solo a vedere se c'è Ortix, che dà la cartella della disposizione. -->
+    <queries>
+        <package android:name="it.ortix.file" />
+    </queries>
+
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
 
@@ -124,6 +129,11 @@
             android:name="it.ortix.launcher.ui.FiltroActivity"
             android:exported="false"
             android:label="@string/filtro_titolo" />
+
+        <activity
+            android:name="it.ortix.launcher.ui.SincronizzazioneActivity"
+            android:exported="false"
+            android:label="@string/sincronizzazione" />
 
         <activity
             android:name="it.ortix.launcher.ui.GestiActivity"

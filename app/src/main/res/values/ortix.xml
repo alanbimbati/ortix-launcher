@@ -315,4 +315,47 @@
         <item quantity="one">I have one folder to suggest. You decide.</item>
         <item quantity="other">I have %d folders to suggest. You decide which.</item>
     </plurals>
+    <string name="sincronizzazione">Sync</string>
+    <string name="sincronizzazione_testo">Your layout in your Ortix folder, to share with your other devices</string>
+    <string name="sinc_serve_ortix">To keep this data the same on your devices you need the Ortix app.</string>
+    <string name="sinc_non_risponde">Ortix is not answering. Open it once and come back; if that is not enough, update it.</string>
+    <string name="sinc_non_aperto">I could not open Ortix. Open it and try again.</string>
+    <string name="sinc_apri_ortix">Open Ortix</string>
+    <string name="sinc_non_assegnata">No folder</string>
+    <string name="sinc_non_collegata">Not connected</string>
+    <string name="sinc_collegata">Shared · waiting</string>
+    <string name="sinc_in_corso">Syncing</string>
+    <string name="sinc_aggiornata">✓ Synced</string>
+    <string name="sinc_spento">Sync is off</string>
+    <string name="sinc_attesa">Sync is waiting</string>
+    <string name="sinc_errore">Problem with sync</string>
+    <string name="sinc_ignorata">Excluded from sync</string>
+    <string name="sinc_sconosciuto">State not available</string>
+    <string name="sinc_usa_cartella">Use the Ortix folder</string>
+    <string name="sinc_usa_cartella_testo">Favourites, folders and settings stay on the phone; a copy that is always up to date goes there. You confirm it in Ortix.</string>
+    <string name="sinc_usa">Use</string>
+    <string name="sinc_serve_accesso">Ortix did not give access to this folder. Choose it yourself: the picker opens right there.</string>
+    <string name="sinc_copia_il">Copy of this phone: %s</string>
+    <string name="sinc_copia_fallita">The copy of this phone was not written</string>
+    <string name="sinc_salva">Save now</string>
+    <string name="sinc_condividi">Share</string>
+    <string name="sinc_condividi_testo">Choose the devices in Ortix</string>
+    <string name="sinc_smetti">Stop sharing</string>
+    <string name="sinc_allineato">in sync now</string>
+    <string name="sinc_collegato">connected, not yet in sync</string>
+    <string name="sinc_scollegato">not connected</string>
+    <string name="sinc_non_sicurezza">This is not a backup: what you delete here disappears there too.</string>
+    <string name="sinc_copie">Copies in the folder</string>
+    <string name="sinc_nessuna_copia">The layouts of your other phones appear here. The Home of this phone never changes by itself: you decide with “Restore”.</string>
+    <string name="sinc_salvata_il">Saved on %s</string>
+    <string name="sinc_ripristinata">Layout restored</string>
+    <string name="sinc_proposta">Keep your layout in Ortix</string>
+    <string name="sinc_proposta_testo">A copy that is always up to date in your Ortix folder, to share with your other devices.</string>
+    <string name="sinc_arrivata">The layout of %s has arrived</string>
+    <string name="sinc_arrivata_testo">The Home does not change by itself: look at it and restore it if you want.</string>
+    <string name="sinc_altro_telefono">another phone</string>
+    <plurals name="sinc_conflitti">
+        <item quantity="one">%d conflict</item>
+        <item quantity="other">%d conflicts</item>
+    </plurals>
 </resources>

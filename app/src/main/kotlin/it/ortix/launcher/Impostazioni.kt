@@ -156,12 +156,49 @@ class Impostazioni(context: Context) {
     }.apply()
 
     /** Per la copia: tutto tranne il primo avvio e il filtro, che si riaccende a mano. */
-    fun esporta(): Map<String, Any?> = prefs.all.filterKeys { it !in NON_COPIATE }
+    fun esporta(): Map<String, Any?> = prefs.all.filterKeys { !nonCopiata(it) }
+
+    private fun nonCopiata(chiave: String) = chiave in NON_COPIATE || chiave.startsWith(CARTELLA)
+
+    private fun testo(nome: String) = prefs.getString(CARTELLA + nome, "").orEmpty()
+    private fun testo(nome: String, v: String) = prefs.edit().putString(CARTELLA + nome, v).apply()
+
+    /** Quattro lettere a caso che distinguono la copia di questo telefono da quella di uno uguale. */
+    var siglaCopia: String
+        get() = testo("sigla")
+        set(v) = testo("sigla", v)
+
+    /** L'impronta dell'ultima copia scritta nella cartella di Ortix, e quando. */
+    var improntaCopia: String
+        get() = testo("impronta")
+        set(v) = testo("impronta", v)
+    var copiaIl: Long
+        get() = prefs.getLong(CARTELLA + "il", 0)
+        set(v) = prefs.edit().putLong(CARTELLA + "il", v).apply()
+
+    /** La cartella di Ortix è stata assegnata almeno una volta: solo allora la Home ci scrive da sola. */
+    var cartellaUsata by Acceso(CARTELLA + "usata", false)
+
+    /** La pagina «Sincronizzazione» è stata aperta: la proposta in cima alle impostazioni non serve più. */
+    var sincronizzazioneVista by Acceso(CARTELLA + "vista", false)
+
+    /** Le copie degli altri telefoni già mostrate. */
+    var copieViste: Set<String>
+        get() = testo("copie_viste").split('\n').filter { it.isNotEmpty() }.toSet()
+        set(v) = testo("copie_viste", v.joinToString("\n"))
+
+    /** Ripiego: la cartella scelta a mano quando Ortix non dà l'accesso, e per quale percorso vale. */
+    var cartellaScelta: String
+        get() = testo("scelta")
+        set(v) = testo("scelta", v)
+    var percorsoScelta: String
+        get() = testo("percorso_scelta")
+        set(v) = testo("percorso_scelta", v)
 
     fun importa(valori: Map<String, Any?>) {
         prefs.edit().apply {
             valori.forEach { (k, v) ->
-                if (k in NON_COPIATE) return@forEach
+                if (nonCopiata(k)) return@forEach
                 when (v) {
                     is Boolean -> putBoolean(k, v)
                     is String -> putString(k, v)
@@ -179,6 +216,7 @@ class Impostazioni(context: Context) {
         const val ICONA = 40
         val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
         private const val CHIUSO = "ortix_chiuso_"
+        private const val CARTELLA = "cartella_ortix_"
         private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chieste_cartelle", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso", "raccolte_in_tutto", "collegato_il")
     }
 }

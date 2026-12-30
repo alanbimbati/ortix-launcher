@@ -14,12 +14,12 @@ import org.fossify.home.extensions.homeScreenGridItemsDB
 
 /** Porta la disposizione dal telefono al file e dal file al telefono. */
 object Trasferimento {
-    fun testo(c: Context): String = Copia.scrivi(
-        Contenuto(
-            elementi = c.homeScreenGridItemsDB.getAllItems(),
-            nascoste = c.hiddenIconsDB.getHiddenIcons(),
-            ortix = c.impostazioni.esporta(),
-        )
+    fun testo(c: Context): String = Copia.scrivi(contenuto(c))
+
+    fun contenuto(c: Context) = Contenuto(
+        elementi = c.homeScreenGridItemsDB.getAllItems(),
+        nascoste = c.hiddenIconsDB.getHiddenIcons(),
+        ortix = c.impostazioni.esporta(),
     )
 
     fun prepara(c: Context, copia: Contenuto): Ripristino {

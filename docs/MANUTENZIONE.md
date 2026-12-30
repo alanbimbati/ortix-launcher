@@ -21,6 +21,9 @@ Codice nostro in `it.ortix.launcher`. Nel codice di Fossify abbiamo riscritto `M
 
 App Ortix, nomi, indirizzi e APK stanno in `app/src/main/assets/app-ortix.json`.
 
+## Cartella di Ortix
+`app/src/main/java/it/ortix/centro/CentroOrtix.kt` è il client del contratto 2, copiato **senza modifiche** dal repo di Ortix: si aggiorna ricopiandolo e controllando la somma scritta in `stile-ortix/CONTRATTO-ORTIX-2.md`. Il resto sta in `copia/`: `Raccolta.kt` (regole, con prove), `CartellaOrtix.kt` (file e Ortix), `ui/SincronizzazioneActivity.kt` (pagina). Le preferenze che cominciano con `cartella_ortix_` non entrano nella copia. Intento e criteri in [ortix-cartella.md](ortix-cartella.md).
+
 ## Sfondi
 I rami Ortix sono disegni vettoriali, le altre piante modelli in tre dimensioni resi con Blender; tutto scritto in Python, nessuna immagine di altri. Servono circa 1,2 GB, fuori dal repository:
 

@@ -321,4 +321,47 @@
         <item quantity="one">Ho una cartella da proporti. Decidi tu se farla.</item>
         <item quantity="other">Ho %d cartelle da proporti. Decidi tu quali fare.</item>
     </plurals>
+    <string name="sincronizzazione">Sincronizzazione</string>
+    <string name="sincronizzazione_testo">La disposizione nella tua cartella di Ortix, da condividere con gli altri dispositivi</string>
+    <string name="sinc_serve_ortix">Per tenere questi dati uguali sui tuoi dispositivi serve l\'app Ortix.</string>
+    <string name="sinc_non_risponde">Ortix non risponde. Aprilo una volta e torna qui; se non basta, aggiornalo.</string>
+    <string name="sinc_non_aperto">Non sono riuscito ad aprire Ortix. Aprilo e riprova.</string>
+    <string name="sinc_apri_ortix">Apri Ortix</string>
+    <string name="sinc_non_assegnata">Nessuna cartella</string>
+    <string name="sinc_non_collegata">Non collegata</string>
+    <string name="sinc_collegata">Condivisa · in attesa</string>
+    <string name="sinc_in_corso">Sincronizzazione in corso</string>
+    <string name="sinc_aggiornata">✓ Sincronizzata</string>
+    <string name="sinc_spento">Sincronizzazione spenta</string>
+    <string name="sinc_attesa">Sincronizzazione in attesa</string>
+    <string name="sinc_errore">Problema con la sincronizzazione</string>
+    <string name="sinc_ignorata">Esclusa dalla sincronizzazione</string>
+    <string name="sinc_sconosciuto">Stato non disponibile</string>
+    <string name="sinc_usa_cartella">Usa la cartella di Ortix</string>
+    <string name="sinc_usa_cartella_testo">Preferiti, cartelle e impostazioni restano sul telefono; lì va una copia sempre aggiornata. La confermi in Ortix.</string>
+    <string name="sinc_usa">Usa</string>
+    <string name="sinc_serve_accesso">Ortix non ha dato l\'accesso a questa cartella. Sceglila tu: si apre già lì.</string>
+    <string name="sinc_copia_il">Copia di questo telefono: %s</string>
+    <string name="sinc_copia_fallita">La copia di questo telefono non è stata scritta</string>
+    <string name="sinc_salva">Salva adesso</string>
+    <string name="sinc_condividi">Condividi</string>
+    <string name="sinc_condividi_testo">Scegli in Ortix con quali dispositivi</string>
+    <string name="sinc_smetti">Smetti di condividere</string>
+    <string name="sinc_allineato">allineato adesso</string>
+    <string name="sinc_collegato">collegato, non ancora allineato</string>
+    <string name="sinc_scollegato">non collegato</string>
+    <string name="sinc_non_sicurezza">Non è una copia di sicurezza: quello che elimini qui sparisce anche di là.</string>
+    <string name="sinc_copie">Copie nella cartella</string>
+    <string name="sinc_nessuna_copia">Qui compaiono le disposizioni degli altri tuoi telefoni. La Home di questo telefono non cambia da sola: decidi tu con «Ripristina».</string>
+    <string name="sinc_salvata_il">Salvata il %s</string>
+    <string name="sinc_ripristinata">Disposizione ripristinata</string>
+    <string name="sinc_proposta">Tieni la disposizione in Ortix</string>
+    <string name="sinc_proposta_testo">Una copia sempre aggiornata nella tua cartella di Ortix, da condividere con gli altri tuoi dispositivi.</string>
+    <string name="sinc_arrivata">È arrivata la disposizione di %s</string>
+    <string name="sinc_arrivata_testo">La Home non cambia da sola: guardala e, se vuoi, ripristinala.</string>
+    <string name="sinc_altro_telefono">un altro telefono</string>
+    <plurals name="sinc_conflitti">
+        <item quantity="one">%d conflitto</item>
+        <item quantity="other">%d conflitti</item>
+    </plurals>
 </resources>

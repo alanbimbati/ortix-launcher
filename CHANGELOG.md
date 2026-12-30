@@ -1,5 +1,15 @@
 # Modifiche
 
+## Ortix Launcher 0.10.0 — dicembre 2026
+La disposizione ha la sua cartella in Ortix e si può condividere con un altro telefono. Si aggiorna sopra la 0.9.1 senza perdere niente; nessun permesso nuovo. Dettagli in [docs/ortix-cartella.md](docs/ortix-cartella.md).
+
+### Aggiunto
+- Impostazioni → «Sincronizzazione»: con «Usa la cartella di Ortix» (si conferma in Ortix) preferiti, cartelle, app nascoste e impostazioni vengono copiati nella cartella del launcher, di solito `Ortix/Launcher`, e la copia si aggiorna da sola quando cambi qualcosa. La Home continua a vivere sul telefono.
+- «Condividi» e «Smetti di condividere» aprono Ortix; la pagina mostra lo stato, i dispositivi e i conflitti con le parole di Ortix.
+- Sull'altro telefono la disposizione arrivata compare in «Copie nella cartella» con modello e data: la Home non cambia da sola, si rimette con «Ripristina» dopo una conferma. Ogni telefono scrive un file suo, così nessuno sovrascrive l'altro.
+- In cima alle impostazioni un invito a usare la cartella (finché non hai aperto la pagina) e un avviso quando arriva la disposizione di un altro telefono.
+- Senza Ortix il launcher va come prima; «Salva la disposizione in un file» e «Ripristina da un file» restano.
+
 ## Ortix Launcher 0.9.1 — dicembre 2026
 ### Corretto
 - Android 7: il launcher si arrestava a ogni apertura della Home e delle impostazioni sui telefoni con moltissime «attività preferite» (visto su un telefono con Android 7.1.2). Per sapere se è il launcher predefinito ora chiede ad Android chi risponde al tasto Home, invece dell'elenco di tutti i pacchetti. Gli altri elenchi chiesti al sistema sono protetti: se Android non risponde il launcher resta in piedi con quello che aveva.

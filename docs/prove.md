@@ -184,3 +184,54 @@ chiusa: lì non si è potuto guardare lo schermo. Non provato su Android 7: filt
 Sul telefono con Android 16 la 0.9.1 non è stata provata (non collegato).
 
 Schermate: [Home](schermate/android7-home.png), [cartella](schermate/android7-cartella.png).
+
+## 0.10.0: la disposizione nella cartella di Ortix (30/12/2026)
+
+Criteri in [ortix-cartella.md](ortix-cartella.md). Solo dati finti.
+
+**Automatiche**: 75 prove su 75 (7 nuove in `RaccoltaTest`: nome del file, campi nuovi della copia, impronta, una sola
+scrittura finché niente cambia, file sparito, scrittura a metà, copie degli altri e file estranei).
+
+**APK**: firma di rilascio, codice 12, minSdk 25, permessi identici alla 0.9.1 (confronto con `aapt2`), nel manifest
+solo `<queries>` in più. `CentroOrtix.kt` ha la somma del contratto. Riferimenti ad API oltre la 25 nel codice nuovo:
+solo quelli del client, già protetti dai suoi controlli di versione.
+
+**Emulatore (Android 15, italiano) con l'Ortix di prova 0.9.1 per x86_64**
+
+| Prova | Esito |
+|---|---|
+| 0.9.1 con sei preferiti e la cartella «PROVA», poi 0.10.0 sopra, senza Ortix | disposizione identica (confronto del database); pagina: «…serve l'app Ortix.» |
+| Ortix installato e mai aperto | nessun arresto; «Nessuna cartella» e «Usa la cartella di Ortix» |
+| «Usa» → indietro senza confermare | non cambia niente, nessuna cartella creata |
+| «Usa» → «Conferma» | al ritorno «Non collegata» senza riavviare; in `Ortix/Launcher` un file solo con i nove elementi di prima |
+| Home e ritorno senza cambiare niente | file non riscritto (stessa ora) |
+| Un preferito in più, poi fuori dalla Home | la copia si aggiorna da sola |
+| Copia finta di un altro telefono, file rotto, file vuoto, file di testo e una copia in conflitto messi nella cartella | Home invariata; in cima alle impostazioni «È arrivata la disposizione di Telefono Finto B»; la pagina mostra quella copia sola e «1 conflitto» |
+| Rotazione sulla pagina | resta com'è |
+| «Ripristina» → «No» | niente cambia |
+| «Ripristina» → «Ripristina» | la conferma dice 5 elementi e 1 app non installata; Home sostituita; gli altri file hanno le stesse somme di prima; la copia di questo telefono si aggiorna |
+| «Condividi» | si apre Ortix su «Condividi «Launcher»», cartella `Ortix/Launcher` |
+| Ortix disattivato | «Ortix non risponde…» e «Apri Ortix» |
+| Installazione nuova, Ortix senza cartella | in cima alle impostazioni «Tieni la disposizione in Ortix»; sparisce dopo aver visto la pagina |
+| Installazione nuova con la cartella già piena | Ortix dice «C'è già: i suoi file restano.»; le copie di prima compaiono con «Ripristina», la Home resta vuota finché non si sceglie |
+
+Nessun arresto nel registro.
+
+**Telefono di prova con Android 7.1.2, utente di prova, Ortix 0.9.0 pubblicato, interfaccia in inglese**
+
+- 0.9.1 con tre preferiti, poi 0.10.0 sopra: i preferiti ci sono tutti.
+- Con Ortix fermo: «Ortix is not answering…» e «Open Ortix» (su questo telefono il sistema non lascia avviare Ortix
+  da un'altra app); dopo averlo aperto e tornati indietro lo stato compare da solo.
+- «Use» → conferma in Ortix → la copia è nella cartella, scritta con l'accesso dato da Ortix (nessun permesso ai file).
+- Copia finta di un altro telefono: avviso in cima alle impostazioni, «Restore» con conferma, Home sostituita; il file
+  dell'altro telefono resta identico. «Share» apre Ortix sulla cartella.
+- Build finale, dopo aver cancellato i dati del launcher: la copia scritta prima dallo stesso telefono compare fra
+  le copie con «Restore» (è il caso di chi reinstalla); con Ortix 0.9.0 il titolo «Not connected» non è ripetuto.
+- Nessun arresto.
+
+**Non provato**
+
+- Due dispositivi veri collegati: gli stati «in attesa» → «in corso» → «✓ Sincronizzata», l'elenco dei dispositivi e
+  «Smetti di condividere» si sono visti solo nel codice. Il conflitto contato viene da un file finto.
+- Ortix 0.9.2 (non ancora consegnato): la sola ricezione e la cartella riconosciuta dal nome sull'altro telefono.
+- Il telefono principale con Android 16.

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import it.ortix.launcher.Impostazioni
+import it.ortix.launcher.copia.CartellaOrtix
 import it.ortix.launcher.copia.Copia
 import it.ortix.launcher.copia.Trasferimento
 import it.ortix.launcher.home.AppInstallate
@@ -30,6 +31,7 @@ import it.ortix.launcher.ui.InformazioniActivity
 import it.ortix.launcher.ui.NascosteActivity
 import it.ortix.launcher.ui.PaginaActivity
 import it.ortix.launcher.ui.Riga
+import it.ortix.launcher.ui.SincronizzazioneActivity
 import org.fossify.commons.R as C
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
@@ -81,6 +83,20 @@ class SettingsActivity : PaginaActivity() {
                 pulsante = getString(R.string.vedi), suPulsante = { startActivity(Intent(this@SettingsActivity, FiltroActivity::class.java)) }
             )
         )
+        // la cartella di Ortix: si propone una volta, e si dice quando arriva la disposizione di un altro telefono
+        val vediCartella = { startActivity(Intent(this@SettingsActivity, SincronizzazioneActivity::class.java)) }
+        when (val avviso = CartellaOrtix.avviso(this@SettingsActivity)) {
+            is CartellaOrtix.Avviso.Proponi -> add(
+                Riga(getString(R.string.sinc_proposta), getString(R.string.sinc_proposta_testo), pulsante = getString(R.string.vedi), suPulsante = vediCartella)
+            )
+            is CartellaOrtix.Avviso.Arrivata -> add(
+                Riga(
+                    getString(R.string.sinc_arrivata, avviso.dispositivo.ifEmpty { getString(R.string.sinc_altro_telefono) }),
+                    getString(R.string.sinc_arrivata_testo), pulsante = getString(R.string.vedi), suPulsante = vediCartella
+                )
+            )
+            else -> Unit
+        }
         // ORTIX-103: in alto quello che si usa spesso o serve al primo avvio, sotto il resto.
         titolo(R.string.principale)
         if (!isDefaultLauncher()) add(
@@ -154,6 +170,7 @@ class SettingsActivity : PaginaActivity() {
             rifaiIcone()
         }
         pagina(R.string.hidden_icons, 0, NascosteActivity::class.java)
+        pagina(R.string.sincronizzazione, R.string.sincronizzazione_testo, SincronizzazioneActivity::class.java)
         add(Riga(getString(R.string.copia_salva), tocco = { salvaCopia.launch("ortix-launcher.json") }))
         add(Riga(getString(R.string.copia_ripristina), tocco = {
             apriCopia.launch(arrayOf("application/json", "text/*", "application/octet-stream"))

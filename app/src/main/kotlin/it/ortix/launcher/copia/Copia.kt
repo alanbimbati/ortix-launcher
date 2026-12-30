@@ -13,6 +13,10 @@ data class Contenuto(
     val elementi: List<HomeScreenGridItem>,
     val nascoste: List<HiddenIcon>,
     val ortix: Map<String, Any?>,
+    /** Il modello del telefono che l'ha scritta; vuoto nelle copie a mano e in quelle vecchie. */
+    val dispositivo: String = "",
+    /** Quando, in millisecondi; 0 se non si sa. */
+    val salvata: Long = 0,
 )
 
 data class Ripristino(val elementi: List<HomeScreenGridItem>, val widgetSaltati: Int, val appMancanti: Int, val collegamentiSaltati: Int)
@@ -39,6 +43,8 @@ object Copia {
             JSONObject().put("app", it.packageName).put("activity", it.activityName).put("title", it.title)
         }))
         .put("ortix", JSONObject(c.ortix))
+        .apply { if (c.dispositivo.isNotEmpty()) put("dispositivo", c.dispositivo) }
+        .apply { if (c.salvata > 0) put("salvata", c.salvata) }
         .toString(2)
 
     fun leggi(testo: String): Contenuto = try {
@@ -60,6 +66,8 @@ object Copia {
                 HiddenIcon(null, it.getString("app"), it.getString("activity"), it.getString("title"))
             },
             ortix = o.getJSONObject("ortix").let { n -> n.keys().asSequence().associateWith { n.get(it) } },
+            dispositivo = o.optString("dispositivo"),
+            salvata = o.optLong("salvata"),
         )
     } catch (e: org.json.JSONException) {
         throw CopiaNonValida(e.message.orEmpty())
