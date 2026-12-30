@@ -1,5 +1,6 @@
 package org.fossify.home.activities
 
+import android.os.Build
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -47,7 +48,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import it.ortix.launcher.Impostazioni
-import it.ortix.launcher.feeder.FeederActivity
+import it.ortix.launcher.feeder.Foglio
 import it.ortix.launcher.feeder.Pannello
 import it.ortix.launcher.app.AppOrtix
 import it.ortix.launcher.app.Passo
@@ -66,6 +67,9 @@ import it.ortix.launcher.home.Eventi
 import it.ortix.launcher.home.Evento
 import it.ortix.launcher.home.Icone
 import it.ortix.launcher.home.CartellaActivity
+import it.ortix.launcher.home.SuggeriteActivity
+import it.ortix.launcher.home.nomeDi
+import it.ortix.launcher.home.proposteCartelle
 import it.ortix.launcher.home.MenuApp
 import it.ortix.launcher.home.Musica
 import it.ortix.launcher.home.Preferiti
@@ -164,11 +168,13 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         carta.chiudi()
         mostraPreferiti()
         mostraWidget()
+        mostraDomanda()
     }
     private val appCambiate: () -> Unit = {
         disegnati = null
         mostraPreferiti()
         mostraElenco()
+        mostraDomanda()
     }
     private val avvisiCambiati: () -> Unit = { runOnUiThread { mostraAvvisi() } }
     // Android collega o scollega il servizio un attimo prima di scrivere chi ha l'accesso: si riguarda poco dopo.
@@ -187,6 +193,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         useDynamicTheme = false
         super.onCreate(savedInstanceState)
         setContentView(v.root)
+        impostazioni.passaFeederADestra()
         tinte = Tinte.home(this)
         aspetto = Aspetto(this)
         widgetHost = WidgetHost(this)
@@ -211,6 +218,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         menu.chiudi()
         // chi arriva da un'altra app trova la Home come la decide onStart
         if (inPrimoPiano) when {
+            foglio.visibile -> foglio.chiudi()
             carta.aperta -> carta.chiudi()
             elencoAperto -> chiudiElenco()
             anteprima.aperta -> anteprima.chiudi()
@@ -271,6 +279,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         eventi.ferma()
         runCatching { widgetHost.stopListening() }
         if (!isChangingConfigurations) {
+            foglio.chiudi(subito = true)
             carta.chiudi(subito = true)
             anteprima.chiudi()
             if (cercando) chiudiElenco(subito = true) else elenco.illumina(null, v.elencoApp)
@@ -292,6 +301,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     override fun onBackPressedCompat(): Boolean {
         when {
+            foglio.visibile -> foglio.chiudi()
             carta.aperta -> carta.chiudi()
             elencoAperto && v.elencoTesto.text.isNotEmpty() -> v.elencoTesto.text.clear()
             elencoAperto -> chiudiElenco()
@@ -564,8 +574,25 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             getSystemService(AudioManager::class.java).isMusicActive
         val sfondi = !i.chiestoSfondo && Sfondi.permesso(this@MainActivity)
         val calendario = i.eventi && !i.chiestoCalendario && !Eventi.concesso(this@MainActivity)
-        root.isVisible = i.preferitiScelti && !anteprima.aperta && (sfondi || musica || calendario)
+        // una volta sola, e solo se c'è davvero qualcosa da proporre
+        val cartelle = if (i.chiesteCartelle) 0 else proposteCartelle(i.cartelleScartate)?.size ?: 0
+        root.isVisible = i.preferitiScelti && !anteprima.aperta && (sfondi || musica || calendario || cartelle > 0)
         if (!root.isVisible) return@with
+        if (cartelle > 0) {
+            suggeritaNome.setText(R.string.cartelle_domanda)
+            suggeritaFrase.text = resources.getQuantityString(R.plurals.cartelle_domanda_testo, cartelle, cartelle)
+            suggeritaScarica.setText(R.string.guarda)
+            suggeritaChiudi.contentDescription = getString(R.string.no_grazie)
+            suggeritaScarica.setOnClickListener {
+                i.chiesteCartelle = true
+                pagina(SuggeriteActivity::class.java)
+            }
+            suggeritaChiudi.setOnClickListener {
+                i.chiesteCartelle = true
+                mostraDomanda()
+            }
+            return@with
+        }
         if (sfondi) {
             suggeritaNome.setText(R.string.sfondi_domanda)
             suggeritaFrase.setText(R.string.sfondi_domanda_testo)
@@ -649,7 +676,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         val r = OrtixAppBinding.inflate(layoutInflater, v.preferiti, true)
         r.colora(tinte)
         r.vesti(aspetto)
-        r.appNome.text = e.title
+        r.appNome.text = nomeDi(e)
         r.soloIcona(!aspetto.nomiHome && e.type != ITEM_TYPE_FOLDER, aspetto)
         when (e.type) {
             ITEM_TYPE_FOLDER -> r.appIcona.setImageDrawable(
@@ -669,7 +696,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             when (e.type) {
                 ITEM_TYPE_FOLDER -> apriCartella(voce, r.root)
                 ITEM_TYPE_SHORTCUT -> menuSuo()
-                else -> cartaApp(e.packageName, e.activityName, e.title, r.root, menuSuo)
+                else -> cartaApp(e.packageName, e.activityName, nomeDi(e), r.root, menuSuo)
             }
         })
         return e to r
@@ -685,7 +712,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
         carta.apri(voce.elemento.title, voce.dentro.map { e ->
             val viva = vive[e.packageName].takeIf { e.type != ITEM_TYPE_SHORTCUT }
             Carta.Voce(
-                e.title,
+                nomeDi(e),
                 testo = viva?.inBreve?.takeIf { impostazioni.anteprime }.orEmpty(),
                 icona = if (e.type == ITEM_TYPE_SHORTCUT) iconaCollegamento(e) else null,
                 app = if (e.type == ITEM_TYPE_SHORTCUT) null else e.packageName to e.activityName,
@@ -736,11 +763,11 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             val nomi = aspetto.nomiHome || e.type == ITEM_TYPE_FOLDER
             r.appAvviso.isVisible = viva != null && nomi
             r.appPuntino.isVisible = viva == null && app.any { it in puntini }
-            r.root.contentDescription = if (r.appPuntino.isVisible) getString(R.string.con_notifica, e.title) else e.title.takeIf { !nomi }
+            r.root.contentDescription = if (r.appPuntino.isVisible) getString(R.string.con_notifica, nomeDi(e)) else nomeDi(e).takeIf { !nomi }
             // senza nome, al suo posto si legge la notifica
             if (!nomi) r.soloIcona(viva == null, aspetto)
             if (viva != null) {
-                val nome = if (e.type == ITEM_TYPE_FOLDER) tutti.firstOrNull { it.packageName == viva.app }?.title.orEmpty() + ": " else ""
+                val nome = if (e.type == ITEM_TYPE_FOLDER) tutti.firstOrNull { it.packageName == viva.app }?.let(::nomeDi).orEmpty() + ": " else ""
                 val altre = if (viva.quante > 1) " (+${viva.quante - 1})" else ""
                 val dove = if (nomi) r.appAvviso else r.appNome.apply {
                     textSize = 15f
@@ -848,6 +875,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
     override fun comando(c: Riga.Comando) = when (c.nome) {
         R.string.scegli_preferiti -> pagina(PreferitiActivity::class.java)
         R.string.nuova_cartella -> pagina(CartellaActivity::class.java)
+        R.string.cartelle_suggerite -> pagina(SuggeriteActivity::class.java)
         R.string.sfondi_ortix -> apriSfondi()
         R.string.sfondo -> apri(Intent(Intent.ACTION_SET_WALLPAPER))
         R.string.app_ortix -> pagina(AppOrtixActivity::class.java)
@@ -1035,8 +1063,29 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
         gesti.onTouchEvent(e)
+        // il foglio del Feeder segue il dito: quando parte, il tocco è solo suo
+        if (foglio.tocco(e) { if (partenzaLibera && !elencoAperto) latoFeeder() else null }) return true
         return super.dispatchTouchEvent(e)
     }
+
+    /** Il foglio che porta nel Feeder di Ortix Libreria. */
+    private val foglio by lazy {
+        Foglio(this, v.root, annulla = { e ->
+            val via = MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(via)
+            via.recycle()
+        }, chiuso = ::barreDiSistema)
+    }
+
+    /** Da che lato entra il foglio del Feeder: -1 da sinistra (scorrendo a destra), 1 da destra; null se il gesto è spento. */
+    private fun latoFeeder(): Int? = when (impostazioni.versoFeeder) {
+        Gesto.DESTRA -> -1
+        Gesto.SINISTRA -> 1
+        else -> null
+    }
+
+    /** L'ultimo tocco è partito da un punto vuoto, senza carte o pannelli aperti. */
+    private var partenzaLibera = false
 
     /** Si scorre l'elenco finché c'è da scorrere; solo dai bordi parte il gesto. */
     private inner class Scorrimenti : GestureDetector.SimpleOnGestureListener() {
@@ -1053,7 +1102,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             giuInCima = !scorre.canScrollVertically(-1)
             val fascia = resources.getDimension(R.dimen.alfabeto_fascia)
             val sulBordo = if (v.alfabeto.aSinistra) e.x < fascia else e.x > v.root.width - fascia
-            valido = !carta.aperta && !(anteprima.aperta && !elencoAperto) && !(sulBordo && v.alfabeto.isVisible)
+            valido = !carta.aperta && !(anteprima.aperta && !elencoAperto) && !(sulBordo && v.alfabeto.isVisible) && !foglio.visibile
+            partenzaLibera = valido && !daOccupato
             return false
         }
 
@@ -1061,9 +1111,18 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             if (!valido || da == null) return false
             val densita = resources.displayMetrics.density
             // A sinistra solo dal vuoto della Home: sulle righe, sul widget e sulla musica il lato è già loro.
-            if (!elencoAperto && Pannello.versoSinistra(a.x - da.x, a.y - da.y, vx, 72 * densita)) {
-                if (!daOccupato) esegui(Gesto.SINISTRA)
-                return false
+            if (!elencoAperto) {
+                val soglia = 72 * densita
+                val lato = when {
+                    Pannello.versoSinistra(a.x - da.x, a.y - da.y, vx, soglia) -> Gesto.SINISTRA
+                    Pannello.versoDestra(a.x - da.x, a.y - da.y, vx, soglia) -> Gesto.DESTRA
+                    else -> null
+                }
+                if (lato != null) {
+                    // il Feeder lo apre il foglio trascinato; qui restano le altre azioni
+                    if (!daOccupato && lato != impostazioni.versoFeeder) esegui(lato)
+                    return false
+                }
             }
             if (abs(vy) < 2 * abs(vx) || abs(a.y - da.y) < 48 * densita) return false
             when {
@@ -1093,11 +1152,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             Azione.BLOCCA -> blocca()
             Azione.IMPOSTAZIONI -> startActivity(Intent(this, SettingsActivity::class.java))
             Azione.ORTIX -> startActivity(Intent(this, AppOrtixActivity::class.java))
-            Azione.FEEDER -> {
-                startActivity(Intent(this, FeederActivity::class.java))
-                @Suppress("DEPRECATION")
-                overridePendingTransition(R.anim.ortix_entra_da_destra, 0)
-            }
+            Azione.FEEDER -> foglio.apri(latoFeeder() ?: -1)
             Azione.APP -> impostazioni.appDelGesto(gesto).takeIf { it.isNotEmpty() }?.let { apriApp(it, "") }
         }
     }
@@ -1127,7 +1182,8 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
 
     /** «Aggiungi alla schermata Home» da un'altra app: il collegamento diventa un preferito. */
     private fun collegamentoDaFissare(intent: Intent) {
-        if (intent.action != LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT) return
+        // i collegamenti fissati da un'altra app arrivano da Android 8
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || intent.action != LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT) return
         val apps = getSystemService(LauncherApps::class.java)
         val richiesta = apps.getPinItemRequest(intent) ?: return
         val info = richiesta.shortcutInfo ?: return
@@ -1161,6 +1217,7 @@ class MainActivity : SimpleActivity(), ElencoAdapter.Su {
             Riga.Comando(R.string.app_ortix, C.drawable.ic_star_outline_vector),
             Riga.Comando(R.string.scegli_preferiti, R.drawable.ic_voce_preferiti),
             Riga.Comando(R.string.nuova_cartella, C.drawable.ic_folder_outline_vector),
+            Riga.Comando(R.string.cartelle_suggerite, C.drawable.ic_folder_outline_vector),
             Riga.Comando(R.string.sfondi_ortix, R.drawable.ic_voce_foglia),
             Riga.Comando(R.string.sfondo, R.drawable.ic_voce_sfondo),
             Riga.Comando(R.string.impostazioni_launcher, R.drawable.ic_voce_regola),

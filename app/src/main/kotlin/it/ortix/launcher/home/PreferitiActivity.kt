@@ -155,7 +155,7 @@ class PreferitiActivity : SimpleActivity() {
                 sceltaIcona.setImageResource(org.fossify.commons.R.drawable.ic_folder_vector)
                 sceltaIcona.imageTintList = ColorStateList.valueOf(colore)
             } else {
-                sceltaNome.text = e.title
+                sceltaNome.text = nomeDi(e)
                 if (e.icon != null) sceltaIcona.setImageBitmap(e.icon) else Icone.mostra(sceltaIcona, e.packageName, e.activityName)
             }
             sceltaManiglia.setOnTouchListener { _, m ->

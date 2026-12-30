@@ -13,6 +13,7 @@ import it.ortix.launcher.home.Carattere
 import it.ortix.launcher.home.Eventi
 import it.ortix.launcher.home.Icone
 import it.ortix.launcher.home.CartellaActivity
+import it.ortix.launcher.home.SuggeriteActivity
 import it.ortix.launcher.home.PreferitiActivity
 import it.ortix.launcher.home.WidgetActivity
 import it.ortix.launcher.home.apri
@@ -90,6 +91,11 @@ class SettingsActivity : PaginaActivity() {
         )
         pagina(R.string.scegli_preferiti, R.string.scegli_preferiti_testo, PreferitiActivity::class.java)
         pagina(R.string.nuova_cartella, R.string.nuova_cartella_testo, CartellaActivity::class.java)
+        pagina(R.string.cartelle_suggerite, R.string.cartelle_suggerite_testo, SuggeriteActivity::class.java)
+        acceso(R.string.ortix_nei_nomi, R.string.ortix_nei_nomi_testo, i.ortixNeiNomi) {
+            i.ortixNeiNomi = it
+            AppInstallate.ricarica(this@SettingsActivity, comunque = true)
+        }
         pagina(R.string.gesti, 0, GestiActivity::class.java)
         pagina(R.string.widget_in_alto, 0, WidgetActivity::class.java)
         add(

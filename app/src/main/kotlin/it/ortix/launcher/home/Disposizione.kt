@@ -61,7 +61,7 @@ object Disposizione {
     fun icona(app: App) = HomeScreenGridItem().apply {
         packageName = app.pacchetto
         activityName = app.attivita
-        title = app.nome
+        title = app.intero
         type = ITEM_TYPE_ICON
     }
 

@@ -39,7 +39,7 @@
       "frase": "I libri ospitati a casa tua. Serve il server Ortix Libreria.",
       "frase_en": "Books hosted at home. Needs the Ortix Libreria server.",
       "indirizzo": "https://github.com/alanbimbati/libreria-ortix/releases/latest",
-      "apk": "https://github.com/alanbimbati/libreria-ortix/releases/download/v1.0.15/LibreriaOrtix-1.0.15.apk", "mb": 1 },
+      "apk": "https://github.com/alanbimbati/libreria-ortix/releases/download/v1.0.16/LibreriaOrtix-1.0.16.apk", "mb": 1 },
     { "nome": "Ortix Bilancio", "pacchetto": "casa.bilancio.app", "accanto": "soldi",
       "frase": "Bilancio personale in euro e bitcoin, in file tuoi.",
       "frase_en": "Personal budget in euros and bitcoin, in files of yours.",

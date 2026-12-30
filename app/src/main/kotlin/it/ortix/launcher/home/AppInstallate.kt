@@ -1,5 +1,6 @@
 package it.ortix.launcher.home
 
+import android.os.Build
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
@@ -46,8 +47,10 @@ object AppInstallate {
     /** Da chiamare fuori dal filo dell'interfaccia. */
     fun leggi(c: Context, anchePrivate: Boolean = false): List<App> {
         val nascoste = if (anchePrivate) emptySet() else c.hiddenIconsDB.getHiddenIcons().map { it.getIconIdentifier() }.toSet()
+        val conOrtix = c.impostazioni.ortixNeiNomi
         val app = c.getSystemService(LauncherApps::class.java).getActivityList(null, Process.myUserHandle()).map {
-            App(it.componentName.packageName, it.componentName.className, it.label.toString())
+            val nome = it.label.toString()
+            App(it.componentName.packageName, it.componentName.className, Nomi.mostra(nome, conOrtix), nome)
         }.filter {
             // di questo launcher si mostra solo l'icona delle notifiche raccolte
             val propria = it.pacchetto == c.packageName && it.attivita != RiassuntoActivity.icona(c).className
@@ -80,7 +83,9 @@ object AppInstallate {
         val ortix = catalogo.map { it.pacchetto }.toSet()
         // la nostra icona delle notifiche raccolte non è un'app da mettere in cartella con le altre
         return app.filter { it.pacchetto != c.packageName }.mapNotNull { a ->
-            val dichiarata = runCatching { c.packageManager.getApplicationInfo(a.pacchetto, 0).category }.getOrDefault(-1)
+            // Android 7 non conosce le categorie: lì restano il catalogo Ortix, le app note e i generi
+            val dichiarata = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) -1 else
+                runCatching { c.packageManager.getApplicationInfo(a.pacchetto, 0).category }.getOrDefault(-1)
             Categorie.di(a, ortix, dichiarata, generi)?.let { a.chiave to it }
         }.toMap()
     }

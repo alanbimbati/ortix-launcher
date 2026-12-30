@@ -91,3 +91,32 @@ Fonti, consultate il 26 dicembre 2026. *Play Store*, https://play.google.com/sto
 - Una notifica può suonare un istante prima di essere raccolta: Android avvisa il launcher solo dopo averla pubblicata.
 - Android chiede di nuovo il consenso per ogni widget: una copia ripristinata lo dice e non lo rimette.
 - Le app del profilo di lavoro non compaiono, come nella base.
+
+## Android 7 (dalla 0.9.0)
+Alan passa a un telefono con Android 7.1.2 senza Google e vuole il launcher lì sopra: `minSdk` scende a 25,
+senza togliere niente ai telefoni nuovi.
+
+Criteri: l'APK si installa su Android 7.1; ogni chiamata ad Android 8 o più nuovo è dietro un controllo
+di versione o ha un'alternativa; su Android 8+ non cambia niente.
+
+Cosa cambia su Android 7:
+- Icona: quelle adattive non esistono, quindi ci sono PNG di riserva in `mipmap-*dpi` (launcher, tonda,
+  «Notifiche raccolte»). Su Android 8+ vince ancora `mipmap-anydpi-v26`.
+- `Tondo.icona`: le icone delle altre app non sono adattive, si ritagliano a cerchio com'erano.
+- Categorie dichiarate dalle app (`ApplicationInfo.category`): non esistono. Le cartelle suggerite usano
+  solo il catalogo Ortix, l'elenco delle app note e i generi; saranno meno.
+- Carattere scelto da file: `Typeface.createFromFile` al posto di `Typeface.Builder`.
+- Collegamenti fissati da altre app (`PinItemRequest`): Android 7 non li ha.
+- Colori presi dallo sfondo (`WallpaperColors`, da Android 8.1): si usano quelli del tema, come già
+  succedeva su Android 8.0.
+- Gesto del Feeder: Ortix Libreria 1.0.16 chiede Android 8, quindi lì il gesto nasce spento; si accende
+  da Gesti e, senza Libreria, mostra la scheda che lo spiega.
+- Filtro delle notifiche: la riprova del collegamento (`requestUnbind`) è da Android 14 e la diagnosi
+  delle «impostazioni con restrizioni» da Android 13; sotto non servono.
+
+Come si è controllato senza lint (non è in cache e la rete è su SIM): uno script legge il bytecode
+compilato di `app` e `commons` e cerca nell'elenco `api-versions.xml` dell'SDK ogni chiamata nata dopo
+il livello 25; le 15 trovate in `app` sono state guardate una per una (5 corrette, le altre già dietro
+un controllo), le 34 di `commons` sono dietro controlli o in funzioni che il launcher non usa (file,
+contatti, telefono). Non guardati dallo script: attributi nei file XML e comportamenti diversi del
+sistema. Va provato su un telefono con Android 7.

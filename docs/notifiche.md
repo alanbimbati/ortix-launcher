@@ -69,7 +69,7 @@ saperlo con certezza basta la riga «Stato» della nuova pagina, oppure, sulla 0
 
 ## Limiti che restano
 - Una notifica può suonare o affacciarsi un istante prima di essere tolta.
-- Su telefoni con risparmio energetico aggressivo (TCL, Xiaomi…) Android può chiudere il launcher se non è la
+- Su telefoni con risparmio energetico aggressivo (Xiaomi…) Android può chiudere il launcher se non è la
   Home: il filtro riparte quando Android lo ricollega; la riga «Stato» lo segnala.
 
 ## 29 dicembre 2026, sera: «non riesco ad attivarlo»
@@ -94,3 +94,10 @@ Non si può sapere quale dal PC: per questo la pagina deve dire da sola quale pa
 4. «Copia diagnosi» copia un testo breve: versione, Android, modello, da chi è stata installata, launcher predefinito, filtro acceso, accesso, restrizioni, servizio collegato e da quando, batteria senza limiti, raccolte adesso e in tutto, rimaste nella tendina, passo che manca. **Nessun nome di app dell'utente, nessun testo di notifica.**
 5. Home e impostazioni dicono lo stesso passo della pagina.
 6. Provato installando da file (non con `adb install`, che non mette restrizioni) e con un installatore di sessione.
+
+## 0.8.0: riconnessione che riprova davvero
+Sul telefono di Alan (Android 16) dopo un aggiornamento il sistema ha rifiutato l'avvio del
+servizio e `requestRebind` da solo non bastava: Android lo ignora se prima non c'è stato un
+`requestUnbind`. `ServizioNotifiche.ricollega` ora, se dopo 3 secondi il servizio manca ancora e
+Android è 14 o più nuovo, chiede `requestUnbind` e subito `requestRebind`. Provato sul telefono
+(vedi prove.md). Non spegnere e riaccendere il componente: fa perdere il collegamento.

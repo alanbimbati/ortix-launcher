@@ -240,21 +240,7 @@
         <item quantity="many">%d notifiche</item>
         <item quantity="other">%d notifiche</item>
     </plurals>
-    <string name="gesto_sinistra">Scorri a sinistra</string>
-    <string name="azione_feeder">Pannello del Feeder</string>
-    <string name="feeder_tutti">Tutti</string>
-    <string name="feeder_non_letti">Solo da leggere</string>
-    <string name="feeder_salvati">Solo salvati</string>
-    <string name="feeder_letto">letto</string>
-    <string name="feeder_titolo">Feeder</string>
-    <string name="feeder_chiudi">Chiudi</string>
-    <string name="feeder_spento">In Ortix Libreria, apri Feeder, sezione Ortix, e attiva «Mostra nel Launcher».</string>
-    <string name="feeder_ultima_apertura">Elenco dell\'ultima apertura del Feeder in Libreria.</string>
-    <string name="feeder_senza_gruppo">Senza gruppo</string>
-    <string name="feeder_vuoto">Niente da leggere nei gruppi scelti.</string>
-    <string name="feeder_apri">Apri il Feeder in Ortix Libreria</string>
-    <string name="feeder_scegli_gruppi">Scegli i gruppi</string>
-    <string name="feeder_manca_libreria">Serve Ortix Libreria aggiornata.</string>
+    <string name="gesto_sinistra">Scorri verso sinistra</string>
     <string name="principale">Principale</string>
     <string name="avanzate">Avanzate</string>
     <string name="accendi">Accendi</string>
@@ -294,5 +280,45 @@
         <item quantity="one">Funziona: %d notifica raccolta negli ultimi 7 giorni.</item>
         <item quantity="many">Funziona: %d notifiche raccolte negli ultimi 7 giorni.</item>
         <item quantity="other">Funziona: %d notifiche raccolte negli ultimi 7 giorni.</item>
+    </plurals>
+    <string name="azione_feeder">Feeder di Ortix Libreria</string>
+    <string name="feeder_titolo">Feeder</string>
+    <string name="feeder_manca">Con questo gesto si apre il Feeder di Ortix Libreria: gli articoli dei siti che segui. Ortix Libreria non è installata.</string>
+    <string name="feeder_vecchia">Con questo gesto si apre il Feeder di Ortix Libreria. Quella installata è troppo vecchia o non è quella di Ortix: serve la 1.0.16 o più nuova.</string>
+    <string name="feeder_come">Il file si scarica con il browser (circa 1 MB): poi aprilo per installare.</string>
+    <string name="feeder_installa">Installa Ortix Libreria</string>
+    <string name="feeder_aggiorna">Aggiorna Ortix Libreria</string>
+    <string name="feeder_spegni">Spegni questo gesto</string>
+    <string name="feeder_spento_fatto">Gesto spento. Si riaccende da Impostazioni, Gesti.</string>
+    <string name="gesto_destra">Scorri verso destra</string>
+    <string name="feeder_gesto_spento">Spento</string>
+    <string name="feeder_gesto_testo">Da un punto vuoto della Home. Sulle righe dei preferiti lo scorrimento di lato apre la carta dell\'app.</string>
+    <string name="seleziona_app">Seleziona più app</string>
+    <string name="seleziona_titolo">Seleziona le app</string>
+    <string name="aggiungi_a_cartella">Aggiungi a cartella…</string>
+    <string name="aggiunte_a">Aggiunte a «%s»</string>
+    <string name="cartelle_suggerite">Cartelle suggerite</string>
+    <string name="cartelle_suggerite_testo">Il launcher propone, decidi tu</string>
+    <string name="cartelle_suggerite_spiega">Proposte fatte sul telefono guardando il tipo di ogni app, senza usare la rete. Nessuna cartella nasce se non lo dici tu, e quelle che hai già fatto restano come sono.</string>
+    <string name="cartelle_suggerite_niente">Per ora non c\'è niente da proporre: le app che stanno bene insieme sono già in una cartella, o sono troppo poche.</string>
+    <string name="suggerita_tocca">Tocca per cambiarla o scartarla</string>
+    <string name="suggerita_gia">La cartella «%s» c\'è già: queste si possono aggiungere.</string>
+    <string name="suggerita_crea">Crea</string>
+    <string name="suggerita_aggiungi">Aggiungi</string>
+    <string name="suggerita_aggiungi_a">Aggiungi a «%s»</string>
+    <string name="suggerita_cambia">Scegli tu le app e il nome</string>
+    <string name="suggerita_scarta">Non propormela più</string>
+    <string name="suggerite_scartate">Rivedi le proposte scartate</string>
+    <string name="suggerite_scartate_testo">Tornano in questa pagina</string>
+    <string name="cartelle_domanda">Vuoi un po\' d\'ordine?</string>
+    <string name="ortix_nei_nomi">Mostra «Ortix» nei nomi</string>
+    <string name="ortix_nei_nomi_testo">Acceso: «Ortix Note». Spento: «Note». Cercando «ortix» le trovi lo stesso.</string>
+    <plurals name="suggerita_aggiungi_domanda">
+        <item quantity="one">Aggiungo %1$d app alla cartella «%2$s»? Quelle che ha già restano.</item>
+        <item quantity="other">Aggiungo %1$d app alla cartella «%2$s»? Quelle che ha già restano.</item>
+    </plurals>
+    <plurals name="cartelle_domanda_testo">
+        <item quantity="one">Ho una cartella da proporti. Decidi tu se farla.</item>
+        <item quantity="other">Ho %d cartelle da proporti. Decidi tu quali fare.</item>
     </plurals>
 </resources>

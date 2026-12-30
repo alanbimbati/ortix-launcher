@@ -54,3 +54,36 @@ App finte con nome e categoria a scelta (`strumenti/prova-notifiche/costruisci.s
 Non provato: aggiornamento con cartelle già fatte sul telefono vero, TalkBack, inglese a schermo, «Metti in una cartella» → «Nuova cartella» dal menu di un preferito (stessa pagina, con l'app già segnata: solo in automatico la regola).
 
 Schermate: [consigli](schermate/cartelle-consigliate.png), [Home](schermate/cartelle-home.png).
+
+## 0.9.0: selezione che si trova, cartelle suggerite, «Ortix» nei nomi
+Alan, con la 0.8.0: «ancora non riesco selezionare più app insieme per farne una cartella e poi voglio
+che suggerisca da solo le cartelle e per le app ortix scegli se leggere il nome ortix o no».
+
+Perché non ci riusciva: la selezione di più app c'era dalla 0.7.0, ma solo dentro la pagina «Nuova
+cartella», a cui si arriva dal menu della Home (tenendo premuto un punto vuoto), dalle impostazioni o
+da «Metti in una cartella» → «Nuova cartella». Con la Home piena di preferiti il punto vuoto quasi non
+c'è, e sulla singola app niente diceva «da qui ne scegli più d'una».
+
+### Intento
+1. **Selezione**: tenendo premuta un'app (nella Home o nell'elenco) c'è «Seleziona più app». Si apre
+   l'elenco con quell'app già segnata; si toccano le altre. In basso: «Crea la cartella con N app» (il
+   nome è già proposto quando le app hanno lo stesso tipo, e si cambia), «Aggiungi a cartella…» (in
+   una che c'è già, senza togliere quelle che ha), «Annulla».
+2. **Cartelle suggerite**: una pagina che propone cartelle guardando il tipo dichiarato da ogni app
+   (più le app Ortix insieme in «Ortix»). Ogni proposta si accetta («Crea»), si cambia («Scegli tu le
+   app e il nome») o si scarta («Non propormela più»).
+3. **«Mostra “Ortix” nei nomi»**: acceso «Ortix Note», spento «Note».
+
+### Criteri di accettazione
+- «Seleziona più app» è nel menu di ogni app, nella Home e nell'elenco; fatta la cartella si torna dove si era.
+- «Aggiungi a cartella…» non toglie niente alla cartella scelta (`Suggerite.aggiungi`).
+- Le proposte si calcolano sul telefono, senza rete (`Suggerite.proposte`), e solo con le app che non
+  stanno già in una cartella: le cartelle fatte dalla persona non vengono toccate né svuotate.
+- Niente nasce senza un tocco: «Crea» è la conferma; se una cartella con quel nome c'è già la proposta
+  diventa «Aggiungi» e chiede ancora «Aggiungo N app alla cartella…?».
+- Una proposta scartata non torna; «Rivedi le proposte scartate» la fa tornare.
+- Alla pagina si arriva dalle impostazioni, dal menu della Home e da un avviso nella Home che compare
+  una volta sola, e solo se c'è qualcosa da proporre.
+- L'interruttore vale in Home, elenco, ricerca, cartelle e pagine di scelta; cercando «ortix» le app
+  si trovano anche a nome corto (`Alfabeto.cerca` guarda anche il nome intero). Cartelle e scorciatoie
+  non cambiano nome; un'app che si chiama solo «Ortix» resta così. Nel database resta il nome intero.

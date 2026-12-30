@@ -46,4 +46,35 @@
         android:minHeight="56dp"
         android:text="@string/fatto"
         android:textSize="18sp" />
+
+    <LinearLayout
+        android:id="@+id/preferiti_altri"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/preferiti_aggiungi"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/aggiungi_a_cartella"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/preferiti_annulla"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@android:string/cancel"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+    </LinearLayout>
 </LinearLayout>

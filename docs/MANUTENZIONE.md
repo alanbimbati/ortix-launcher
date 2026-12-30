@@ -3,7 +3,7 @@
 ## Compilare e provare
     strumenti/compila.sh        # prove automatiche e APK firmato in app/build/outputs/apk/release/
 
-Aspetta da solo il turno del blocco condiviso, 10 GiB liberi e la batteria. JDK 21 (`~/Android/jdk-21`), Android SDK 36 (`~/Android/Sdk`), Gradle 9.3.1 dal wrapper; l'APK parte da Android 8 (SDK 26).
+Aspetta da solo il turno del blocco condiviso, 10 GiB liberi e la batteria. JDK 21 (`~/Android/jdk-21`), Android SDK 36 (`~/Android/Sdk`), Gradle 9.3.1 dal wrapper; l'APK parte da Android 7.1 (SDK 25) dalla 0.9.0; vedi «Android 7» in [progetto.md](progetto.md).
 
 **Firma**: la chiave e la sua password stanno in `~/.config/ortix-launcher/`, mai nel repository. Senza quella chiave nessuno può più aggiornare l'app: va tenuta in una copia sicura.
 
@@ -44,4 +44,5 @@ I rami Ortix sono disegni vettoriali, le altre piante modelli in tre dimensioni 
 - **Musica e notifiche** dipendono dall'accesso alle notifiche; un'app installata da file può richiedere «Consenti impostazioni con limitazioni».
 - **Filtro delle notifiche**: regole e stato sono in `notifiche/Regole.kt`, senza Android, e si provano con `RegoleTest`. Sul telefono si prova con le app finte di `strumenti/prova-notifiche/` (vedi [notifiche.md](notifiche.md)). Le categorie di `Regole.URGENTI` non si tolgono mai senza la scelta «Raccogli proprio tutto».
 - **Cartelle consigliate**: le regole sono in `home/Categorie.kt`, senza Android (`CategorieTest`). Senza Play Store molte app non dichiarano la categoria: per farle riconoscere si aggiunge il pacchetto a `Categorie.NOTE`. Vedi [cartelle.md](cartelle.md).
+- **Feeder**: lo scorrimento di lato (a destra di suo, si sceglie in Gesti: `VersoFeeder`) apre Ortix Libreria con l'azione `dev.ortix.libreria.action.FEEDER` (`feeder/Libreria.kt`, solo il pacchetto con il certificato della Libreria). Il foglio che segue il dito è `feeder/Foglio.kt`; quando parte e quando si apre lo decide `Pannello` (`FeederTest`). Se la Libreria cambia azione o firma, il foglio mostra la scheda «manca». Vedi [feeder.md](feeder.md).
 - **`applicationId`, chiave di firma e nome di `MainActivity`** non si cambiano mai.

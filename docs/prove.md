@@ -74,3 +74,84 @@ La misura è una media: un puntino bianco del disegno può capitare accanto a un
 - «Scarica tutte», scorciatoie, lettori di musica, calendari e app di messaggi veri.
 
 Le altre funzioni sono state provate sulla 0.3.0 (vedi la storia di questo file) e non sono cambiate.
+
+## 0.8.0: lo scorrimento a sinistra apre il Feeder (30/12/2026)
+APK release firmato, 60 prove automatiche passate. Provato sul telefono di Alan (Android 16,
+Libreria 1.0.16 con il suo server, aggiornando sopra la 0.7.0) e su emulatore Android 15 in italiano.
+
+| Prova | Dove | Esito |
+|---|---|---|
+| Aggiornamento sopra la 0.7.0: preferiti e impostazioni restano | telefono | sì |
+| Trascinamento lento: il foglio segue il dito, la Home si sposta appena | telefono, emulatore | sì ([schermata](schermate/feeder-foglio.png)) |
+| Rilascio prima di un terzo: il foglio torna fuori, non si apre nulla | telefono, emulatore | sì |
+| Rilascio oltre un terzo: si apre il Feeder (lo scatto veloce è provato in emulatore con la scheda) | telefono | sì, 3 volte su 3 |
+| «Indietro» dal Feeder riporta alla Home, senza foglio | telefono | 2 volte su 3: la prima volta la Libreria ha risposto «Premi due volte indietro…» (vedi feeder.md) |
+| Scorrimento da una riga di preferito: resta la carta dell'app | telefono, emulatore | sì |
+| Libreria assente: scheda con «Installa», «Spegni questo gesto», «Chiudi» | emulatore | sì ([schermata](schermate/feeder-scheda-manca.png)) |
+| La scheda si chiude con «Chiudi», «indietro» e trascinando a destra | emulatore | sì |
+| «Installa Ortix Libreria» affida al browser l'indirizzo del catalogo | emulatore | sì (l'intent parte; il file non è stato scaricato) |
+| «Spegni questo gesto»: poi lo scorrimento non fa nulla; da Gesti si riaccende | emulatore | sì ([schermata](schermate/feeder-gesti.png)) |
+| Libreria installata ma senza server: si apre la scelta del server | emulatore | sì; «indietro» lì non torna al Launcher (Libreria) |
+| Feeder da un altro gesto (tasto Home dalla Home) | emulatore | sì |
+| Pagina del filtro, «Nuova cartella», scorrimento in su | emulatore | aprono come prima |
+| Arresti anomali nel registro | telefono, emulatore | nessuno |
+
+### Filtro fermo dopo un aggiornamento, sul telefono
+Appena installata la 0.8.0 la Home diceva «Il filtro delle notifiche è fermo». Nel registro del
+telefono: il sistema del produttore (`AppBootManager`) ha rifiutato l'avvio del servizio
+(`Result[false]`, poi «Unable to bind notification listener service»), e la riconnessione della 0.7.0
+(`requestRebind` da solo) non faceva riprovare Android. Con la correzione (dopo 3 secondi
+`requestUnbind` + `requestRebind`, Android 14+) alla prova successiva: rifiuto alle 15:31:13, avvio
+accettato alle 15:31:17, servizio collegato. Spegnere e riaccendere il componente, provato prima,
+in emulatore toglie il servizio dai collegati e non lo rimette: scartato.
+
+### Non provato
+- Animazione vista da una persona: le schermate a metà corsa dicono che il foglio segue il dito, non quanto è fluido.
+- Feeder dentro la Libreria in emulatore (serve un server): fatto solo sul telefono.
+- TalkBack, inglese sullo schermo, schermo in orizzontale, Android 8–14.
+- Durante le prove sul telefono è arrivata una chiamata vera: uno scorrimento di prova è finito
+  sull'avviso della chiamata (né risposta né rifiuto) e le prove sul telefono si sono fermate lì.
+
+## 0.9.0: gesto del Feeder a scelta, selezione, cartelle suggerite, nomi (30/12/2026)
+Automatiche: 68 su 68 (`NomiTest` nuovo: nomi con e senza «Ortix», ricerca, proposte, aggiunta a una
+cartella, nome proposto; `FeederTest` con i due versi e il passaggio a destra).
+
+Sul telefono di prova (Android 16), installando sopra la 0.8.0 che aveva il gesto a sinistra:
+
+| Prova | Esito |
+| --- | --- |
+| Aggiornamento sopra la 0.8.0 | Riuscito; preferiti e ordine come prima |
+| Passaggio a destra | Gesti mostra «Feeder di Ortix Libreria: Scorri verso destra», «Scorri verso sinistra: Niente» |
+| Trascinamento lungo verso destra dall'orologio | Il foglio entra da sinistra seguendo il dito; al rilascio si apre il Feeder; «indietro» riporta alla Home |
+| Trascinamento corto verso destra | Il foglio torna indietro, si resta nella Home |
+| Trascinamento verso sinistra | Niente, come scelto |
+| Scorrimento di lato su una riga dei preferiti | Resta della riga, il Feeder non si apre |
+| Tenere premuto un preferito → «Seleziona più app» | Pagina «Seleziona le app» con quell'app segnata; in basso «Crea la cartella con N app», «Aggiungi a cartella…», «Annulla» |
+| Seconda app segnata, «Crea la cartella» | Nome proposto «Ortix» (due app Ortix), cambiato in «PROVA ORTIX»; cartella al posto della prima app, ritorno alla Home |
+| Terza app → «Aggiungi a cartella…» → «PROVA ORTIX» | Entra nella cartella, le altre due restano |
+| Rotazione dello schermo a selezione aperta | I segni restano |
+| «Cartelle suggerite» | Cinque proposte; le tre app già in «PROVA ORTIX» non vengono riproposte |
+| «Non propormela più», poi «Rivedi le proposte scartate» | La proposta sparisce e torna |
+| «Scegli tu le app e il nome» | Selezione con le app della proposta segnate e il suo nome già scritto; «Annulla» non crea niente |
+| Avviso nella Home «Vuoi un po' d'ordine?» | Compare con il numero delle proposte (lasciato lì, non toccato) |
+| «Mostra “Ortix” nei nomi» spento | Home, cartella ed elenco con i nomi corti; l'app che si chiama solo «Ortix» e il nome della cartella restano; cercando «ortix» escono le app Ortix, cercando «not» esce «Note» |
+| Alla fine | Interruttore di nuovo acceso, «Sciogli la cartella» su «PROVA ORTIX»: la Home è nell'ordine di prima. Nessun arresto nel registro |
+
+Non provato: lo scatto veloce e corto verso destra (con i comandi di prova non apre: a mano va
+riguardato), «Crea» su una proposta e «Aggiungi» a una cartella con lo stesso nome (avrebbero cambiato
+la Home vera: coperti solo dalle prove automatiche), il verso «sinistra» scelto a mano (provato nella
+0.8.0), chi aveva spento il gesto nella 0.8.0 (solo in automatico), TalkBack, inglese a schermo,
+emulatore (non usato: batteria e regola del telefono vero).
+
+Da sapere: «Lavoro e studio» sul telefono di prova raccoglie decine di app, perché molte app
+dichiarano ad Android la categoria «produttività». Si può scartare o cambiare; una soglia massima è
+una scelta da fare.
+
+Schermate: [gesti](schermate/gesti-feeder-090.png), [selezione](schermate/seleziona-app.png).
+
+Dopo queste prove la build è stata rifatta con tre cose in più: «Nuova cartella» dal menu resta aperta
+dopo aver creato una cartella (com'era prima), `minSdk` 25 con i controlli di versione, le icone PNG di
+riserva. Prove automatiche 68 su 68, firma e codice controllati sull'APK. Questa build finale **non** è
+stata riprovata sul telefono di prova (non era più collegato) e **non** è stata provata su Android 7:
+installazione, icona, Home, elenco, filtro delle notifiche e cartelle su Android 7.1 sono da fare sul
+telefono con Android 7.

@@ -82,7 +82,7 @@ class AppOrtixActivity : PaginaActivity() {
         )
         inizio += Riga("", getString(R.string.app_ortix_spiega))
         val presenti = AppInstallate.presenti?.app ?: AppInstallate.leggi(this)
-        val catalogo = CatalogoOrtix.conInstallate(CatalogoOrtix.tutte(this), presenti.filter { it.pacchetto != packageName }.map { it.pacchetto to it.nome })
+        val catalogo = CatalogoOrtix.conInstallate(CatalogoOrtix.tutte(this), presenti.filter { it.pacchetto != packageName }.map { it.pacchetto to it.intero })
         val mancano = CatalogoOrtix.daScaricare(catalogo) { isPackageInstalled(it) }
         if (mancano.isNotEmpty()) inizio += Riga(
             getString(R.string.scarica_tutte), resources.getQuantityString(R.plurals.scarica_tutte_testo, mancano.size, mancano.size, mancano.sumOf { it.mb }),
@@ -462,12 +462,25 @@ class RiassuntoActivity : PaginaActivity() {
 class GestiActivity : PaginaActivity() {
     override val titoloPagina = R.string.gesti
 
-    override fun righe() = Gesto.entries.map { g ->
+    override fun righe() = listOf(
+        Riga(getString(R.string.azione_feeder), getString(impostazioni.versoFeeder?.nome ?: R.string.feeder_gesto_spento) +
+            "\n" + getString(R.string.feeder_gesto_testo), tocco = ::scegliFeeder)
+    ) + Gesto.entries.map { g ->
         val azione = impostazioni.azione(g)
         val app = impostazioni.appDelGesto(g)
         val valore = if (azione == Azione.APP && app.isNotEmpty()) appNota(app).nome else getString(azione.nome)
         Riga(getString(g.nome), valore, tocco = { scegli(g, azione) })
     } + Riga("", getString(R.string.gesti_nota))
+
+    /** Il Feeder ha la sua riga: da che parte si scorre, o spento. */
+    private fun scegliFeeder() {
+        val versi = listOf(Gesto.DESTRA, Gesto.SINISTRA, null)
+        val voci = ArrayList(versi.mapIndexed { i, g -> RadioItem(i, getString(g?.nome ?: R.string.feeder_gesto_spento)) })
+        RadioGroupDialog(this, voci, versi.indexOf(impostazioni.versoFeeder)) {
+            impostazioni.versoFeeder = versi[it as Int]
+            aggiorna()
+        }
+    }
 
     private fun scegli(g: Gesto, attuale: Azione) {
         val voci = ArrayList(Azione.entries.map { RadioItem(it.ordinal, getString(it.nome)) })

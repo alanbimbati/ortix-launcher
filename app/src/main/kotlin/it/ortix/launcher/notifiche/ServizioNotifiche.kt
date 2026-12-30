@@ -28,6 +28,7 @@ class ServizioNotifiche : NotificationListenerService() {
     override fun onListenerConnected() {
         attivo = this
         richiesto = 0
+        riprovato = false
         impostazioni.collegatoIl = System.currentTimeMillis()
         riesamina()
         ascoltatoriStato.forEach { it() }
@@ -173,6 +174,7 @@ class ServizioNotifiche : NotificationListenerService() {
         private const val CREATO_DA_ANDROID = 0x400
         private const val ATTESA_COLLEGAMENTO = 8000L
         private const val ATTESA_RICHIESTA = 2000L
+        private const val ATTESA_RIPROVA = 3000L
 
         // AppOpsManager.OPSTR_ACCESS_RESTRICTED_SETTINGS, che Android non rende pubblico
         private const val RESTRIZIONI = "android:access_restricted_settings"
@@ -183,6 +185,10 @@ class ServizioNotifiche : NotificationListenerService() {
         /** Quando si è chiesto ad Android di ricollegare il servizio; 0 se non serve. */
         @Volatile
         private var richiesto = 0L
+
+        /** Si è già chiesto di scollegare e ricollegare da quando il servizio manca. */
+        @Volatile
+        private var riprovato = false
 
         /** Chi vuole sapere quando Android collega o scollega il servizio. */
         val ascoltatoriStato = CopyOnWriteArraySet<() -> Unit>()
@@ -221,13 +227,26 @@ class ServizioNotifiche : NotificationListenerService() {
         fun rimaste(): Int = attivo?.run { presenti().count { it.isClearable && !it.sommario && it.packageName != packageName } } ?: 0
 
         /**
-         * Android collega il servizio da solo, ma può metterci qualche secondo o dimenticarsene: lo si
-         * chiede, e si ricorda da quando. Se non basta (provato: spegnere e riaccendere il componente non
-         * serve) resta solo togliere e ridare l'accesso, e lo si dice all'utente.
+         * Android collega il servizio da solo, ma può metterci qualche secondo o non riuscirci: lo si
+         * chiede, e si ricorda da quando. Da solo `requestRebind` vale soltanto dopo un `requestUnbind`:
+         * se dopo qualche secondo il servizio non c'è ancora, da Android 14 si chiedono tutti e due, e
+         * Android riprova davvero. Serve quando il sistema ha rifiutato il primo avvio (visto su un TCL
+         * con Android 16 subito dopo un aggiornamento: «Unable to bind notification listener service»).
+         * Spegnere e riaccendere il componente invece non serve, anzi lo lascia scollegato (provato su
+         * Android 15). Se non basta resta togliere e ridare l'accesso, e lo si dice all'utente.
          */
         fun ricollega(c: Context) {
             if (attivo != null || !concesso(c)) return
-            if (richiesto == 0L) richiesto = SystemClock.elapsedRealtime()
+            val ora = SystemClock.elapsedRealtime()
+            val app = c.applicationContext
+            if (richiesto == 0L) {
+                richiesto = ora
+                Handler(Looper.getMainLooper()).postDelayed({ ricollega(app) }, ATTESA_RIPROVA + 200)
+            }
+            if (!riprovato && ora - richiesto >= ATTESA_RIPROVA && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                riprovato = true
+                runCatching { NotificationListenerService.requestUnbind(componente(c)) }
+            }
             runCatching { NotificationListenerService.requestRebind(componente(c)) }
         }
 

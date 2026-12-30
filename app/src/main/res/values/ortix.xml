@@ -236,20 +236,6 @@
         <item quantity="other">%d notifications</item>
     </plurals>
     <string name="gesto_sinistra">Swipe left</string>
-    <string name="azione_feeder">Feeder panel</string>
-    <string name="feeder_tutti">All</string>
-    <string name="feeder_non_letti">Unread only</string>
-    <string name="feeder_salvati">Saved only</string>
-    <string name="feeder_letto">read</string>
-    <string name="feeder_titolo">Feeder</string>
-    <string name="feeder_chiudi">Close</string>
-    <string name="feeder_spento">In Ortix Libreria, open Feeder, section Ortix, and turn on “Show in Launcher”.</string>
-    <string name="feeder_ultima_apertura">List from the last time the Feeder was open in Libreria.</string>
-    <string name="feeder_senza_gruppo">No group</string>
-    <string name="feeder_vuoto">Nothing to read in the chosen groups.</string>
-    <string name="feeder_apri">Open the Feeder in Ortix Libreria</string>
-    <string name="feeder_scegli_gruppi">Choose groups</string>
-    <string name="feeder_manca_libreria">An up-to-date Ortix Libreria is needed.</string>
     <string name="principale">Main</string>
     <string name="avanzate">Advanced</string>
     <string name="accendi">Turn on</string>
@@ -288,5 +274,45 @@
     <plurals name="stato_attivo">
         <item quantity="one">Working: %d notification collected in the last 7 days.</item>
         <item quantity="other">Working: %d notifications collected in the last 7 days.</item>
+    </plurals>
+    <string name="azione_feeder">Feeder in Ortix Libreria</string>
+    <string name="feeder_titolo">Feeder</string>
+    <string name="feeder_manca">This gesture opens the Feeder in Ortix Libreria: the articles from the sites you follow. Ortix Libreria is not installed.</string>
+    <string name="feeder_vecchia">This gesture opens the Feeder in Ortix Libreria. The one installed is too old or is not the Ortix one: version 1.0.16 or newer is needed.</string>
+    <string name="feeder_come">The file is downloaded by the browser (about 1 MB): then open it to install.</string>
+    <string name="feeder_installa">Install Ortix Libreria</string>
+    <string name="feeder_aggiorna">Update Ortix Libreria</string>
+    <string name="feeder_spegni">Turn this gesture off</string>
+    <string name="feeder_spento_fatto">Gesture turned off. Turn it back on in Settings, Gestures.</string>
+    <string name="gesto_destra">Swipe right</string>
+    <string name="feeder_gesto_spento">Off</string>
+    <string name="feeder_gesto_testo">From an empty spot on the Home screen. On favourite rows a sideways swipe opens the app card.</string>
+    <string name="seleziona_app">Select several apps</string>
+    <string name="seleziona_titolo">Select apps</string>
+    <string name="aggiungi_a_cartella">Add to folder…</string>
+    <string name="aggiunte_a">Added to “%s”</string>
+    <string name="cartelle_suggerite">Suggested folders</string>
+    <string name="cartelle_suggerite_testo">The launcher suggests, you decide</string>
+    <string name="cartelle_suggerite_spiega">Suggestions are worked out on the phone from the kind of each app, without the network. No folder is made unless you say so, and the ones you already made stay as they are.</string>
+    <string name="cartelle_suggerite_niente">Nothing to suggest for now: apps that belong together are already in a folder, or there are too few.</string>
+    <string name="suggerita_tocca">Tap to change or discard it</string>
+    <string name="suggerita_gia">The folder “%s” already exists: these can be added to it.</string>
+    <string name="suggerita_crea">Create</string>
+    <string name="suggerita_aggiungi">Add</string>
+    <string name="suggerita_aggiungi_a">Add to “%s”</string>
+    <string name="suggerita_cambia">Choose apps and name yourself</string>
+    <string name="suggerita_scarta">Don\'t suggest it again</string>
+    <string name="suggerite_scartate">Review discarded suggestions</string>
+    <string name="suggerite_scartate_testo">They come back to this page</string>
+    <string name="cartelle_domanda">Want things tidier?</string>
+    <string name="ortix_nei_nomi">Show “Ortix” in names</string>
+    <string name="ortix_nei_nomi_testo">On: “Ortix Note”. Off: “Note”. Searching “ortix” still finds them.</string>
+    <plurals name="suggerita_aggiungi_domanda">
+        <item quantity="one">Add %1$d app to the folder “%2$s”? The ones it has stay.</item>
+        <item quantity="other">Add %1$d apps to the folder “%2$s”? The ones it has stay.</item>
+    </plurals>
+    <plurals name="cartelle_domanda_testo">
+        <item quantity="one">I have one folder to suggest. You decide.</item>
+        <item quantity="other">I have %d folders to suggest. You decide which.</item>
     </plurals>
 </resources>

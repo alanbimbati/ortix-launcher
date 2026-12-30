@@ -1,40 +1,31 @@
 package it.ortix.launcher.feeder
 
-/** Un articolo da mostrare nel pannello. [gruppo] sono i nomi dei gruppi, dal più esterno. */
-data class Articolo(
-    val id: Long, val gruppo: List<String>, val titolo: String, val quando: Long,
-    val letto: Boolean = false, val salvato: Boolean = false,
-    /** Vuoti con una Libreria fino alla 1.0.14, che non li pubblica. */
-    val sito: String = "", val anteprima: String = "", val immagine: Boolean = false
-)
+import kotlin.math.abs
 
-/** Quello che la sorgente dà in una lettura. */
-data class Lettura(
-    val stato: Stato,
-    /** I gruppi che la persona ha scelto di mostrare, dentro Libreria. */
-    val gruppi: List<List<String>> = emptyList(),
-    val articoli: List<Articolo> = emptyList()
-) {
-    /** MANCA: niente Libreria autentica da leggere. SPENTA: «Mostra nel Launcher» non è acceso. */
-    enum class Stato { MANCA, SPENTA, PRONTA }
-}
-
-/** La scelta dei gruppi e il gesto, senza Android: si provano da soli. */
+/** Il gesto del foglio, senza Android: si prova da solo. */
 object Pannello {
-    /** Non vuota anche per i feed senza gruppo, così la scelta si salva. */
-    fun chiave(gruppo: List<String>) = if (gruppo.isEmpty()) "\u001d" else gruppo.joinToString("\u001f")
-
-    /** Nessun gruppo scelto vuol dire tutti; un gruppo comprende i suoi sottogruppi. */
-    fun filtra(articoli: List<Articolo>, scelti: Set<String>): List<Articolo> {
-        val ordinati = articoli.sortedByDescending { it.quando }
-        if (scelti.isEmpty()) return ordinati
-        return ordinati.filter { a ->
-            if (a.gruppo.isEmpty()) chiave(a.gruppo) in scelti
-            else (1..a.gruppo.size).any { chiave(a.gruppo.take(it)) in scelti }
-        }
-    }
-
     /** Uno scorrimento verso sinistra: abbastanza lungo e più orizzontale che verticale. */
     fun versoSinistra(dx: Float, dy: Float, vx: Float, soglia: Float) =
-        dx < -soglia && vx < 0 && -dx > 2 * kotlin.math.abs(dy)
+        dx < -soglia && vx < 0 && -dx > 2 * abs(dy)
+
+    /** Lo stesso allo specchio. */
+    fun versoDestra(dx: Float, dy: Float, vx: Float, soglia: Float) = versoSinistra(-dx, dy, -vx, soglia)
+
+    /**
+     * Il dito ha cominciato a trascinare il foglio: oltre il gioco del tocco, più di lato che in
+     * verticale. Con il foglio che entra da destra, per aprire si va a sinistra e per chiudere a
+     * destra; per quello che entra da sinistra si passano [dx] e velocità cambiati di segno.
+     */
+    fun parte(dx: Float, dy: Float, gioco: Float, apre: Boolean) =
+        abs(dx) > gioco && abs(dx) > 2 * abs(dy) && (dx < 0) == apre
+
+    /**
+     * Al rilascio, quanto del foglio è dentro ([dentro], da 0 a 1) e la velocità del dito: uno
+     * scatto decide da solo, altrimenti conta se si è passato un terzo. Vero se il foglio si apre.
+     */
+    fun siApre(dentro: Float, vx: Float, scatto: Float) = when {
+        vx < -scatto -> true
+        vx > scatto -> false
+        else -> dentro > 1f / 3
+    }
 }

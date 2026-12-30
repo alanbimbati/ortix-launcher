@@ -38,7 +38,7 @@ object Categorie {
      * [generi]: per ogni genere i pacchetti presenti.
      */
     fun di(app: App, ortix: Set<String>, android: Int, generi: Map<String, List<String>>): Categoria? = when {
-        app.pacchetto in ortix || CatalogoOrtix.eOrtix(app.nome) -> Categoria.ORTIX
+        app.pacchetto in ortix || CatalogoOrtix.eOrtix(app.intero) -> Categoria.ORTIX
         else -> NOTE[app.pacchetto] ?: DI_ANDROID[android]
             ?: DEI_GENERI.entries.firstOrNull { (genere, _) -> app.pacchetto in generi[genere].orEmpty() }?.value
     }
@@ -51,6 +51,10 @@ object Categorie {
         app.mapNotNull { a -> categoria(a)?.let { it to a } }.groupBy({ it.first }, { it.second })
             .filter { (c, sue) -> (c == Categoria.ORTIX || sue.size >= MINIMO) && !insieme(sue) }
             .map { (c, sue) -> Consiglio(c, sue) }.sortedBy { it.categoria }
+
+    /** La categoria che hanno tutte, per proporre il nome di una cartella; con una sola app non si indovina. */
+    fun comune(categorie: List<Categoria?>): Categoria? =
+        categorie.distinct().singleOrNull()?.takeIf { categorie.size >= MINIMO || it == Categoria.ORTIX }
 
     private const val MINIMO = 2
 }

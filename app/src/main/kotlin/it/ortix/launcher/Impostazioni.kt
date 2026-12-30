@@ -3,6 +3,7 @@ package it.ortix.launcher
 import android.content.Context
 import it.ortix.launcher.gesti.Azione
 import it.ortix.launcher.gesti.Gesto
+import it.ortix.launcher.gesti.VersoFeeder
 import it.ortix.launcher.notifiche.Scelta
 import kotlin.reflect.KProperty
 
@@ -53,6 +54,17 @@ class Impostazioni(context: Context) {
     /** La raccolta di sfondi si propone una volta sola. */
     var chiestoSfondo by Acceso("chiesto_sfondo", false)
 
+    /** «Ortix Note» oppure «Note»: vale dove il launcher scrive il nome di un'app. */
+    var ortixNeiNomi by Acceso("ortix_nei_nomi", true)
+
+    /** La domanda nella Home sulle cartelle suggerite è già stata fatta. */
+    var chiesteCartelle by Acceso("chieste_cartelle", false)
+
+    /** I nomi delle [it.ortix.launcher.home.Categoria] che la persona non vuole vedersi proporre. */
+    var cartelleScartate: Set<String>
+        get() = prefs.getString("cartelle_scartate", "").orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+        set(v) = prefs.edit().putString("cartelle_scartate", v.joinToString(",")).apply()
+
     /** «id:numero»: il numero è quello che Android dà a ogni sfondo, e cambia se lo cambia qualcun altro. */
     var sfondoOrtix: String
         get() = prefs.getString("sfondo_ortix", "").orEmpty()
@@ -88,10 +100,6 @@ class Impostazioni(context: Context) {
         get() = prefs.getString("anticipo_eventi", null)?.toIntOrNull() ?: 120
         set(v) = prefs.edit().putString("anticipo_eventi", v.toString()).apply()
 
-    /** I gruppi del Feeder mostrati nel pannello; nessuno vuol dire tutti. */
-    var gruppiFeeder: Set<String>
-        get() = prefs.getString("gruppi_feeder", "").orEmpty().split('\u001e').filter { it.isNotEmpty() }.toSet()
-        set(v) = prefs.edit().putString("gruppi_feeder", v.joinToString("\u001e")).apply()
 
     /** Le app Ortix che l'utente non vuole più vedersi suggerire. */
     val suggerimentiChiusi: Set<String>
@@ -107,7 +115,31 @@ class Impostazioni(context: Context) {
 
     fun azione(gesto: Gesto): Azione =
         Azione.entries.firstOrNull { it.name == prefs.getString("gesto_${gesto.name}", null) }
-            ?: gesto.predefinita
+            // Ortix Libreria parte da Android 8: sotto, il gesto del Feeder nasce spento (si accende da Gesti)
+            ?: gesto.predefinita.takeUnless { it == Azione.FEEDER && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O }
+            ?: Azione.NESSUNA
+
+    /** Il gesto di lato scelto per il Feeder; null se spento. */
+    var versoFeeder: Gesto?
+        get() = VersoFeeder.scelto(azione(Gesto.SINISTRA), azione(Gesto.DESTRA))
+        set(v) {
+            listOf(Gesto.SINISTRA, Gesto.DESTRA).forEach {
+                if (it == v) impostaGesto(it, Azione.FEEDER) else if (azione(it) == Azione.FEEDER) impostaGesto(it, Azione.NESSUNA)
+            }
+        }
+
+    /** Una volta sola, dalla 0.8.1: vedi [VersoFeeder.passaADestra]. */
+    fun passaFeederADestra() {
+        if (prefs.getBoolean("feeder_a_destra", false)) return
+        val (sinistra, destra) = VersoFeeder.passaADestra(
+            prefs.getString("gesto_${Gesto.SINISTRA.name}", null), prefs.getString("gesto_${Gesto.DESTRA.name}", null)
+        )
+        prefs.edit().apply {
+            if (sinistra != null) putString("gesto_${Gesto.SINISTRA.name}", sinistra)
+            if (destra != null) putString("gesto_${Gesto.DESTRA.name}", destra)
+            putBoolean("feeder_a_destra", true)
+        }.apply()
+    }
 
     fun appDelGesto(gesto: Gesto): String = prefs.getString("gesto_app_${gesto.name}", "").orEmpty()
 
@@ -147,7 +179,7 @@ class Impostazioni(context: Context) {
         const val ICONA = 40
         val ICONE = listOf(28, 34, ICONA, 50, 62, 76)
         private const val CHIUSO = "ortix_chiuso_"
-        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso", "raccolte_in_tutto", "collegato_il")
+        private val NON_COPIATE = setOf("sfondo_ortix", "chiesto_sfondo", "chieste_cartelle", "chiesto_calendario", "chiesta_musica", "chiesto_filtro", "benvenuto_visto", "elenco_pronto", "preferiti_scelti", "filtro_acceso", "raccolte_in_tutto", "collegato_il")
     }
 }
 

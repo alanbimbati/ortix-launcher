@@ -1,5 +1,34 @@
 # Modifiche
 
+## Ortix Launcher 0.9.0 — dicembre 2026
+Il gesto del Feeder si sceglie, più app si selezionano da qualsiasi app, il launcher propone le cartelle e «Ortix» nei nomi si può nascondere. Si aggiorna sopra la 0.8.0 e la 0.7.0 senza perdere niente. Dettagli in [docs/cartelle.md](docs/cartelle.md) e [docs/feeder.md](docs/feeder.md).
+
+### Aggiunto
+- «Seleziona più app» tenendo premuta un'app, nella Home o nell'elenco: si toccano le altre e in basso ci sono «Crea la cartella» (con il nome già proposto), «Aggiungi a cartella…» e «Annulla».
+- «Cartelle suggerite» (impostazioni, menu della Home, e un avviso nella Home una volta sola): il launcher propone cartelle per tipo di app e una «Ortix»; ogni proposta si accetta, si cambia o si scarta. Tutto calcolato sul telefono, niente nasce senza conferma, le cartelle già fatte non si toccano.
+- Impostazioni → «Mostra “Ortix” nei nomi»: spento, «Ortix Note» si legge «Note» in Home, elenco, ricerca e cartelle. Cercando «ortix» le app si trovano lo stesso.
+- «Scorri verso destra» è un gesto nuovo anche per le altre azioni.
+- Android 7.1: il launcher ora si installa da Android 7.1 (prima da Android 8). Lì mancano le categorie dichiarate dalle app, i colori presi dallo sfondo e i collegamenti fissati da altre app; il gesto del Feeder nasce spento perché Ortix Libreria chiede Android 8. Dettagli in [docs/progetto.md](docs/progetto.md).
+
+### Cambiato
+- Impostazioni → Gesti, riga «Feeder di Ortix Libreria»: «Scorri verso destra», «Scorri verso sinistra» o «Spento». Il foglio entra dal lato giusto e segue il dito in tutti e due i versi.
+- Di suo il Feeder ora si apre scorrendo verso destra. Chi aveva il gesto a sinistra passa a destra una volta sola; chi l'aveva spento lo ritrova spento.
+
+## Ortix Launcher 0.8.0 — dicembre 2026
+Lo scorrimento a sinistra apre direttamente il Feeder di Ortix Libreria. Si aggiorna sopra la 0.7.0 senza perdere niente; filtro delle notifiche e cartelle non cambiano. Dettagli in [docs/feeder.md](docs/feeder.md).
+
+### Cambiato
+- Dalla Home, trascinando verso sinistra da un punto vuoto, un foglio segue il dito e porta nel Feeder di Ortix Libreria (serve la 1.0.16 o più nuova). «Indietro» riporta alla Home.
+- Il pannello delle notizie dentro il Launcher non c'è più, con la sua scelta dei gruppi: le notizie si leggono nel Feeder.
+- Elenco delle app Ortix: Libreria 1.0.16.
+
+### Corretto
+- Filtro delle notifiche fermo dopo un aggiornamento («Android non lo ha collegato»): su alcuni telefoni il sistema rifiuta il primo avvio del servizio. Ora, da Android 14, dopo tre secondi il launcher chiede ad Android di riprovare, e il filtro riparte da solo.
+
+### Aggiunto
+- Se Ortix Libreria manca o è vecchia, il foglio mostra una scheda che lo spiega, con il tasto per scaricarla e «Spegni questo gesto».
+- Il gesto si spegne o si cambia, come prima, da Impostazioni → Gesti.
+
 ## Ortix Launcher 0.7.0 — dicembre 2026
 Il filtro delle notifiche dice quale passo manca per farlo partire, e le cartelle si fanno con più app insieme. Si aggiorna sopra la 0.6.0 senza perdere niente. Dettagli in [docs/notifiche.md](docs/notifiche.md) e [docs/cartelle.md](docs/cartelle.md).
 

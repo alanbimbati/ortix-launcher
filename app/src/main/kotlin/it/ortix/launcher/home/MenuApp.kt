@@ -46,6 +46,7 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
         } else {
             voce(R.string.togli_preferiti) { cambia { Disposizione.togli(it, preferito.id!!) } }
         }
+        voce(R.string.seleziona_app) { CartellaActivity.seleziona(a, app.chiave) }
         comuni(app.pacchetto, app.nome)
         voce(R.string.hide_icon) { nascondi(app) }
         disinstalla(app.pacchetto)
@@ -62,6 +63,7 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
         }
         if (e.type == ITEM_TYPE_ICON) scorciatoie(e.packageName)
         voce(R.string.togli_preferiti) { cambia { Disposizione.togli(it, id) } }
+        if (e.type == ITEM_TYPE_ICON) voce(R.string.seleziona_app) { CartellaActivity.nuova(a, id) }
         if (e.parentId == null) voce(R.string.metti_in_cartella) { scegliCartella(e) }
         else voce(R.string.togli_da_cartella) { cambia { Disposizione.togliDallaCartella(it, id) } }
         voce(C.string.rename) { rinomina(e) }
@@ -148,7 +150,7 @@ class MenuApp(private val a: Activity, private val dopo: () -> Unit) {
     private fun nascondi(app: App) {
         val c: Context = a.applicationContext
         ensureBackgroundThread {
-            c.hiddenIconsDB.insert(HiddenIcon(null, app.pacchetto, app.attivita, app.nome))
+            c.hiddenIconsDB.insert(HiddenIcon(null, app.pacchetto, app.attivita, app.intero))
             AppInstallate.ricarica(c)
         }
     }

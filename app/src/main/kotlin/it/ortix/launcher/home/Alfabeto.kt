@@ -3,7 +3,8 @@ package it.ortix.launcher.home
 import java.text.Collator
 import java.text.Normalizer
 
-data class App(val pacchetto: String, val attivita: String, val nome: String) {
+/** [nome] è quello che si mostra; [intero] quello che l'app dichiara, con «Ortix» anche quando non lo si mostra. */
+data class App(val pacchetto: String, val attivita: String, val nome: String, val intero: String = nome) {
     val chiave get() = "$pacchetto/$attivita"
 }
 
@@ -36,16 +37,20 @@ object Alfabeto {
         val d = piano(domanda)
         if (d.isEmpty()) return app
         val stretta = d.replace(STACCHI, "")
-        return app.mapNotNull { a ->
-            val nome = piano(a.nome)
+        fun posto(scritto: String): Int? {
+            val nome = piano(scritto)
             val parole = nome.split(STACCHI).filter { it.isNotEmpty() }
-            val posto = when {
+            return when {
                 nome.startsWith(d) -> 0
                 parole.any { it.startsWith(d) } -> 1
                 stretta.length > 1 && parole.joinToString("") { it.take(1) }.startsWith(stretta) -> 2
                 d in nome || (stretta.isNotEmpty() && stretta in parole.joinToString("")) -> 3
-                else -> return@mapNotNull null
+                else -> null
             }
+        }
+        return app.mapNotNull { a ->
+            // chi nasconde «Ortix» nei nomi trova lo stesso le sue app scrivendolo: dopo quelle trovate per nome
+            val posto = posto(a.nome) ?: (if (a.intero != a.nome) posto(a.intero)?.let { it + 4 } else null) ?: return@mapNotNull null
             posto to a
         }.sortedBy { it.first }.map { it.second }
     }

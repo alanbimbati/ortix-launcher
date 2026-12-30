@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.os.Build
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -20,7 +21,8 @@ import androidx.core.graphics.drawable.toBitmap
 /** Tutte le icone nello stesso cerchio, anche quelle disegnate prima che Android desse una forma comune. */
 object Tondo {
     fun icona(d: Drawable, lato: Int): Bitmap {
-        if (d is AdaptiveIconDrawable) {
+        // su Android 7 le icone adattive non esistono, e nemmeno la classe
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && d is AdaptiveIconDrawable) {
             val piena = createBitmap(lato, lato)
             val tela = Canvas(piena)
             // i due strati sono più larghi della forma visibile: 108 parti contro 72

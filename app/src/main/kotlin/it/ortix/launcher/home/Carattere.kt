@@ -1,5 +1,6 @@
 package it.ortix.launcher.home
 
+import android.os.Build
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
@@ -35,7 +36,9 @@ object Carattere {
         return t
     }
 
-    private fun leggi(f: File): Typeface? = if (!f.exists()) null else runCatching { Typeface.Builder(f).build() }.getOrNull()
+    private fun leggi(f: File): Typeface? = if (!f.exists()) null else runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Typeface.Builder(f).build() else Typeface.createFromFile(f)
+    }.getOrNull()
 
     /** Prova il file prima di tenerlo. Da chiamare fuori dal filo dell'interfaccia. */
     fun importa(c: Context, da: Uri): Boolean {
